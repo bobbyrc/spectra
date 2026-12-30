@@ -110,12 +110,14 @@ class SpectraTextField extends StatelessWidget {
         hintStyle: SpectraTypography.body.copyWith(color: colors.textMuted),
         filled: true,
         fillColor: colors.surface,
+        // The control height is a minimum: the box grows with large text, and
+        // the text stays centred in it.
+        isDense: true,
         constraints: BoxConstraints(
           minHeight: SpectraMetrics.controlHeight(context),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: SpectraSpacing.md,
-          vertical: 10,
         ),
         border: OutlineInputBorder(
           borderRadius: radius,
@@ -136,14 +138,7 @@ class SpectraTextField extends StatelessWidget {
     );
     final Widget input = Semantics(
       label: semanticsLabel ?? label,
-      // A single line is exactly the control height, so it sits level with a
-      // button beside it; a multi-line field keeps growing.
-      child: maxLines == 1
-          ? SizedBox(
-              height: SpectraMetrics.controlHeight(context),
-              child: field,
-            )
-          : field,
+      child: field,
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -162,7 +157,7 @@ class SpectraTextField extends StatelessWidget {
           input
         else
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Expanded(child: input),
               const SizedBox(width: SpectraSpacing.sm),

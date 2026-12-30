@@ -33,70 +33,79 @@ class SpectraListTile extends StatelessWidget {
     final Widget row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpectraSpacing.lg,
-          vertical: 10,
-        ),
-        child: Row(
-          children: <Widget>[
-            if (leading != null) ...<Widget>[
-              IconTheme(
-                data: IconThemeData(
-                  color: theme.colors.textSecondary,
-                  size: 18,
-                ),
-                child: leading!,
-              ),
-              const SizedBox(width: SpectraSpacing.md),
-            ],
-            Expanded(
-              flex: value == null ? 1 : 3,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: SpectraTypography.body.copyWith(
-                      color: theme.colors.textPrimary,
-                    ),
+        padding: const EdgeInsets.symmetric(horizontal: SpectraSpacing.lg),
+        // The value takes its natural width up to 60% of the row (less the gap),
+        // and the title keeps the rest; a long value ellipsises before it squeezes
+        // the title.
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) => Row(
+            children: <Widget>[
+              if (leading != null) ...<Widget>[
+                IconTheme(
+                  data: IconThemeData(
+                    color: theme.colors.textSecondary,
+                    size: 18,
                   ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: SpectraTypography.bodySmall.copyWith(
-                        color: theme.colors.textMuted,
+                  child: leading!,
+                ),
+                const SizedBox(width: SpectraSpacing.md),
+              ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: SpectraTypography.body.copyWith(
+                          color: theme.colors.textPrimary,
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: SpectraTypography.bodySmall.copyWith(
+                            color: theme.colors.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (value != null) ...<Widget>[
+                const SizedBox(width: SpectraSpacing.md),
+                Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: c.maxWidth * 0.6 - SpectraSpacing.md,
+                    ),
+                    child: Text(
+                      value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: SpectraTypography.body.copyWith(
+                        color: theme.colors.textSecondary,
                       ),
                     ),
-                ],
-              ),
-            ),
-            if (value != null) ...<Widget>[
-              const SizedBox(width: SpectraSpacing.md),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  value!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: SpectraTypography.body.copyWith(
-                    color: theme.colors.textSecondary,
                   ),
                 ),
-              ),
-            ],
-            if (trailing != null) ...<Widget>[
-              const SizedBox(width: SpectraSpacing.md),
-              IconTheme(
-                data: IconThemeData(
-                  color: theme.colors.textSecondary,
-                  size: 18,
+              ],
+              if (trailing != null) ...<Widget>[
+                const SizedBox(width: SpectraSpacing.md),
+                IconTheme(
+                  data: IconThemeData(
+                    color: theme.colors.textSecondary,
+                    size: 18,
+                  ),
+                  child: trailing!,
                 ),
-                child: trailing!,
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

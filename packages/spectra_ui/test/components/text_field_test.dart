@@ -150,4 +150,31 @@ void main() {
       expect(save.bottom, box.bottom);
     });
   }
+
+  testWidgets('a single line grows with large text and stays centred', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        child: Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: SpectraTextField(
+              label: 'Name',
+              trailing: const SizedBox(key: Key('save'), width: 80, height: 36),
+            ),
+          ),
+        ),
+      ),
+    );
+    final Rect box = tester.getRect(find.byType(TextField));
+    final BuildContext context = tester.element(find.byType(TextField));
+    expect(box.height, greaterThan(SpectraMetrics.controlHeight(context)));
+    final Rect line = tester.getRect(find.byType(EditableText));
+    expect(box.height, greaterThanOrEqualTo(line.height));
+    expect(line.center.dy, closeTo(box.center.dy, 1));
+    final Rect save = tester.getRect(find.byKey(const Key('save')));
+    expect(save.center.dy, closeTo(box.center.dy, 1));
+  });
 }

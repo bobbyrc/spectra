@@ -86,7 +86,14 @@ class SlotPicker extends ConsumerWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       ),
-      child: SingleChildScrollView(child: Column(children: <Widget>[...rows])),
+      child: SingleChildScrollView(
+        // The selection ring is drawn just outside a card; the inset keeps it
+        // inside the scroll area, where it would otherwise be clipped.
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Column(children: <Widget>[...rows]),
+        ),
+      ),
     );
   }
 
