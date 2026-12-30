@@ -12,7 +12,6 @@ import 'package:spectra/core/session/sessions.dart';
 import 'package:spectra/data/database/database_providers.dart';
 import 'package:spectra/data/database/spectra_database.dart';
 import 'package:spectra/features/slots/ui/slot_picker.dart';
-import 'package:spectra_ui/spectra_ui.dart';
 
 /// The overrides every widget test uses. Spec 7.1: overrides live at the app
 /// root only — this is that root. The database is real Drift, in memory, so

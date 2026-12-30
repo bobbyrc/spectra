@@ -94,14 +94,17 @@ class SlotCaption extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Text(
+            // l10n-exempt: a slot number, not language
             '${view.number}',
             style: SpectraTypography.bodySmall.copyWith(
               color: colors.textPrimary,
             ),
           ),
-          if (!view.isEmpty) ...<Widget>[
+          if (view.isEmpty)
+            const Spacer()
+          else ...<Widget>[
             const SizedBox(width: 6),
-            Flexible(
+            Expanded(
               child: Text(
                 slotStateWord(view, l10n),
                 overflow: TextOverflow.ellipsis,
@@ -111,7 +114,6 @@ class SlotCaption extends StatelessWidget {
               ),
             ),
           ],
-          const Spacer(),
           ?trailing,
         ],
       ),

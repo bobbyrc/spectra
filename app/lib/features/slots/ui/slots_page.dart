@@ -521,6 +521,7 @@ class _EmptyTile extends StatelessWidget {
           painter: _DashedOutlinePainter(colors.borderStrong),
           child: Center(
             child: Text(
+              // l10n-exempt: a slot number, not language
               '$number',
               style: SpectraTypography.bodySmall.copyWith(
                 color: colors.textSecondary,
