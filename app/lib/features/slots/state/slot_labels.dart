@@ -1,5 +1,8 @@
 import 'package:chameleon/chameleon.dart';
 
+import '../../../l10n/app_localizations.dart';
+import 'slot_view.dart';
+
 /// The tag types the user may put in a slot, derived from the SDK's own
 /// families rather than a hand-typed list.
 ///
@@ -21,3 +24,15 @@ List<TagType> selectableTypes(Sense sense) => TagType.values
           },
     )
     .toList(growable: false);
+
+/// The one word a slot's card, caption and stack strip carry: live wins,
+/// then off, then which frequencies are on. Shared so the page, the stack
+/// and the picker never disagree about a slot.
+String slotStateWord(SlotView view, AppLocalizations l10n) {
+  if (view.isActive) return l10n.slotStateLive;
+  final bool hfOn = view.hasHf && view.slot.hfEnabled;
+  final bool lfOn = view.hasLf && view.slot.lfEnabled;
+  if (!hfOn && !lfOn) return l10n.slotStateOff;
+  if (hfOn && lfOn) return l10n.slotStateBoth;
+  return hfOn ? l10n.slotStateHigh : l10n.slotStateLow;
+}

@@ -6,6 +6,7 @@ import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
+import 'slot_faces.dart';
 
 void main() {
   testWidgetsApp('the picker resolves to the chosen wire index', (
@@ -26,13 +27,15 @@ void main() {
     await pumpFrames(tester);
 
     expect(find.text('Choose a slot'), findsOneWidget);
-    final Finder sheetTiles = find.descendant(
-      of: find.byType(SpectraBottomSheet),
-      matching: find.byType(SpectraSlotTile),
+    expect(
+      find.descendant(
+        of: find.byType(SpectraBottomSheet),
+        matching: find.byType(SpectraCardFace),
+      ),
+      findsNWidgets(8),
     );
-    expect(sheetTiles, findsNWidgets(8));
 
-    await tester.tap(sheetTiles.at(4));
+    await tester.tap(pickerSlot(5));
     await pumpFrames(tester);
     await pending;
     expect(chosen, 4, reason: 'the fifth tile in the sheet is wire index 4');
@@ -74,15 +77,8 @@ void main() {
     );
     await pumpFrames(tester);
 
-    final Finder sheetTiles = find.descendant(
-      of: find.byType(SpectraBottomSheet),
-      matching: find.byType(SpectraSlotTile),
-    );
-    final List<SpectraSlotTile> sheetTileWidgets = tester
-        .widgetList<SpectraSlotTile>(sheetTiles)
-        .toList();
-    expect(sheetTileWidgets.first.onTap, isNotNull);
-    expect(sheetTileWidgets.elementAt(1).onTap, isNull);
+    expect(pickFace(tester, 1).onTap, isNotNull);
+    expect(pickFace(tester, 2).onTap, isNull);
 
     await tester.tap(
       find.byWidgetPredicate(
@@ -133,18 +129,15 @@ void main() {
     );
     await pumpFrames(tester);
 
-    final Finder sheetTiles = find.descendant(
-      of: find.byType(SpectraBottomSheet),
-      matching: find.byType(SpectraSlotTile),
-    );
-    final SpectraSlotTile first = tester
-        .widgetList<SpectraSlotTile>(sheetTiles)
-        .first;
+    final SpectraCardFace first = pickFace(tester, 1);
     expect(first.onTap, isNull, reason: 'not on offer to this caller');
-    expect(first.active, isTrue, reason: 'still the active slot');
-    expect(first.enabled, isTrue);
+    expect(first.selected, isTrue, reason: 'still the active slot');
+    expect(first.off, isFalse);
     expect(
-      find.descendant(of: sheetTiles.first, matching: find.text('Disabled')),
+      find.descendant(
+        of: find.byKey(const Key('pickSlot-1')),
+        matching: find.text('Disabled'),
+      ),
       findsNothing,
       reason: 'unselectable is this caller\'s restriction, not the slot\'s',
     );

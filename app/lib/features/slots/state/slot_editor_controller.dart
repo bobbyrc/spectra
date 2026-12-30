@@ -30,7 +30,7 @@ part 'slot_editor_controller.g.dart';
 @riverpod
 class SlotEditor extends _$SlotEditor {
   @override
-  Future<void> build(int index) async {}
+  FutureOr<void> build(int index) {}
 
   /// Emulate this slot from now on (SET_ACTIVE_SLOT).
   Future<void> makeActive() =>

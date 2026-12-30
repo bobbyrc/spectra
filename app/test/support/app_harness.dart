@@ -12,7 +12,6 @@ import 'package:spectra/core/session/sessions.dart';
 import 'package:spectra/data/database/database_providers.dart';
 import 'package:spectra/data/database/spectra_database.dart';
 import 'package:spectra/features/slots/ui/slot_picker.dart';
-import 'package:spectra_ui/spectra_ui.dart';
 
 /// The overrides every widget test uses. Spec 7.1: overrides live at the app
 /// root only — this is that root. The database is real Drift, in memory, so
@@ -293,16 +292,14 @@ Future<void> openDevice(WidgetTester tester) async {
 }
 
 /// One slot in the open slot picker, by its one-based number.
-Finder pickerSlot(int number) => find
-    .descendant(
-      of: find.byType(SlotPicker),
-      matching: find.byType(SpectraSlotTile),
-    )
-    .at(number - 1);
+Finder pickerSlot(int number) => find.descendant(
+  of: find.byType(SlotPicker),
+  matching: find.byKey(Key('pickSlot-$number')),
+);
 
-/// Taps the tile for the given one-based slot number and waits for the
-/// detail route.
+/// Opens the editor for the given one-based slot number (its pencil, or the
+/// tile when empty) and waits for the detail route.
 Future<void> openSlot(WidgetTester tester, int number) async {
-  await tester.tap(find.byType(SpectraSlotTile).at(number - 1));
+  await tester.tap(find.byKey(Key('editSlot-$number')));
   await pumpFrames(tester);
 }

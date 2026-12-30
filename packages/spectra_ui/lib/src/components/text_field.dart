@@ -37,6 +37,7 @@ class SpectraTextField extends StatelessWidget {
     this.semanticsLabel,
     this.maxLines = 1,
     this.minLines,
+    this.trailing,
     super.key,
   });
 
@@ -72,6 +73,10 @@ class SpectraTextField extends StatelessWidget {
   /// visible [label].
   final String? semanticsLabel;
 
+  /// Drawn beside the input box, level with it (for a Save button); the error
+  /// line stays under the whole row.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
@@ -82,6 +87,8 @@ class SpectraTextField extends StatelessWidget {
     // borderStrong, not border: the outline is what makes the box read as a
     // field. A danger outline marks the error without relying on colour alone,
     // because the error text sits under the field.
+    final double bodyLine =
+        SpectraTypography.body.fontSize! * SpectraTypography.body.height!;
     final Color outline = errorText == null
         ? colors.borderStrong
         : colors.danger;
@@ -105,12 +112,20 @@ class SpectraTextField extends StatelessWidget {
         hintStyle: SpectraTypography.body.copyWith(color: colors.textMuted),
         filled: true,
         fillColor: colors.surface,
+        // The control height is a minimum: the box grows with large text, and
+        // the text stays centred in it.
+        isDense: true,
         constraints: BoxConstraints(
           minHeight: SpectraMetrics.controlHeight(context),
         ),
-        contentPadding: const EdgeInsets.symmetric(
+        // The outline wraps the text plus this padding, so one line of unscaled
+        // body text plus the padding is exactly the control height. Large text
+        // then grows the box by itself.
+        contentPadding: EdgeInsets.symmetric(
           horizontal: SpectraSpacing.md,
-          vertical: 10,
+          vertical: maxLines == 1
+              ? (SpectraMetrics.controlHeight(context) - bodyLine) / 2
+              : 10,
         ),
         border: OutlineInputBorder(
           borderRadius: radius,
@@ -129,6 +144,10 @@ class SpectraTextField extends StatelessWidget {
         ),
       ),
     );
+    final Widget input = Semantics(
+      label: semanticsLabel ?? label,
+      child: field,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +161,17 @@ class SpectraTextField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Semantics(label: semanticsLabel ?? label, child: field),
+        if (trailing == null)
+          input
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Expanded(child: input),
+              const SizedBox(width: SpectraSpacing.sm),
+              trailing!,
+            ],
+          ),
         if (errorText != null) ...<Widget>[
           const SizedBox(height: 6),
           Text(

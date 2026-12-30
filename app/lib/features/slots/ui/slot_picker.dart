@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
-import '../../../core/format/tag_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/slot_view.dart';
 import '../state/slot_views_provider.dart';
+import 'slot_card.dart';
 
 /// **The Slots feature's public API** (spec 8.3). Asks the user which of the
 /// device's eight slots to use, and resolves to that slot's **wire index**
@@ -26,9 +26,9 @@ import '../state/slot_views_provider.dart';
 ///   active), but it cannot be tapped, so the user can see why a slot is
 ///   not on offer. Pass, say, `(v) => v.slot.hfType.family ==
 ///   TagFamily.mifareClassic` to restrict a MIFARE Classic write target.
-/// - There is no "currently selected" slot: the sheet shows the device's
-///   own state and nothing else. Phase 7 may add a selected affordance to
-///   `SpectraSlotTile` if a caller turns out to need one.
+/// - The sheet shows the device's own state: the live slot is marked, and
+///   nothing else is chosen on the caller's behalf. A caller that needs its
+///   own selection has to add it here first.
 /// - With nothing connected the sheet shows the empty state and can only be
 ///   dismissed; it never opens a session of its own.
 /// - It changes nothing on the device. Choosing a slot is a choice, not a
@@ -56,34 +56,67 @@ class SlotPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<SlotView> views = ref.watch(slotViewsProvider);
-    if (views.isEmpty) return SpectraCard(child: Text(l10n.slotsEmpty));
+    if (views.isEmpty) {
+      return SpectraGroup(
+        children: <Widget>[SpectraListTile(title: l10n.slotsEmpty)],
+      );
+    }
+
+    // Two columns. A slot the caller cannot use is still drawn, as the device
+    // has it, but faded and not tappable: the user sees why it is not offered.
+    final List<Widget> rows = <Widget>[];
+    for (int i = 0; i < views.length; i += 2) {
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: _cell(context, views[i])),
+            const SizedBox(width: SpectraSpacing.md),
+            Expanded(
+              child: i + 1 < views.length
+                  ? _cell(context, views[i + 1])
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      );
+    }
 
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        itemCount: views.length,
-        separatorBuilder: (BuildContext context, int i) =>
-            const SizedBox(height: SpectraSpacing.sm),
-        itemBuilder: (BuildContext context, int i) {
-          final SlotView view = views[i];
-          final bool selectable = isSelectable?.call(view) ?? true;
-          // The tile reports the device's state; being unselectable is
-          // this caller's restriction, not the slot's, so it costs the
-          // tile its tap and nothing else.
-          return SpectraSlotTile(
-            number: view.number,
-            enabled: view.isEnabled,
-            nickname: view.nickname,
-            tagTypes: slotTypeLabels(view.presentTypes, l10n),
-            active: view.isActive,
+      child: SingleChildScrollView(
+        // The selection ring is drawn just outside a card; the inset keeps it
+        // inside the scroll area, where it would otherwise be clipped.
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Column(children: <Widget>[...rows]),
+        ),
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, SlotView view) {
+    final bool selectable = isSelectable?.call(view) ?? true;
+    return Opacity(
+      opacity: selectable ? 1 : 0.4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SlotCardFace(
+            key: Key('pickSlot-${view.number}'),
+            view: view,
+            selected: view.isActive,
             onTap: selectable
                 ? () => Navigator.of(context).pop(view.index)
                 : null,
-          );
-        },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 12),
+            child: SlotCaption(view: view),
+          ),
+        ],
       ),
     );
   }
