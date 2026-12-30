@@ -21,7 +21,7 @@ Handed off to a new session for planning and implementation.
 Plan: `docs/superpowers/plans/2026-12-30-wallet-redesign.md`. Workers use scratch
 clones under `/tmp/spectra-w`; the controller merges and verifies.
 
-- [ ] Task 1: tokens, theme, restyled basics
+- [x] Task 1: tokens, theme, restyled basics
 - [ ] Task 2: card face, lights, page, shell components
 - [ ] Task 3: slot colours and live IDs
 - [ ] Task 4: shell, routing, connect, device
