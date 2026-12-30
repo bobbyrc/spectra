@@ -47,7 +47,7 @@ void main() {
     );
     expect(find.text('Disabled'), findsOneWidget);
     final Text nickname = tester.widget<Text>(find.text('Spare'));
-    expect(nickname.style!.color, SpectraColors.light.textDisabled);
+    expect(nickname.style!.color, SpectraColors.light.textMuted);
   });
 
   testWidgets('the active slot is marked and accented', (tester) async {

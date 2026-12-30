@@ -1,24 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/spectra_theme.dart';
+import '../tokens/color_scheme.dart';
+import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 
 /// A labelled input over `material_ui`'s [TextField], single-line by
 /// default.
 ///
-/// The field carries no `Semantics` wrapper of its own: [TextField] already
-/// publishes a text-field node, and [InputDecoration.labelText] becomes that
-/// node's label, so wrapping it would announce the label twice. Pass
-/// [semanticsLabel] only when the visible label is not what a screen reader
-/// should read.
+/// The label sits above the field, always visible, so it never floats or
+/// vanishes once the user types. The outline is decorative, so the visible
+/// label is what identifies the field. Screen readers hear [semanticsLabel]
+/// if given, otherwise [label]; the visible label itself is excluded from
+/// semantics so the field is announced once.
 ///
-/// [maxLines] defaults to 1, [TextField]'s own default — every existing
-/// caller is unaffected. A single-line [TextField] denies the newline
-/// character outright (`FilteringTextInputFormatter.singleLineFormatter`),
-/// which silently glues a multi-line paste into one line; pass a larger
-/// [maxLines] (or null, to grow without bound) for a field that has to
-/// accept one item per line, such as a pasted key list.
+/// [maxLines] defaults to 1, [TextField]'s own default. A single-line
+/// [TextField] denies the newline character outright, which silently glues a
+/// multi-line paste into one line; pass a larger [maxLines] (or null, to grow
+/// without bound) for a field that has to accept one item per line.
 class SpectraTextField extends StatelessWidget {
   const SpectraTextField({
     required this.label,
@@ -43,6 +43,8 @@ class SpectraTextField extends StatelessWidget {
   final String label;
   final TextEditingController? controller;
   final String? hint;
+
+  /// Shown under the field, in danger colour; the outline turns danger too.
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final bool obscureText;
@@ -59,8 +61,7 @@ class SpectraTextField extends StatelessWidget {
   final int? maxLines;
 
   /// The field's minimum height in lines, when [maxLines] allows more than
-  /// one. Null keeps [TextField]'s own default (one line tall until typed
-  /// into).
+  /// one. Null keeps [TextField]'s own default.
   final int? minLines;
 
   /// Shows the value but takes no edits; unlike `enabled: false` it stays
@@ -71,14 +72,20 @@ class SpectraTextField extends StatelessWidget {
   /// visible [label].
   final String? semanticsLabel;
 
-  /// The minimum tap target, per spec 6.2's 48px rule.
-  static const double minTargetSize = 48;
-
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
-    final String? override = semanticsLabel;
-    final Widget field = TextField(
+    final SpectraColorScheme colors = theme.colors;
+    final BorderRadius radius = BorderRadius.circular(
+      SpectraMetrics.controlRadius,
+    );
+    // borderStrong, not border: the outline is what makes the box read as a
+    // field. A danger outline marks the error without relying on colour alone,
+    // because the error text sits under the field.
+    final Color outline = errorText == null
+        ? colors.borderStrong
+        : colors.danger;
+    final TextField field = TextField(
       controller: controller,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
@@ -91,30 +98,59 @@ class SpectraTextField extends StatelessWidget {
       autofocus: autofocus,
       maxLines: maxLines,
       minLines: minLines,
-      style: SpectraTypography.body.copyWith(color: theme.colors.textPrimary),
+      cursorColor: colors.accent,
+      style: SpectraTypography.body.copyWith(color: colors.textPrimary),
       decoration: InputDecoration(
-        // When the caller overrides the announcement, the visible label is
-        // hidden from semantics so only one label reaches the node.
-        label: override == null ? null : ExcludeSemantics(child: Text(label)),
-        labelText: override == null ? label : null,
         hintText: hint,
-        errorText: errorText,
+        hintStyle: SpectraTypography.body.copyWith(color: colors.textMuted),
         filled: true,
-        fillColor: theme.colors.surface,
-        constraints: const BoxConstraints(minHeight: minTargetSize),
+        fillColor: colors.surface,
+        constraints: BoxConstraints(
+          minHeight: SpectraMetrics.controlHeight(context),
+        ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: SpectraSpacing.md,
-          vertical: SpectraSpacing.md,
+          vertical: 10,
         ),
-        // borderStrong, not border: the field's outline is the affordance,
-        // so it has to clear WCAG 1.4.11's 3:1 non-text contrast.
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SpectraSpacing.sm),
-          borderSide: BorderSide(color: theme.colors.borderStrong),
+          borderRadius: radius,
+          borderSide: BorderSide(color: outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(
+            color: errorText == null ? colors.accent : colors.danger,
+            width: 2,
+          ),
         ),
       ),
     );
-    if (override == null) return field;
-    return Semantics(label: override, child: field);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: SpectraTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(label: semanticsLabel ?? label, child: field),
+        if (errorText != null) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(
+            errorText!,
+            style: SpectraTypography.bodySmall.copyWith(color: colors.danger),
+          ),
+        ],
+      ],
+    );
   }
 }

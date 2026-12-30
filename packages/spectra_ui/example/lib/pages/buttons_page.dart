@@ -18,7 +18,6 @@ Widget buildButtonsPage(BuildContext context) {
       SpectraButton(
         label: 'Erase slot',
         variant: SpectraButtonVariant.danger,
-        icon: Icons.delete_outline,
         onPressed: () {},
       ),
       const SizedBox(height: SpectraSpacing.xl),

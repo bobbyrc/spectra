@@ -53,7 +53,7 @@ class SpectraProgressIndicator extends StatelessWidget {
             borderRadius: BorderRadius.circular(SpectraSpacing.xs),
             child: LinearProgressIndicator(
               value: fraction,
-              minHeight: 6,
+              minHeight: 4,
               backgroundColor: theme.colors.surfaceRaised,
               color: theme.colors.accent,
             ),

@@ -31,7 +31,7 @@ void main() {
         ),
       ),
     );
-    final DecoratedBox box = tester.widget<DecoratedBox>(
+    final DecoratedBox dot = tester.widget<DecoratedBox>(
       find
           .descendant(
             of: find.byType(SpectraStatusChip),
@@ -40,7 +40,7 @@ void main() {
           .first,
     );
     expect(
-      (box.decoration as BoxDecoration).border!.top.color,
+      (dot.decoration as BoxDecoration).color,
       SpectraColors.light.connected,
     );
   });
@@ -65,17 +65,9 @@ void main() {
     await tester.pumpWidget(
       spectraHarness(child: const SpectraStatusChip.battery(percent: 9)),
     );
-    final DecoratedBox box = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.byType(SpectraStatusChip),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    expect(
-      (box.decoration as BoxDecoration).border!.top.color,
-      SpectraColors.light.danger,
-    );
+    // A battery reading has no dot; its label carries the tint.
+    expect(find.byType(DecoratedBox), findsNothing);
+    final Text label = tester.widget<Text>(find.byType(Text));
+    expect(label.style!.color, SpectraColors.light.danger);
   });
 }

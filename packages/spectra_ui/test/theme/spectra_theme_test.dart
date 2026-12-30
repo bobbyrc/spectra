@@ -94,7 +94,7 @@ void main() {
     expect(data.bottomSheetTheme.modalBarrierColor, colors.scrim);
     expect(
       (data.bottomSheetTheme.shape! as RoundedRectangleBorder).borderRadius,
-      const BorderRadius.vertical(top: Radius.circular(SpectraSpacing.lg)),
+      const BorderRadius.vertical(top: Radius.circular(16)),
     );
 
     expect(data.appBarTheme.backgroundColor, colors.surface);
@@ -104,7 +104,7 @@ void main() {
       data.appBarTheme.titleTextStyle!.fontFamily,
       contains(SpectraTypography.sansFamily),
     );
-    expect(data.appBarTheme.titleTextStyle!.fontSize, 20);
+    expect(data.appBarTheme.titleTextStyle!.fontSize, 18);
   });
 
   testWidgets('SpectraApp themes material_ui widgets and installs l10n', (

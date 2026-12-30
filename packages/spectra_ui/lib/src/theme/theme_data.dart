@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/color_scheme.dart';
+import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 
@@ -39,7 +40,7 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
     surfaceDim: colors.background,
     surfaceBright: colors.surface,
     surfaceContainerLowest: colors.surface,
-    surfaceContainerLow: colors.background,
+    surfaceContainerLow: colors.chrome,
     surfaceContainer: colors.surfaceRaised,
     surfaceContainerHigh: colors.surfaceRaised,
     surfaceContainerHighest: colors.surfaceRaised,
@@ -54,15 +55,23 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
     shadow: colors.scrim,
   );
   final TextTheme textTheme = SpectraTypography.textTheme(colors);
+  final BorderRadius radius = BorderRadius.circular(
+    SpectraMetrics.controlRadius,
+  );
   final OutlineInputBorder inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(SpectraSpacing.sm),
+    borderRadius: radius,
     borderSide: BorderSide(color: colors.borderStrong),
+  );
+  final RoundedRectangleBorder dialogShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(SpectraMetrics.dialogRadius),
+    side: BorderSide(color: colors.border),
   );
   return ThemeData(
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: colors.background,
     canvasColor: colors.background,
+    splashFactory: NoSplash.splashFactory,
     dividerColor: colors.border,
     textTheme: textTheme,
     dividerTheme: DividerThemeData(
@@ -77,6 +86,31 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
       scrolledUnderElevation: 0,
       elevation: 0,
       titleTextStyle: textTheme.titleLarge,
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: colors.textPrimary,
+        textStyle: SpectraTypography.label,
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        padding: const EdgeInsets.symmetric(horizontal: SpectraSpacing.md),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? colors.onAccent
+            : colors.textMuted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? colors.accent
+            : colors.surfaceRaised,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? colors.accent
+            : colors.textMuted,
+      ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -96,8 +130,28 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
         borderSide: BorderSide(color: colors.border),
       ),
       labelStyle: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
-      hintStyle: textTheme.bodyMedium?.copyWith(color: colors.textDisabled),
+      hintStyle: textTheme.bodyMedium?.copyWith(color: colors.textMuted),
       errorStyle: textTheme.bodySmall?.copyWith(color: colors.danger),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: colors.surfaceRaised,
+      contentTextStyle: textTheme.bodyMedium,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: colors.surfaceRaised,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: textTheme.bodySmall?.copyWith(color: colors.textPrimary),
+      waitDuration: const Duration(milliseconds: 400),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: colors.accent,
+      linearTrackColor: colors.surfaceRaised,
+      circularTrackColor: colors.surfaceRaised,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: colors.surface,
@@ -105,9 +159,7 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
       barrierColor: colors.scrim,
       titleTextStyle: textTheme.titleMedium,
       contentTextStyle: textTheme.bodyMedium,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SpectraSpacing.md),
-      ),
+      shape: dialogShape,
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: colors.surface,
@@ -116,7 +168,7 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
       elevation: 0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(SpectraSpacing.lg),
+          top: Radius.circular(SpectraMetrics.dialogRadius),
         ),
       ),
     ),

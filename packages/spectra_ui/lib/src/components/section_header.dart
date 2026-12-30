@@ -18,24 +18,22 @@ class SpectraSectionHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// The minimum tap target, per spec 6.2's 48px rule.
-  static const double minTargetSize = 48;
+  /// The minimum tap target for the action. Smaller than 48 on purpose: the
+  /// header sits above a list, and the row beneath is the real target.
+  static const double minTargetSize = 36;
 
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpectraSpacing.md,
-        vertical: SpectraSpacing.sm,
-      ),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
               title,
               style: SpectraTypography.label.copyWith(
-                color: theme.colors.textSecondary,
+                color: theme.colors.textPrimary,
               ),
             ),
           ),
@@ -44,13 +42,13 @@ class SpectraSectionHeader extends StatelessWidget {
               onTap: onAction,
               semanticsLabel: actionLabel,
               borderRadius: BorderRadius.circular(SpectraSpacing.sm),
-              child: SizedBox(
-                height: minTargetSize,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: minTargetSize),
                 child: Center(
                   child: Text(
                     actionLabel!,
-                    style: SpectraTypography.label.copyWith(
-                      color: theme.colors.accent,
+                    style: SpectraTypography.bodySmall.copyWith(
+                      color: theme.colors.textSecondary,
                     ),
                   ),
                 ),

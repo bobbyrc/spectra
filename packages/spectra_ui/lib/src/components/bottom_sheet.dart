@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/spectra_ui_localizations.dart';
 import '../theme/spectra_theme.dart';
+import '../tokens/color_scheme.dart';
+import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 import 'tappable.dart';
@@ -9,7 +11,8 @@ import 'tappable.dart';
 /// A titled modal sheet. [show] presents it and returns the popped value.
 ///
 /// The top radius matches `spectraThemeData`'s `bottomSheetTheme`, so the
-/// sheet's own surface and the route's clip agree.
+/// sheet's own surface and the route's clip agree. In a dialog the dialog's
+/// own clip rounds the bottom corners.
 class SpectraBottomSheet extends StatelessWidget {
   const SpectraBottomSheet({
     required this.title,
@@ -23,16 +26,44 @@ class SpectraBottomSheet extends StatelessWidget {
   /// The minimum tap target, per spec 6.2's 48px rule.
   static const double minTargetSize = 48;
 
+  /// Presents the sheet: a centred 440 px dialog from the wide breakpoint up,
+  /// a modal bottom sheet below it.
   static Future<T?> show<T>({
     required BuildContext context,
     required String title,
     required WidgetBuilder builder,
   }) {
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
+    if (MediaQuery.sizeOf(context).width >= SpectraMetrics.wideBreakpoint) {
+      return showDialog<T>(
+        context: context,
+        builder: (BuildContext dialogContext) => Dialog(
+          backgroundColor: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SpectraMetrics.dialogRadius),
+            side: BorderSide(color: colors.border),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: SpectraBottomSheet(
+              title: title,
+              child: builder(dialogContext),
+            ),
+          ),
+        ),
+      );
+    }
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
-      builder: (BuildContext context) =>
-          SpectraBottomSheet(title: title, child: builder(context)),
+      builder: (BuildContext sheetContext) => Padding(
+        // The sheet is not pushed up by the keyboard on its own.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SpectraBottomSheet(title: title, child: builder(sheetContext)),
+      ),
     );
   }
 
@@ -44,7 +75,7 @@ class SpectraBottomSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colors.surface,
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(SpectraSpacing.lg),
+          top: Radius.circular(SpectraMetrics.dialogRadius),
         ),
       ),
       child: SafeArea(
@@ -81,7 +112,8 @@ class SpectraBottomSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: SpectraSpacing.lg),
-              child,
+              // Taller content scrolls inside the sheet instead of overflowing.
+              Flexible(child: SingleChildScrollView(child: child)),
             ],
           ),
         ),

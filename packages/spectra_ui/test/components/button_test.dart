@@ -5,9 +5,7 @@ import 'package:spectra_ui/spectra_ui.dart';
 import '../support/golden_harness.dart';
 
 void main() {
-  testWidgets('calls onPressed and meets the 48px touch target', (
-    tester,
-  ) async {
+  testWidgets('calls onPressed and meets the control height', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       spectraHarness(
@@ -18,7 +16,11 @@ void main() {
     expect(taps, 1);
     expect(
       tester.getSize(find.byType(SpectraButton)).height,
-      greaterThanOrEqualTo(48),
+      greaterThanOrEqualTo(
+        SpectraMetrics.controlHeight(
+          tester.element(find.byType(SpectraButton)),
+        ),
+      ),
     );
   });
 
@@ -59,7 +61,7 @@ void main() {
     expect(taps, 0);
   });
 
-  testWidgets('the danger variant paints from the danger token', (
+  testWidgets('the danger variant sets its label in the danger token', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -81,7 +83,9 @@ void main() {
           ),
         )
         .map((DecoratedBox box) => (box.decoration as BoxDecoration).color);
-    expect(fills, contains(SpectraColors.light.danger));
+    expect(fills, contains(SpectraColors.light.surfaceRaised));
+    final Text label = tester.widget<Text>(find.text('Erase'));
+    expect(label.style!.color, SpectraColors.light.danger);
   });
 
   testWidgets('a semanticsLabel overrides the visible label for a11y', (

@@ -68,6 +68,7 @@ class SpectraTappable extends StatefulWidget {
 class _SpectraTappableState extends State<SpectraTappable> {
   bool _focused = false;
   bool _hovered = false;
+  bool _pressed = false;
 
   bool get _active => widget.enabled && widget.onTap != null;
 
@@ -76,15 +77,29 @@ class _SpectraTappableState extends State<SpectraTappable> {
     widget.onTap!.call();
   }
 
+  void _setPressed(bool value) {
+    if (value != _pressed && _active) setState(() => _pressed = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
     final Color ring = _focused && _active
-        ? theme.colors.accent
+        ? theme.colors.textPrimary
         : const Color(0x00000000);
-    final Color hover = _hovered && _active
-        ? theme.colors.accent.withValues(alpha: 0.06)
-        : const Color(0x00000000);
+    // A translucent text-colour wash: 6% on hover, 10% while pressed. It
+    // reads on both schemes, unlike a tint of the accent.
+    final double washAlpha = !_active
+        ? 0
+        : _pressed
+        ? 0.10
+        : _hovered
+        ? 0.06
+        : 0;
+    final Color wash = theme.colors.textPrimary.withValues(alpha: washAlpha);
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : SpectraMotion.fast;
 
     return MergeSemantics(
       child: Semantics(
@@ -123,13 +138,16 @@ class _SpectraTappableState extends State<SpectraTappable> {
           child: GestureDetector(
             behavior: widget.behavior,
             onTap: _active ? _handleTap : null,
+            onTapDown: (_) => _setPressed(true),
+            onTapUp: (_) => _setPressed(false),
+            onTapCancel: () => _setPressed(false),
             // `foregroundDecoration` paints over the child without taking
             // part in layout, so the ring never shifts the content inside it.
             child: AnimatedContainer(
-              duration: SpectraMotion.fast,
+              duration: duration,
               curve: SpectraMotion.standard,
               foregroundDecoration: BoxDecoration(
-                color: hover,
+                color: wash,
                 borderRadius: widget.borderRadius,
                 border: Border.all(
                   color: ring,

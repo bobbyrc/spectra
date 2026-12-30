@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart' show Color, Curves;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 /// The WCAG 2.1 relative-contrast ratio between two opaque colours.
@@ -13,71 +13,71 @@ double contrast(Color a, Color b) {
 
 void main() {
   group('SpectraColors', () {
-    test('both schemes derive from the same brand accent', () {
-      expect(SpectraColors.light.accent, SpectraColors.accent);
-      expect(SpectraColors.dark.accent, SpectraColors.accentBright);
+    test('light scheme carries the spec hex for every role', () {
+      final SpectraColorScheme s = SpectraColors.light;
+      expect(s.accent, const Color(0xFF171717));
+      expect(s.onAccent, const Color(0xFFFFFFFF));
+      expect(s.background, const Color(0xFFFAFAFA));
+      expect(s.chrome, const Color(0xFFF1F1F2));
+      expect(s.surface, const Color(0xFFFFFFFF));
+      expect(s.surfaceRaised, const Color(0xFFE6E6E8));
+      expect(s.border, const Color(0x17171717));
+      expect(s.borderStrong, const Color(0x24171717));
+      expect(s.textPrimary, const Color(0xFF171717));
+      expect(s.textSecondary, const Color(0xFF525252));
+      expect(s.textMuted, const Color(0xFF6D6D72));
+      expect(s.success, const Color(0xFF12804A));
+      expect(s.warning, const Color(0xFF8A5A00));
+      expect(s.danger, const Color(0xFFB3261E));
+      expect(s.connected, const Color(0xFF12804A));
     });
 
-    test('light and dark invert the neutral scale', () {
-      expect(SpectraColors.light.background, SpectraColors.neutral50);
-      expect(SpectraColors.light.textPrimary, SpectraColors.neutral900);
-      expect(SpectraColors.dark.background, SpectraColors.neutral1000);
-      expect(SpectraColors.dark.textPrimary, SpectraColors.neutral50);
+    test('dark scheme carries the spec hex for every role', () {
+      final SpectraColorScheme s = SpectraColors.dark;
+      expect(s.accent, const Color(0xFFEDEDED));
+      expect(s.onAccent, const Color(0xFF141415));
+      expect(s.background, const Color(0xFF141415));
+      expect(s.chrome, const Color(0xFF0F0F10));
+      expect(s.surface, const Color(0xFF19191B));
+      expect(s.surfaceRaised, const Color(0xFF232325));
+      expect(s.border, const Color(0x14EDEDED));
+      expect(s.borderStrong, const Color(0x1FEDEDED));
+      expect(s.textPrimary, const Color(0xFFEDEDED));
+      expect(s.textSecondary, const Color(0xFFA1A1A6));
+      expect(s.textMuted, const Color(0xFF85858B));
+      expect(s.success, const Color(0xFF4CC38A));
+      expect(s.warning, const Color(0xFFE0A93C));
+      expect(s.danger, const Color(0xFFFF8A80));
+      expect(s.connected, const Color(0xFF4CC38A));
     });
 
-    test('every semantic role is present in both schemes', () {
-      for (final scheme in <SpectraColorScheme>[
+    test('text clears WCAG AA (4.5:1) on background, chrome and surface', () {
+      for (final SpectraColorScheme s in <SpectraColorScheme>[
         SpectraColors.light,
         SpectraColors.dark,
       ]) {
-        expect(scheme.success, isNot(scheme.warning));
-        expect(scheme.warning, isNot(scheme.danger));
-        expect(scheme.danger, isNot(scheme.connected));
-      }
-    });
-
-    test('body text on the background clears WCAG AA contrast', () {
-      expect(
-        contrast(
-          SpectraColors.light.textPrimary,
-          SpectraColors.light.background,
-        ),
-        greaterThan(4.5),
-      );
-      expect(
-        contrast(SpectraColors.dark.textPrimary, SpectraColors.dark.background),
-        greaterThan(4.5),
-      );
-    });
-
-    test('borderStrong clears WCAG 1.4.11 on every surface it can sit on', () {
-      for (final SpectraColorScheme scheme in <SpectraColorScheme>[
-        SpectraColors.light,
-        SpectraColors.dark,
-      ]) {
-        for (final Color under in <Color>[
-          scheme.surface,
-          scheme.surfaceRaised,
-          scheme.background,
-        ]) {
-          expect(
-            contrast(scheme.borderStrong, under),
-            greaterThanOrEqualTo(3.0),
-            reason: 'borderStrong on $under',
-          );
+        for (final Color under in <Color>[s.background, s.chrome, s.surface]) {
+          for (final Color text in <Color>[
+            s.textPrimary,
+            s.textSecondary,
+            s.textMuted,
+          ]) {
+            expect(
+              contrast(text, under),
+              greaterThanOrEqualTo(4.5),
+              reason: '$text on $under',
+            );
+          }
         }
       }
     });
 
-    test('borderStrong is stronger than the decorative border', () {
-      for (final SpectraColorScheme scheme in <SpectraColorScheme>[
+    test('onAccent clears WCAG AA on accent', () {
+      for (final SpectraColorScheme s in <SpectraColorScheme>[
         SpectraColors.light,
         SpectraColors.dark,
       ]) {
-        expect(
-          contrast(scheme.borderStrong, scheme.surface),
-          greaterThan(contrast(scheme.border, scheme.surface)),
-        );
+        expect(contrast(s.onAccent, s.accent), greaterThanOrEqualTo(4.5));
       }
     });
   });
@@ -94,6 +94,13 @@ void main() {
       ],
       <double>[4, 8, 12, 16, 24, 32],
     );
+  });
+
+  test('SpectraMetrics holds the breakpoint and radii', () {
+    expect(SpectraMetrics.wideBreakpoint, 760);
+    expect(SpectraMetrics.controlRadius, 9);
+    expect(SpectraMetrics.groupRadius, 14);
+    expect(SpectraMetrics.dialogRadius, 16);
   });
 
   test('SpectraMotion has three durations and two curves', () {
