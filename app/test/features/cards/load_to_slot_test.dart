@@ -38,10 +38,18 @@ Future<void> corruptAfterWrite(
   int writeCommand,
   void Function(FakeSlot slot) corrupt,
 ) async {
+  // Only frames sent from here on count, so an earlier load's write of the
+  // same command does not trigger the corruption.
+  final int sentBefore = device.received
+      .where((Frame f) => f.command == writeCommand)
+      .length;
   bool done = false;
   for (int i = 0; i < 200; i++) {
     await tester.pump(const Duration(milliseconds: 10));
-    if (!done && device.received.any((Frame f) => f.command == writeCommand)) {
+    final int sent = device.received
+        .where((Frame f) => f.command == writeCommand)
+        .length;
+    if (!done && sent > sentBefore) {
       corrupt(device.firmware.slot);
       done = true;
     }
@@ -286,6 +294,57 @@ void main() {
         'the stored id',
       );
     });
+  });
+
+  testWidgetsApp('a load that fails after the new ID is set shows that ID', (
+    tester,
+  ) async {
+    // Real latency, so the second load's commands land across several pumps
+    // (see the verification group below).
+    final FakeDevice device = FakeDevice(
+      latency: const Duration(milliseconds: 20),
+    );
+    useDesktopSurface(tester);
+    await pumpTestApp(tester, transport: (_) => device);
+    await connectToEmulator(tester);
+    keepAlive(tester, slotLoaderProvider);
+    keepAlive(tester, liveSlotIdsProvider);
+    await pumpFrames(tester);
+    final SlotLoader loader = readProvider(tester, slotLoaderProvider.notifier);
+
+    // Card A goes live first, and its ID is read onto the screen.
+    final Future<void> first = loader.load(
+      slotIndex: 1,
+      type: TagType.mifare1k,
+      bytes: classic1kFilled(uid: Uint8List.fromList(<int>[1, 2, 3, 4])),
+      name: 'Office badge',
+      fallbackLabel: 'MIFARE Classic 1K',
+    );
+    await pumpFrames(tester, count: 30);
+    await first;
+    await pumpFrames(tester, count: 20);
+    expect(readProvider(tester, liveSlotIdsProvider).value?.hf, '01 02 03 04');
+
+    // Card B has the same type and name, so only the ID tells them apart.
+    // The device takes B's anti-collision ID, then refuses the next write
+    // (the nickname), so the slot list never changes after the new ID lands.
+    await corruptAfterWrite(
+      tester,
+      device,
+      loader.load(
+        slotIndex: 1,
+        type: TagType.mifare1k,
+        bytes: classic1kFilled(uid: Uint8List.fromList(<int>[9, 8, 7, 6])),
+        name: 'Office badge',
+        fallbackLabel: 'MIFARE Classic 1K',
+      ),
+      4001, // HF14A_SET_ANTI_COLL_DATA
+      (FakeSlot _) => device.failNextWrite(),
+    );
+    await pumpFrames(tester, count: 20);
+
+    expect(readProvider(tester, slotLoaderProvider).error, isNotNull);
+    expect(readProvider(tester, liveSlotIdsProvider).value?.hf, '09 08 07 06');
   });
 
   testWidgetsApp('an unsupported type never touches the device', (

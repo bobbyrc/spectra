@@ -58,7 +58,7 @@ class SlotDetailPage extends ConsumerWidget {
     final SlotEditor editor = ref.read(slotEditorProvider(index).notifier);
     // The IDs belong to the live slot only; any other slot shows none.
     final ({String? hf, String? lf})? ids = view.isActive
-        ? ref.watch(liveSlotIdsProvider).value
+        ? liveSlotIdsFor(ref.watch(liveSlotIdsProvider))
         : null;
     final String? id = ids?.hf ?? ids?.lf;
 
