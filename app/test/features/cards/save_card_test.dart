@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:chameleon/chameleon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,6 +188,51 @@ void main() {
     final AsyncValue<void> state = readProvider(tester, cardLibraryProvider);
     expect(state.hasError, isTrue);
   });
+
+  testWidgetsApp(
+    'the colour row is 12 px under its label and 29 px above the button',
+    (tester) async {
+      useDesktopSurface(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: appOverrides(transport: (_) => deviceWithCard()),
+          child: const SpectraRoot(),
+        ),
+      );
+      await connectToEmulator(tester);
+      await tester.tap(find.text('Cards').last);
+      await pumpFrames(tester, count: 10);
+      await tester.tap(find.text('Read a card'));
+      await pumpFrames(tester, count: 10);
+      await tester.tap(find.text('Scan high frequency'));
+      await pumpFrames(tester, count: 40);
+      await tester.tap(find.text('Save to library'));
+      await pumpFrames(tester);
+
+      final Finder sheet = find.byType(SpectraBottomSheet);
+      final Rect label = tester.getRect(
+        find.descendant(of: sheet, matching: find.text('Colour')),
+      );
+      final Rect firstDot = tester.getRect(
+        find
+            .descendant(of: sheet, matching: find.byType(SpectraTappable))
+            .at(1),
+      );
+      final Rect button = tester.getRect(
+        find.descendant(of: sheet, matching: find.byType(SpectraButton)).last,
+      );
+      // Index 0 is the header's close control; 1 to 7 are the swatches.
+      final Rect lastDot = tester.getRect(
+        find
+            .descendant(of: sheet, matching: find.byType(SpectraTappable))
+            .at(7),
+      );
+      expect(firstDot.top - label.bottom, 12);
+      // The ring is drawn 5 px outside the dot, so the layout gap is 5 px
+      // more than the 24 px of visible space the design asks for.
+      expect(button.top - lastDot.bottom, 29);
+    },
+  );
 
   testWidgetsApp(
     'a failed save renders through the catalog, and Try again clears it',

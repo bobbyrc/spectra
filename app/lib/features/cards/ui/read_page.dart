@@ -17,6 +17,7 @@ import '../state/card_codec.dart';
 import '../state/read_controller.dart';
 import '../state/read_state.dart';
 import '../state/write_target.dart';
+import 'card_face_frame.dart';
 import 'card_text.dart';
 import 'load_to_slot_sheet.dart';
 import 'save_card_sheet.dart';
@@ -55,12 +56,17 @@ class ReadPage extends ConsumerWidget {
                 ),
               ),
               leading: const SpectraIcon(SpectraGlyph.key),
-              trailing: SpectraButton(
-                label: l10n.cardsReadKeysChange,
-                variant: SpectraButtonVariant.secondary,
-                onPressed: state.busy
-                    ? null
-                    : () => unawaited(_chooseKeys(context, ref)),
+              // The 6 px keeps the 44 px button clear of the row's border on a
+              // phone.
+              trailing: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: SpectraButton(
+                  label: l10n.cardsReadKeysChange,
+                  variant: SpectraButtonVariant.secondary,
+                  onPressed: state.busy
+                      ? null
+                      : () => unawaited(_chooseKeys(context, ref)),
+                ),
               ),
             ),
           ],
@@ -139,16 +145,12 @@ class _Result extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // Not saved yet, so no colour: the face is grey and names the type.
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 304),
-            child: SpectraCardFace(
-              name: typeLabel,
-              id: spacedIdFrom(result.fields),
-              coil: coilFor(result.tagType),
-              size: SpectraCardSize.large,
-            ),
+        CardFaceFrame(
+          child: SpectraCardFace(
+            name: typeLabel,
+            id: spacedIdFrom(result.fields),
+            coil: coilFor(result.tagType),
+            size: SpectraCardSize.large,
           ),
         ),
         const SizedBox(height: 20),

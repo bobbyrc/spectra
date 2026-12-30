@@ -200,7 +200,7 @@ class _CardDetailsFormState extends ConsumerState<_CardDetailsForm> {
           l10n.cardsSaveColour,
           style: cardBodyStyle(context, secondary: true),
         ),
-        const SizedBox(height: SpectraSpacing.sm),
+        const SizedBox(height: SpectraSpacing.md),
         Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -218,15 +218,17 @@ class _CardDetailsFormState extends ConsumerState<_CardDetailsForm> {
               ),
           ],
         ),
+        // The ring is drawn 5 px outside each dot and takes no layout space,
+        // so the layout gap is 5 px more than the 24 px the eye should see.
+        const SizedBox(height: SpectraSpacing.xl + 5),
         if (library.hasError) ...<Widget>[
-          const SizedBox(height: SpectraSpacing.lg),
           ProblemView(
             error: library.error!,
             onAction: () => ref.read(cardLibraryProvider.notifier).reset(),
             variant: SpectraButtonVariant.secondary,
           ),
+          const SizedBox(height: SpectraSpacing.lg),
         ],
-        const SizedBox(height: SpectraSpacing.lg),
         SpectraButton(
           label: widget.confirmLabel,
           busy: busy,
