@@ -387,7 +387,6 @@ void main() {
     await tester.tap(find.text('Apply'));
     await pumpFrames(tester);
 
-    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     expect(find.byType(SpectraDialog), findsOneWidget);
@@ -729,7 +728,6 @@ void main() {
     // The screen it came from reflects the new name…
     expect(find.text('Front door'), findsWidgets);
     // …and so does the library row.
-    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     expect(find.byType(CardsPage), findsOneWidget);

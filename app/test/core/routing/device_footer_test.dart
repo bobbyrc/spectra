@@ -80,7 +80,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('lights: empty and off slots are dark, unknown colour is grey', (
+  testWidgets('lights: only empty slots are dark, off keeps its colour', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -110,7 +110,11 @@ void main() {
     expect(lights.colors, hasLength(8), reason: 'always eight slots');
     expect(lights.colors[0], const Color(0xFFFF0000));
     expect(lights.colors[1], isNull, reason: 'empty');
-    expect(lights.colors[2], isNull, reason: 'off');
+    expect(
+      lights.colors[2],
+      const Color(0xFF00FF00),
+      reason: 'a switched-off slot keeps its colour, dimmed by the light',
+    );
     expect(lights.colors[3], SpectraCardFace.unknownColor);
     expect(lights.colors[4], isNull, reason: 'padded before the first frame');
     expect(lights.live, 0);

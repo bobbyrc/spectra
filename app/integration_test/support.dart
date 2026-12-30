@@ -16,5 +16,4 @@ export '../test/support/app_harness.dart'
         pickerSlot,
         pumpFrames,
         readProvider,
-        scrollSubPageToTop,
         testApp;

@@ -1,6 +1,7 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show Rect, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../support/golden_harness.dart';
@@ -99,5 +100,24 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Git hash abc1234'), findsOneWidget);
+  });
+
+  testWidgets('the chevron sits on the row edge, inside a 48 tap target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 400,
+        height: 200,
+        child: const SpectraDisclosure(
+          summary: Text('Details'),
+          detail: Text('More'),
+        ),
+      ),
+    );
+    final Rect row = tester.getRect(find.byType(SpectraDisclosure));
+    final Rect glyph = tester.getRect(find.byType(SpectraIcon));
+    expect(glyph.right, row.right);
+    expect(glyph.width, 18);
   });
 }

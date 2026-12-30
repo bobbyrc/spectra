@@ -60,7 +60,6 @@ void main() {
     // is pushed on that branch's own navigator, per read_page.dart's doc
     // comment) — back to the library is `BackButton`, matching
     // cards_flow_test.dart.
-    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await settle();
     await tester.tap(find.text('Office badge'));
