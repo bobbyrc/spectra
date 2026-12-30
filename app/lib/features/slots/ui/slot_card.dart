@@ -52,12 +52,20 @@ class SlotCardFace extends ConsumerWidget {
         size: size,
         selected: selected,
         onTap: onTap,
-        semanticsLabel: l10n.slotEditNumber(view.number),
+        semanticsLabel: l10n.slotEmptySemantics(view.number),
       );
     }
     final String name = slotName(view, l10n);
     final TagType type = view.hasHf ? view.slot.hfType : view.slot.lfType;
     final String shown = namePrefix == null ? name : '$namePrefix$name';
+    // The semantics label replaces the card's own text, so it has to carry
+    // what the card shows: each type not already named, and the ID if drawn.
+    final String announced = <String>[
+      name,
+      for (final TagType t in view.presentTypes)
+        if (tagTypeLabel(t, l10n) != name) tagTypeLabel(t, l10n),
+      if (id != null && size != SpectraCardSize.small) id!,
+    ].join(', ');
     return SpectraCardFace(
       name: shown,
       color: view.color == null ? null : Color(view.color!),
@@ -70,7 +78,7 @@ class SlotCardFace extends ConsumerWidget {
       onTap: onTap,
       semanticsLabel: l10n.slotCardSemantics(
         view.number,
-        name,
+        announced,
         slotStateWord(view, l10n),
       ),
     );

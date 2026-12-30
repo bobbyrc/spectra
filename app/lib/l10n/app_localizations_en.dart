@@ -1297,6 +1297,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String slotEmptySemantics(int number) {
+    return 'Slot $number, empty';
+  }
+
+  @override
   String deviceStatusBattery(String connection, int percent) {
     return '$connection, $percent% battery';
   }
