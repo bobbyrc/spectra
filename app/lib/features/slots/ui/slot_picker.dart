@@ -58,6 +58,7 @@ class SlotPicker extends ConsumerWidget {
     final List<SlotView> views = ref.watch(slotViewsProvider);
     if (views.isEmpty) {
       return SpectraGroup(
+        bottomGap: 0,
         children: <Widget>[SpectraListTile(title: l10n.slotsEmpty)],
       );
     }

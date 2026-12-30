@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/spectra_theme.dart';
@@ -32,9 +30,9 @@ class SpectraPage extends StatelessWidget {
   final double maxContentWidth;
 
   /// How far the back button's glyph sits inside its 48 px box: (48 - 18) / 2.
-  /// The header moves left by this much so the glyph lines up with the
-  /// content's left edge, and gains the same amount on the right so the
-  /// actions still end at that edge.
+  /// The header starts this much left of the content so the glyph lines up
+  /// with the content's left edge, and is this much wider so the actions
+  /// still end at the right edge.
   static const double _backGlyphInset = 15;
 
   @override
@@ -44,17 +42,14 @@ class SpectraPage extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final double horizontal = constraints.maxWidth < 480 ? 20 : 28;
         final double inset = leading == null ? 0 : _backGlyphInset;
-        // The same width the children get, plus the back button's inset.
-        final double headerWidth =
-            math.min(maxContentWidth, constraints.maxWidth - 2 * horizontal) +
-            inset;
-        // Align loosens the constraints the list gives, so the fixed width is
-        // not stretched to the list's full width.
+        // The header is the content width plus the back button's inset, so
+        // its right edge lines up with the content's. It is capped, not
+        // sized, so a narrow screen never clamps it short.
         final Widget titleRow = Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Transform.translate(
-            offset: Offset(-inset, 0),
-            child: SizedBox(width: headerWidth, child: _header(theme)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxContentWidth + inset),
+            child: SizedBox(width: double.infinity, child: _header(theme)),
           ),
         );
 
@@ -74,7 +69,12 @@ class SpectraPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Padding(
-                  padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 20),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontal - inset,
+                    24,
+                    horizontal,
+                    20,
+                  ),
                   child: titleRow,
                 ),
                 Expanded(
