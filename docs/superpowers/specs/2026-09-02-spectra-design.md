@@ -402,9 +402,9 @@ and it wins over this section where they differ.
 
 Four const token groups:
 
-- Color: neutral scales, one accent used for focus, switches and progress only,
-  semantic roles (success, warning, danger, connected). Colour otherwise comes
-  from the user's own cards. Light and dark schemes derive from the same tokens.
+- Color: neutral scales with a near-white (dark) or near-black (light) accent,
+  and semantic roles (success, warning, danger, connected). All other colour
+  comes from the user's own cards. Light and dark share the same roles.
 - Type: Geist and Geist Mono, bundled through google_fonts. Each bundled weight
   is its own family, so a style picks its weight; `copyWith(fontWeight:)` does
   nothing.
