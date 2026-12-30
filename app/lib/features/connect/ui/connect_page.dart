@@ -71,59 +71,122 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     // disables the rows, never the controller's own async-build loading.
     final bool connecting = _attemptStarted && connect.isLoading;
 
+    final SpectraTheme theme = SpectraTheme.of(context);
+    final bool wide = MediaQuery.sizeOf(context).width >= 760;
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(SpectraSpacing.lg),
+          padding: EdgeInsets.fromLTRB(
+            SpectraSpacing.xl,
+            wide ? 72 : SpectraSpacing.xl,
+            SpectraSpacing.xl,
+            SpectraSpacing.xl,
+          ),
           children: <Widget>[
-            SpectraSectionHeader(title: l10n.connectTitle),
-            Text(l10n.connectSubtitle),
-            const SizedBox(height: SpectraSpacing.lg),
-            if (connecting)
-              SpectraProgressIndicator(label: l10n.connectConnecting),
-            if (problem != null)
-              ProblemView(
-                error: problem,
-                instructions: connect.hasError && guidance != null
-                    ? ErrorCatalog(l10n).guidance(guidance)
-                    : null,
-                onAction: () {
-                  // Ruling 11: clear the failed attempt first, then give
-                  // every scanner — including the one that failed — a
-                  // fresh scan (`discoveryProvider`'s own doc comment).
-                  ref.read(connectControllerProvider.notifier).reset();
-                  ref.invalidate(discoveryProvider);
-                },
-              ),
-            for (final ConnectRow row in rows)
-              ConnectRowTile(
-                row: row,
-                // Finding 3: null while an attempt is in flight, so every
-                // row is disabled and a second tap cannot open a second
-                // transport under the first attempt.
-                onConnect: connecting ? null : () => _connect(row),
-                onRecover: connecting
-                    ? null
-                    : () =>
-                          GoRouter.of(context)
-                              .go(AppRoutes.recover(row.preferred.transportId)),
-              ),
-            if (rows.isEmpty)
-              SpectraCard(
-                child: Text(
-                  discovery.isLoading
-                      ? l10n.connectScanning
-                      : l10n.connectNothingFound,
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      l10n.appTitle,
+                      style: SpectraTypography.strong.copyWith(
+                        fontSize: 16,
+                        color: theme.colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.connectTitle,
+                        style: SpectraTypography.headline.copyWith(
+                          color: theme.colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.connectSubtitle,
+                      style: SpectraTypography.body.copyWith(
+                        color: theme.colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: SpectraSpacing.xl),
+                    if (connecting)
+                      SpectraProgressIndicator(label: l10n.connectConnecting),
+                    if (problem != null)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: SpectraSpacing.lg,
+                        ),
+                        child: ProblemView(
+                          error: problem,
+                          instructions: connect.hasError && guidance != null
+                              ? ErrorCatalog(l10n).guidance(guidance)
+                              : null,
+                          onAction: () {
+                            // Ruling 11: clear the failed attempt first, then
+                            // give every scanner, including the one that
+                            // failed, a fresh scan (`discoveryProvider`).
+                            ref
+                                .read(connectControllerProvider.notifier)
+                                .reset();
+                            ref.invalidate(discoveryProvider);
+                          },
+                        ),
+                      ),
+                    SpectraGroup(
+                      children: <Widget>[
+                        if (rows.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpectraSpacing.lg,
+                              vertical: SpectraSpacing.md,
+                            ),
+                            child: Text(
+                              discovery.isLoading
+                                  ? l10n.connectScanning
+                                  : l10n.connectNothingFound,
+                              style: SpectraTypography.body.copyWith(
+                                color: theme.colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        for (final ConnectRow row in rows)
+                          ConnectRowTile(
+                            row: row,
+                            // Finding 3: null while an attempt is in flight,
+                            // so every row is disabled and a second tap cannot
+                            // open a second transport under the first attempt.
+                            onConnect: connecting ? null : () => _connect(row),
+                            onRecover: connecting
+                                ? null
+                                : () => GoRouter.of(context).go(
+                                    AppRoutes.recover(
+                                      row.preferred.transportId,
+                                    ),
+                                  ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: SpectraSpacing.lg),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SpectraButton(
+                        label: l10n.connectReconnectLast,
+                        variant: SpectraButtonVariant.secondary,
+                        onPressed: connecting ? null : _reconnectLast,
+                      ),
+                    ),
+                    const SizedBox(height: SpectraSpacing.lg),
+                    const ManualPortField(),
+                  ],
                 ),
               ),
-            const SizedBox(height: SpectraSpacing.lg),
-            SpectraButton(
-              label: l10n.connectReconnectLast,
-              variant: SpectraButtonVariant.secondary,
-              onPressed: connecting ? null : _reconnectLast,
             ),
-            const SizedBox(height: SpectraSpacing.md),
-            const ManualPortField(),
           ],
         ),
       ),

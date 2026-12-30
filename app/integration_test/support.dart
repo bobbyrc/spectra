@@ -10,4 +10,11 @@
 library;
 
 export '../test/support/app_harness.dart'
-    show appOverrides, pumpFrames, testApp;
+    show
+        appOverrides,
+        openDevice,
+        pickerSlot,
+        pumpFrames,
+        readProvider,
+        scrollSubPageToTop,
+        testApp;

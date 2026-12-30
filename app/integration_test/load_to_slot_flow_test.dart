@@ -2,6 +2,7 @@ import 'package:chameleon/chameleon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
+import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import 'support.dart';
@@ -59,6 +60,7 @@ void main() {
     // is pushed on that branch's own navigator, per read_page.dart's doc
     // comment) — back to the library is `BackButton`, matching
     // cards_flow_test.dart.
+    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await settle();
     await tester.tap(find.text('Office badge'));
@@ -68,14 +70,7 @@ void main() {
     await settle();
     await tester.tap(find.text('Load into a slot'));
     await settle();
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(SpectraBottomSheet),
-            matching: find.byType(SpectraSlotTile),
-          )
-          .at(2),
-    );
+    await tester.tap(pickerSlot(3));
     await settle();
     await tester.tap(
       find.descendant(
@@ -93,12 +88,10 @@ void main() {
     );
     await settle();
 
-    await tester.tap(find.text('Slots').last);
+    await tester.tap(find.byKey(const Key('nav-1')));
     await settle();
-    final SpectraSlotTile third = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(2),
-    );
+    final SlotView third = readProvider(tester, slotViewsProvider)[2];
     expect(third.nickname, 'Office badge');
-    expect(third.active, isTrue);
+    expect(third.isActive, isTrue);
   });
 }

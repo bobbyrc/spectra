@@ -1468,6 +1468,12 @@ abstract class AppLocalizations {
   /// **'Live slot'**
   String get dashboardActiveSlot;
 
+  /// Label for the row showing whether the device reads cards or emulates them.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get dashboardMode;
+
   /// Chip label when the device is in reader mode.
   ///
   /// In en, this message translates to:

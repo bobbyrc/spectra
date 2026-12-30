@@ -25,14 +25,19 @@ void main() {
     await tester.pump();
 
     expect(find.text('4 sectors could not be read.'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     final BuildContext context = tester.element(find.byType(WarningCallout));
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
+    // Only the glyph is warning-coloured; the words stay primary (spec 7.3).
+    expect(
+      tester.widget<SpectraIcon>(find.byType(SpectraIcon)).color,
+      colors.warning,
+    );
     expect(
       tester
           .widget<Text>(find.text('4 sectors could not be read.'))
           .style
           ?.color,
-      SpectraTheme.of(context).colors.warning,
+      colors.textPrimary,
     );
   });
 

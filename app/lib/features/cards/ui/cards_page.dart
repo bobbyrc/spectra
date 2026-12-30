@@ -33,8 +33,8 @@ class CardsPage extends ConsumerWidget {
     final List<SavedCard> shown = filterCards(all, filter);
     final List<String> folders = foldersOf(all);
 
-    return ListView(
-      padding: const EdgeInsets.all(SpectraSpacing.lg),
+    return SpectraPage(
+      title: l10n.navCards,
       children: <Widget>[
         SpectraButton(
           label: l10n.cardsReadAction,

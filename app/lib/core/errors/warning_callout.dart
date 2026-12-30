@@ -24,11 +24,11 @@ class WarningCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color warning = SpectraTheme.of(context).colors.warning;
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(Icons.warning_amber_rounded, color: warning, size: 20),
+        SpectraIcon(SpectraGlyph.warning, size: 18, color: colors.warning),
         const SizedBox(width: SpectraSpacing.sm),
         Expanded(
           child: Column(
@@ -36,13 +36,17 @@ class WarningCallout extends StatelessWidget {
             children: <Widget>[
               Text(
                 title,
-                style: SpectraTypography.body.copyWith(color: warning),
+                style: SpectraTypography.body.copyWith(
+                  color: colors.textPrimary,
+                ),
               ),
               if (body case final String detail) ...<Widget>[
                 const SizedBox(height: SpectraSpacing.xs),
                 Text(
                   detail,
-                  style: SpectraTypography.bodySmall.copyWith(color: warning),
+                  style: SpectraTypography.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ],

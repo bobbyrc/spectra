@@ -29,31 +29,28 @@ class FrameLogPage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: l10n.frameLogTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          SpectraSectionHeader(
-            title: l10n.frameLogTitle,
-            actionLabel: l10n.frameLogCopy,
-            onAction: () async {
-              final String text = ref.read(frameLogProvider)?.export() ?? '';
-              await Clipboard.setData(ClipboardData(text: text));
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
-            },
+      children: <Widget>[
+        SpectraSectionHeader(
+          title: l10n.frameLogTitle,
+          actionLabel: l10n.frameLogCopy,
+          onAction: () async {
+            final String text = ref.read(frameLogProvider)?.export() ?? '';
+            await Clipboard.setData(ClipboardData(text: text));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
+          },
+        ),
+        if (entries.isEmpty) SpectraCard(child: Text(l10n.frameLogEmpty)),
+        for (final FrameLogEntry entry in entries.reversed)
+          SpectraListTile(
+            // The wire dump, not user-facing copy: it must match what
+            // FrameLog.export() writes so what is on screen and what is
+            // pasted into a bug report are the same shape.
+            title: _line(entry), // l10n-exempt
+            subtitle: entry.at.toIso8601String(),
           ),
-          if (entries.isEmpty) SpectraCard(child: Text(l10n.frameLogEmpty)),
-          for (final FrameLogEntry entry in entries.reversed)
-            SpectraListTile(
-              // The wire dump, not user-facing copy: it must match what
-              // FrameLog.export() writes so what is on screen and what is
-              // pasted into a bug report are the same shape.
-              title: _line(entry), // l10n-exempt
-              subtitle: entry.at.toIso8601String(),
-            ),
-        ],
-      ),
+      ],
     );
   }
 

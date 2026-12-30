@@ -66,14 +66,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Load into a slot'));
     await pumpFrames(tester);
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(SpectraBottomSheet),
-            matching: find.byType(SpectraSlotTile),
-          )
-          .at(4),
-    );
+    await tester.tap(pickerSlot(5));
     await pumpFrames(tester);
     expect(find.text('Load into slot 5'), findsOneWidget);
     await tester.tap(
@@ -94,13 +87,9 @@ void main() {
 
     // The slot grid, and the device behind it, agree.
     await openSlots(tester);
-    final SpectraSlotTile fifth = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(4),
-    );
-    expect(fifth.nickname, 'Office badge');
-    expect(fifth.active, isTrue);
-
     List<SlotView> views = readProvider(tester, slotViewsProvider);
+    expect(views[4].nickname, 'Office badge');
+    expect(views[4].isActive, isTrue);
     expect(views[4].slot.hfNick, 'Office badge');
     expect(views[4].slot.hfEnabled, isTrue);
 
@@ -129,6 +118,7 @@ void main() {
     await pumpFrames(tester);
 
     // Quick emulate: a fresh read, straight into a slot, no save first.
+    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     await tester.tap(find.text('Read a card'));
@@ -137,14 +127,7 @@ void main() {
     await pumpFrames(tester, count: 40);
     await tester.tap(find.text('Emulate this card'));
     await pumpFrames(tester);
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(SpectraBottomSheet),
-            matching: find.byType(SpectraSlotTile),
-          )
-          .first,
-    );
+    await tester.tap(pickerSlot(1));
     await pumpFrames(tester);
     expect(find.text('Load into slot 1'), findsOneWidget);
     await tester.tap(_inSheet(find.text('Load')));

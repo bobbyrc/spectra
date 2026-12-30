@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../components/icon.dart';
 import '../tokens/color_scheme.dart';
 import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
@@ -73,6 +74,10 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
     scaffoldBackgroundColor: colors.background,
     canvasColor: colors.background,
     splashFactory: NoSplash.splashFactory,
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (BuildContext context) =>
+          const SpectraIcon(SpectraGlyph.back),
+    ),
     dividerColor: colors.border,
     textTheme: textTheme,
     dividerTheme: DividerThemeData(

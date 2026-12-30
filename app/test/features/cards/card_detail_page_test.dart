@@ -387,6 +387,7 @@ void main() {
     await tester.tap(find.text('Apply'));
     await pumpFrames(tester);
 
+    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     expect(find.byType(SpectraDialog), findsOneWidget);
@@ -728,6 +729,7 @@ void main() {
     // The screen it came from reflects the new name…
     expect(find.text('Front door'), findsWidgets);
     // …and so does the library row.
+    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     expect(find.byType(CardsPage), findsOneWidget);
@@ -1016,14 +1018,7 @@ void main() {
     await pumpFrames(tester);
 
     // The slot picker: slot 4 is the fourth tile.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(SpectraBottomSheet),
-            matching: find.byType(SpectraSlotTile),
-          )
-          .at(3),
-    );
+    await tester.tap(pickerSlot(4));
     await pumpFrames(tester);
 
     await tester.tap(

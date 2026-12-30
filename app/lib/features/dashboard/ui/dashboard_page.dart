@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../../core/session/active_device.dart';
+import '../../../core/session/device_status.dart';
 import '../../../core/session/session_streams.dart';
 import '../../../core/session/sessions.dart';
 import '../../../l10n/app_localizations.dart';
-import 'device_detail_card.dart';
+import '../../slots/slots.dart';
 import 'limited_dashboard.dart';
 
 /// Spec 7.7 step 1: what the device is, how it is doing, and how to let go
@@ -28,57 +29,89 @@ class DashboardPage extends ConsumerWidget {
       }
     }
 
-    if (status is SessionLimited) {
-      return LimitedDashboard(state: status, onDisconnect: disconnect);
-    }
-
     final DeviceInfo? info = ref.watch(deviceInfoProvider).value;
     final BatteryInfo? battery = ref.watch(batteryProvider).value;
     final DeviceMode? mode = ref.watch(modeProvider).value;
     final int? slot = ref.watch(activeSlotProvider).value;
+    final TransportKind? kind = ref.watch(activeSessionProvider)?.device.kind;
+    final String title = deviceModelName(l10n, info, fallback: l10n.navDevice);
+    final String subtitle = deviceStatusLine(
+      l10n,
+      kind: kind,
+      battery: battery,
+    );
+    final String unknown = l10n.dashboardUnknown;
 
-    return ListView(
-      padding: const EdgeInsets.all(SpectraSpacing.lg),
+    if (status is SessionLimited) {
+      return LimitedDashboard(
+        state: status,
+        title: title,
+        subtitle: subtitle,
+        onDisconnect: disconnect,
+      );
+    }
+
+    return SpectraPage(
+      title: title,
+      subtitle: subtitle,
       children: <Widget>[
-        SpectraSectionHeader(title: l10n.dashboardTitle),
-        Wrap(
-          spacing: SpectraSpacing.sm,
-          runSpacing: SpectraSpacing.sm,
+        if (status is! SessionReady)
+          const SpectraStatusChip.connection(
+            SpectraConnectionStatus.connecting,
+          ),
+        const DeviceSlotLights(),
+        const SizedBox(height: SpectraSpacing.xl),
+        SpectraGroup(
           children: <Widget>[
-            SpectraStatusChip.connection(
-              status is SessionReady
-                  ? SpectraConnectionStatus.connected
-                  : SpectraConnectionStatus.connecting,
+            SpectraListTile(
+              title: l10n.dashboardMode,
+              value: switch (mode) {
+                DeviceMode.reader => l10n.dashboardModeReader,
+                DeviceMode.emulator => l10n.dashboardModeEmulator,
+                null => unknown,
+              },
             ),
-            if (battery != null)
-              SpectraStatusChip.battery(percent: battery.percent),
+            SpectraListTile(
+              title: l10n.dashboardActiveSlot,
+              value: slot == null ? unknown : '${slot + 1}',
+            ),
+            SpectraListTile(
+              title: l10n.dashboardFirmware,
+              value: info?.version.label ?? unknown,
+            ),
           ],
         ),
-        const SizedBox(height: SpectraSpacing.lg),
-        if (info != null) DeviceDetailCard(info: info),
         const SizedBox(height: SpectraSpacing.md),
-        SpectraCard(
-          child: Column(
-            children: <Widget>[
-              SpectraListTile(
-                title: switch (mode) {
-                  DeviceMode.reader => l10n.dashboardModeReader,
-                  DeviceMode.emulator => l10n.dashboardModeEmulator,
-                  null => l10n.dashboardUnknown,
-                },
-                subtitle: l10n.dashboardActiveSlot,
-                trailing: Text(
-                  slot == null ? l10n.dashboardUnknown : '${slot + 1}',
-                ),
+        SpectraDisclosure(
+          summary: Text(l10n.commonDetails),
+          detail: SpectraFieldList(
+            fields: <SpectraField>[
+              SpectraField(
+                l10n.dashboardGitVersion,
+                null,
+                mono: info?.gitVersion ?? unknown,
+              ),
+              SpectraField(
+                l10n.dashboardChipId,
+                null,
+                mono: info?.identity?.chipId ?? unknown,
+              ),
+              SpectraField(
+                l10n.dashboardBleAddress,
+                null,
+                mono: info?.bleAddress ?? unknown,
               ),
             ],
           ),
         ),
-        const SizedBox(height: SpectraSpacing.lg),
-        SpectraButton(
-          label: l10n.dashboardDisconnect,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: disconnect,
+        const SizedBox(height: SpectraSpacing.xl),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SpectraButton(
+            label: l10n.dashboardDisconnect,
+            variant: SpectraButtonVariant.secondary,
+            onPressed: disconnect,
+          ),
         ),
       ],
     );

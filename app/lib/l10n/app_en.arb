@@ -559,6 +559,8 @@
   "@dashboardBleAddress": {"description": "Label for the device's BLE address."},
   "dashboardActiveSlot": "Live slot",
   "@dashboardActiveSlot": {"description": "Label for the slot the device is emulating."},
+  "dashboardMode": "Mode",
+  "@dashboardMode": {"description": "Label for the row showing whether the device reads cards or emulates them."},
   "dashboardModeReader": "Reader mode",
   "@dashboardModeReader": {"description": "Chip label when the device is in reader mode."},
   "dashboardModeEmulator": "Emulator mode",

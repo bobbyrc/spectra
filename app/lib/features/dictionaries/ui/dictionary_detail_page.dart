@@ -41,10 +41,7 @@ class DictionaryDetailPage extends ConsumerWidget {
       // moment right after this screen's own Delete button lands.
       return SubPageScaffold(
         title: l10n.dictTitle,
-        body: Padding(
-          padding: const EdgeInsets.all(SpectraSpacing.lg),
-          child: SpectraCard(child: Text(l10n.dictNotFound)),
-        ),
+        children: <Widget>[SpectraCard(child: Text(l10n.dictNotFound))],
       );
     }
 
@@ -57,100 +54,96 @@ class DictionaryDetailPage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: dictionaryDisplayName(dictionary, l10n),
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          if (write.hasError)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
-              child: ProblemView(
-                error: write.error!,
-                variant: SpectraButtonVariant.secondary,
-                onAction: library.reset,
-              ),
-            ),
-          SpectraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(dictionaryDisplayName(dictionary, l10n)),
-                if (readOnly) ...<Widget>[
-                  const SizedBox(height: SpectraSpacing.sm),
-                  Text(l10n.dictBuiltInNote),
-                ],
-                const SizedBox(height: SpectraSpacing.md),
-                Wrap(
-                  spacing: SpectraSpacing.sm,
-                  children: <Widget>[
-                    if (!readOnly)
-                      SpectraButton(
-                        label: l10n.dictRename,
-                        variant: SpectraButtonVariant.secondary,
-                        onPressed: busy
-                            ? null
-                            : () => unawaited(
-                                _rename(context, library, dictionary, l10n),
-                              ),
-                      ),
-                    SpectraButton(
-                      label: l10n.dictDuplicate,
-                      variant: SpectraButtonVariant.secondary,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(
-                              _duplicate(context, library, dictionary, l10n),
-                            ),
-                    ),
-                    SpectraButton(
-                      label: l10n.dictExport,
-                      variant: SpectraButtonVariant.secondary,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(_export(context, dictionary, l10n)),
-                    ),
-                    if (!readOnly)
-                      SpectraButton(
-                        label: l10n.dictDelete,
-                        variant: SpectraButtonVariant.secondary,
-                        onPressed: busy
-                            ? null
-                            : () => unawaited(
-                                _delete(context, library, dictionary, l10n),
-                              ),
-                      ),
-                  ],
-                ),
-              ],
+      children: <Widget>[
+        if (write.hasError)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
+            child: ProblemView(
+              error: write.error!,
+              variant: SpectraButtonVariant.secondary,
+              onAction: library.reset,
             ),
           ),
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraSectionHeader(title: l10n.dictKeysTitle),
-          if (dictionary.keys.isEmpty)
-            SpectraCard(child: Text(l10n.dictNoKeys)),
-          for (int i = 0; i < dictionary.keys.length; i++)
-            SpectraListTile(
-              title: toHex(dictionary.keys[i]),
-              trailing: readOnly
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.dictRemoveKey,
-                      icon: const Icon(Icons.delete_outline),
+        SpectraCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(dictionaryDisplayName(dictionary, l10n)),
+              if (readOnly) ...<Widget>[
+                const SizedBox(height: SpectraSpacing.sm),
+                Text(l10n.dictBuiltInNote),
+              ],
+              const SizedBox(height: SpectraSpacing.md),
+              Wrap(
+                spacing: SpectraSpacing.sm,
+                children: <Widget>[
+                  if (!readOnly)
+                    SpectraButton(
+                      label: l10n.dictRename,
+                      variant: SpectraButtonVariant.secondary,
                       onPressed: busy
                           ? null
                           : () => unawaited(
-                              library.setKeys(
-                                dictionary,
-                                <Uint8List>[...dictionary.keys]..removeAt(i),
-                              ),
+                              _rename(context, library, dictionary, l10n),
                             ),
                     ),
-            ),
-          if (!readOnly) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.lg),
-            _KeyForm(dictionary: dictionary, busy: busy),
-          ],
+                  SpectraButton(
+                    label: l10n.dictDuplicate,
+                    variant: SpectraButtonVariant.secondary,
+                    onPressed: busy
+                        ? null
+                        : () => unawaited(
+                            _duplicate(context, library, dictionary, l10n),
+                          ),
+                  ),
+                  SpectraButton(
+                    label: l10n.dictExport,
+                    variant: SpectraButtonVariant.secondary,
+                    onPressed: busy
+                        ? null
+                        : () => unawaited(_export(context, dictionary, l10n)),
+                  ),
+                  if (!readOnly)
+                    SpectraButton(
+                      label: l10n.dictDelete,
+                      variant: SpectraButtonVariant.secondary,
+                      onPressed: busy
+                          ? null
+                          : () => unawaited(
+                              _delete(context, library, dictionary, l10n),
+                            ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraSectionHeader(title: l10n.dictKeysTitle),
+        if (dictionary.keys.isEmpty) SpectraCard(child: Text(l10n.dictNoKeys)),
+        for (int i = 0; i < dictionary.keys.length; i++)
+          SpectraListTile(
+            title: toHex(dictionary.keys[i]),
+            trailing: readOnly
+                ? null
+                : IconButton(
+                    tooltip: l10n.dictRemoveKey,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: busy
+                        ? null
+                        : () => unawaited(
+                            library.setKeys(
+                              dictionary,
+                              <Uint8List>[...dictionary.keys]..removeAt(i),
+                            ),
+                          ),
+                  ),
+          ),
+        if (!readOnly) ...<Widget>[
+          const SizedBox(height: SpectraSpacing.lg),
+          _KeyForm(dictionary: dictionary, busy: busy),
         ],
-      ),
+      ],
     );
   }
 

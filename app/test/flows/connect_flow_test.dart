@@ -28,6 +28,7 @@ void main() {
     expect(find.text('Emulated Chameleon Ultra'), findsOneWidget);
 
     await connectToEmulator(tester);
+    await openDevice(tester);
 
     expect(find.byType(SpectraAppShell), findsOneWidget);
     expect(find.textContaining('Chameleon Ultra'), findsWidgets);
@@ -45,6 +46,7 @@ void main() {
 
     // The device is remembered now, so the row carries its identity.
     await connectToEmulator(tester);
+    await openDevice(tester);
     expect(find.byType(SpectraAppShell), findsOneWidget);
     expect(find.textContaining('2.2'), findsWidgets);
   });

@@ -39,6 +39,6 @@ String? redirectFor({
           location == AppRoutes.connect || location == AppRoutes.update;
       return allowed ? null : AppRoutes.connect;
     case SessionReady():
-      return location == AppRoutes.connect ? AppRoutes.device : null;
+      return location == AppRoutes.connect ? AppRoutes.slots : null;
   }
 }

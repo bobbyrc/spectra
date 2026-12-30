@@ -9,7 +9,7 @@ import '../state/connect_row.dart';
 /// device sitting in its bootloader, recover (spec 5.5).
 ///
 /// [ConnectRow.isPreselected] (spec 7.4 — the device whose link just
-/// dropped) renders as this tile's selected state: an accent border plus
+/// dropped) renders as this tile's selected state: a raised background plus
 /// `Semantics(selected: true)`, since `SpectraListTile` has no selection
 /// variant of its own (ruling 6).
 ///
@@ -37,32 +37,28 @@ class ConnectRowTile extends StatelessWidget {
     final String subtitle = <String>[
       if (row.isBootloader) l10n.connectBootloaderBadge,
       for (final TransportKind kind in row.kinds) _kindLabel(l10n, kind),
-    ].join(' · ');
+    ].join(', ');
 
     final Widget tile = SpectraListTile(
       title: row.name,
       subtitle: subtitle,
-      leading: Icon(row.isBootloader ? Icons.build_circle : Icons.memory),
+      leading: SpectraIcon(
+        row.isBootloader ? SpectraGlyph.update : SpectraGlyph.device,
+      ),
       trailing: row.isBootloader
           ? SpectraButton(
               label: l10n.connectRecover,
               onPressed: onRecover,
               variant: SpectraButtonVariant.secondary,
             )
-          : const Icon(Icons.chevron_right),
+          : const SpectraIcon(SpectraGlyph.chevronRight),
       onTap: row.isBootloader ? onRecover : onConnect,
     );
 
     if (!row.isPreselected) return tile;
     return Semantics(
       selected: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colors.accent, width: 2),
-          borderRadius: BorderRadius.circular(SpectraSpacing.md),
-        ),
-        child: tile,
-      ),
+      child: ColoredBox(color: theme.colors.surfaceRaised, child: tile),
     );
   }
 
