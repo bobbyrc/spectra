@@ -243,6 +243,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'a back button header ends its one action on the content edge at 390 '
+    'and 1040 px',
+    (tester) async {
+      for (final width in <double>[390, 1040]) {
+        _viewWidth(tester, width);
+        await tester.pumpWidget(
+          spectraHarness(
+            width: width,
+            height: 400,
+            child: SpectraPage(
+              title: 'Frame log',
+              leading: GestureDetector(
+                key: const Key('back'),
+                onTap: () {},
+                behavior: HitTestBehavior.opaque,
+                child: const SizedBox(width: 48, height: 48),
+              ),
+              actions: const <Widget>[
+                SizedBox(key: Key('a1'), width: 80, height: 36),
+              ],
+              children: const <Widget>[SizedBox(key: Key('child'), height: 20)],
+            ),
+          ),
+        );
+        expect(
+          tester.getTopRight(find.byKey(const Key('a1'))).dx,
+          tester.getTopRight(find.byKey(const Key('child'))).dx,
+          reason: 'action at $width px',
+        );
+        expect(
+          tester.getTopLeft(find.byKey(const Key('back'))).dx + 15,
+          tester.getTopLeft(find.byKey(const Key('child'))).dx,
+          reason: 'glyph at $width px',
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
   testWidgets('a back button puts its glyph on the content edge', (
     tester,
   ) async {

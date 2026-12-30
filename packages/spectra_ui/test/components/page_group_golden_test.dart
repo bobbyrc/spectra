@@ -4,7 +4,7 @@ import 'package:spectra_ui/spectra_ui.dart';
 
 import '../support/golden_harness.dart';
 
-Widget _page(Brightness brightness) {
+Widget _page() {
   return SpectraPage(
     title: 'Device',
     subtitle: 'Chameleon Ultra',
@@ -30,26 +30,25 @@ Widget _page(Brightness brightness) {
 }
 
 void main() {
-  goldenTest(
-    'a page with a titled group renders in both schemes',
-    fileName: 'page_and_group',
-    builder: () => GoldenTestGroup(
-      columns: 2,
-      children: <Widget>[
-        spectraScenario(
-          name: 'light',
-          width: 420,
-          height: 440,
-          child: _page(Brightness.light),
-        ),
-        spectraScenario(
-          name: 'dark',
-          brightness: Brightness.dark,
-          width: 420,
-          height: 440,
-          child: _page(Brightness.dark),
-        ),
-      ],
-    ),
-  );
+  for (final (String name, Brightness brightness) in <(String, Brightness)>[
+    ('light', Brightness.light),
+    ('dark', Brightness.dark),
+  ]) {
+    goldenTest(
+      'a page with a titled group renders in $name',
+      fileName: 'page_and_group_$name',
+      builder: () => GoldenTestGroup(
+        columns: 1,
+        children: <Widget>[
+          spectraScenario(
+            name: name,
+            brightness: brightness,
+            width: 420,
+            height: 440,
+            child: _page(),
+          ),
+        ],
+      ),
+    );
+  }
 }

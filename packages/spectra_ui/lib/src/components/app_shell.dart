@@ -177,15 +177,20 @@ class SpectraAppShell extends StatelessWidget {
         color: theme.colors.chrome,
         border: Border(top: BorderSide(color: theme.colors.border)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < destinations.length; i++)
-                Expanded(child: _tab(context, i)),
-            ],
+      // Each label gets a fifth of the width, so large system text would cut
+      // them off; Material's own NavigationBar caps it at 1.3 the same way.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+            child: Row(
+              children: <Widget>[
+                for (int i = 0; i < destinations.length; i++)
+                  Expanded(child: _tab(context, i)),
+              ],
+            ),
           ),
         ),
       ),

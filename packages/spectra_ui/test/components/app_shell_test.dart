@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra_ui/spectra_ui.dart';
@@ -161,4 +162,41 @@ void main() {
       tester.getTopLeft(find.byType(SpectraAppShell)).dy,
     );
   });
+
+  testWidgets(
+    'at 2.0 text scale the tab bar labels are shown whole at 390 px',
+    (tester) async {
+      _setShellWidth(tester, 390);
+      const labels = <String>['Device', 'Slots', 'Cards', 'Tools', 'Settings'];
+      await tester.pumpWidget(
+        spectraHarness(
+          child: Builder(
+            builder: (BuildContext context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: SpectraAppShell(
+                brand: 'Spectra',
+                destinations: <SpectraDestination>[
+                  for (final label in labels)
+                    SpectraDestination(label: label, icon: SpectraGlyph.device),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                child: const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final label in labels) {
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.text(label))
+              .didExceedMaxLines,
+          isFalse,
+          reason: '$label is cut',
+        );
+      }
+    },
+  );
 }

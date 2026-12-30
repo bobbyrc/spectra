@@ -298,56 +298,32 @@ class _KeyFormState extends ConsumerState<_KeyForm> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    // The error sits under the row, not inside the field: inside, it made the
-    // field column taller and dropped the button below the input box.
-    final SpectraTextField field = SpectraTextField(
-      label: l10n.dictKeyLabel,
-      hint: l10n.dictKeyHint,
-      controller: _text,
-    );
     final SpectraButton add = SpectraButton(
       label: l10n.dictAddKey,
       onPressed: widget.busy ? null : () => unawaited(_add()),
     );
-    final Widget error = _error == null
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.only(top: SpectraSpacing.xs),
-            child: Text(
-              _error!,
-              style: SpectraTypography.bodySmall.copyWith(
-                color: SpectraTheme.of(context).colors.danger,
-              ),
-            ),
-          );
-    // Side by side when there is room; stacked on a narrow pane.
+    SpectraTextField field({Widget? trailing}) => SpectraTextField(
+      label: l10n.dictKeyLabel,
+      hint: l10n.dictKeyHint,
+      controller: _text,
+      errorText: _error,
+      trailing: trailing,
+    );
+    // Side by side when there is room, with the button level with the input
+    // box; stacked on a narrow pane.
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         if (constraints.maxWidth < 340) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              field,
-              error,
+              field(),
               const SizedBox(height: SpectraSpacing.md),
               add,
             ],
           );
         }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Expanded(child: field),
-                const SizedBox(width: SpectraSpacing.md),
-                add,
-              ],
-            ),
-            error,
-          ],
-        );
+        return field(trailing: add);
       },
     );
   }

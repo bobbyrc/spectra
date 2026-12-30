@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:spectra/app.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/data/memory/in_memory_repositories.dart';
@@ -97,6 +98,18 @@ void main() {
 
     expect(find.text('A0A1A2A3A4A5'), findsOneWidget);
     expect(find.text('This list has no keys yet.'), findsNothing);
+  });
+
+  testWidgetsApp('the add button sits level with the key input box', (
+    tester,
+  ) async {
+    await _openHotel(tester);
+    final Finder input = find.descendant(
+      of: find.byType(SpectraTextField).last,
+      matching: find.byType(TextField),
+    );
+    final Finder add = find.widgetWithText(SpectraButton, 'Add key');
+    expect(tester.getCenter(add).dy, closeTo(tester.getCenter(input).dy, 1));
   });
 
   testWidgetsApp('rejects a key of the wrong length', (tester) async {

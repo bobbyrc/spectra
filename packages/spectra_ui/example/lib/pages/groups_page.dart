@@ -30,13 +30,16 @@ Widget buildGroupsPage(BuildContext context) {
       SpectraGroup(
         title: 'Card',
         children: <Widget>[
-          const SpectraFieldList(
-            fields: <SpectraField>[
-              SpectraField('UID', '04 A1 B2 C3', mono: '04A1B2C3'),
-              SpectraField('Type', 'MIFARE Classic 1K'),
-              SpectraField('Key B', null, mono: 'FFFFFFFFFFFF'),
-              SpectraField('Notes', null),
-            ],
+          Padding(
+            padding: const EdgeInsets.all(SpectraSpacing.lg),
+            child: const SpectraFieldList(
+              fields: <SpectraField>[
+                SpectraField('UID', '04 A1 B2 C3', mono: '04A1B2C3'),
+                SpectraField('Type', 'MIFARE Classic 1K'),
+                SpectraField('Key B', null, mono: 'FFFFFFFFFFFF'),
+                SpectraField('Notes', null),
+              ],
+            ),
           ),
         ],
       ),
