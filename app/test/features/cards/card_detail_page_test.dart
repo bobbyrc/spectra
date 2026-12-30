@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra/app.dart';
 import 'package:spectra/core/errors/problem_view.dart';
+import 'package:spectra/core/format/hex.dart';
 import 'package:spectra/core/routing/routes.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/data/memory/in_memory_repositories.dart';
@@ -18,6 +19,7 @@ import 'package:spectra/features/cards/state/saved_cards_provider.dart';
 // `trailerHighlights` is this file's own unit under test, not part of the
 // feature's published surface, so it comes from the module directly.
 import 'package:spectra/features/cards/ui/card_detail_page.dart';
+import 'package:spectra/features/cards/ui/saved_card_face.dart';
 import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -123,9 +125,24 @@ Future<String> seedAndOpen(
   final String id = (await pending)!;
   await tester.tap(find.text('Cards').last);
   await pumpFrames(tester);
-  await tester.tap(find.text('Office badge'));
+  await openCardFromLibrary(tester, 'Office badge');
   await pumpFrames(tester);
   return id;
+}
+
+/// The library grid's face for [name]. The wide layout's panel shows the
+/// selected card too, without a key, so the key picks the grid face.
+Finder gridFace(String name) => find.byWidgetPredicate(
+  (Widget w) => w is SavedCardFace && w.key != null && w.card.name == name,
+);
+
+/// Opens a card from the wide library. The first tap selects its grid face
+/// into the panel; the panel's Edit action opens the detail page.
+Future<void> openCardFromLibrary(WidgetTester tester, String name) async {
+  await tester.tap(gridFace(name));
+  await pumpFrames(tester);
+  await tester.tap(find.text('Edit'));
+  await pumpFrames(tester);
 }
 
 void main() {
@@ -731,8 +748,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     expect(find.byType(CardsPage), findsOneWidget);
-    expect(find.text('Front door'), findsOneWidget);
-    expect(find.text('Office badge'), findsNothing);
+    expect(gridFace('Front door'), findsOneWidget);
+    expect(gridFace('Office badge'), findsNothing);
   });
 
   testWidgetsApp('the colour swatches announce themselves distinctly', (
@@ -1008,7 +1025,7 @@ void main() {
     await saving;
     await pumpFrames(tester);
 
-    await tester.tap(find.text('Office badge'));
+    await openCardFromLibrary(tester, 'Office badge');
     await pumpFrames(tester);
     await tester.ensureVisible(find.text('Load into a slot'));
     await pumpFrames(tester);
@@ -1063,7 +1080,7 @@ void main() {
     await saving;
     await pumpFrames(tester);
 
-    await tester.tap(find.text('Office badge'));
+    await openCardFromLibrary(tester, 'Office badge');
     await pumpFrames(tester);
     await tester.ensureVisible(find.text('Write to a card'));
     await pumpFrames(tester);
@@ -1080,6 +1097,29 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgetsApp('tapping a block row fills the block editor with it', (
+    tester,
+  ) async {
+    await seedAndOpen(tester);
+
+    // A row speaks its block number, padded to two digits, then its bytes:
+    // block 1 is "01, ...".
+    await tester.tap(find.bySemanticsLabel(RegExp('^01,')));
+    await pumpFrames(tester);
+
+    String fieldText(String key) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+    expect(fieldText('cardEditIndex'), '1');
+    expect(fieldText('cardEditValue'), toHex(classic1kBytes().sublist(16, 32)));
   });
 
   test('trailerHighlights covers every MIFARE Classic trailer', () {

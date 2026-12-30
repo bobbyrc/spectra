@@ -2254,6 +2254,12 @@ abstract class AppLocalizations {
   /// **'Change the order'**
   String get cardsSortHint;
 
+  /// Screen reader label for a MIFARE Classic sector trailer row in the card hex view.
+  ///
+  /// In en, this message translates to:
+  /// **'Sector trailer'**
+  String get cardsTrailerLabel;
+
   /// Label of the card's tag type field.
   ///
   /// In en, this message translates to:

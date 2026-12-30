@@ -16,6 +16,7 @@ export 'state/card_codec.dart' show tagTypeFromName;
 export 'state/saved_cards_provider.dart' show savedCardsProvider;
 // The router composes every feature from its barrel (`core/routing/
 // app_sections.dart`); these three are that entry, not a cross-feature API.
+export 'ui/card_actions.dart' show loadCardIntoSlot;
 export 'ui/card_detail_page.dart' show CardDetailPage;
 export 'ui/card_picker.dart' show showCardPicker;
 export 'ui/cards_page.dart' show CardsPage;

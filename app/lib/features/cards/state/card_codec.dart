@@ -57,10 +57,16 @@ List<DumpField> describeSavedCard(SavedCard card) {
   final DumpFormat<CardDump>? format = DumpFormats.forType(type);
   final CardDump? dump = parseSavedCard(card);
   if (format == null || dump == null) return const <DumpField>[];
-  return format
-      .describe(dump)
-      .where((DumpField field) => field.label != _typeFieldLabel)
-      .toList();
+  // A stored dump too short for its format's fields shows none, rather than
+  // failing every card that lists it (the library grid reads this for each card).
+  try {
+    return format
+        .describe(dump)
+        .where((DumpField field) => field.label != _typeFieldLabel)
+        .toList();
+  } on Object {
+    return const <DumpField>[];
+  }
 }
 
 /// Problems with the stored bytes, empty when the card is valid.
@@ -87,3 +93,21 @@ int chunkCountFor(TagType type, int byteLength) {
   final int size = chunkSizeFor(type);
   return size == 0 ? 0 : byteLength ~/ size;
 }
+
+/// The UID (MIFARE, Ultralight) or ID (EM410x) among [fields] as spaced hex,
+/// such as `DE AD BE EF`, or null when there is none. The card faces print it
+/// on the large sizes.
+String? spacedIdFrom(List<DumpField> fields) {
+  for (final DumpField field in fields) {
+    if (field.label != 'UID' && field.label != 'ID') continue;
+    if (field.value.isEmpty) return null;
+    return field.value.replaceAllMapped(
+      RegExp('(..)(?!\$)'),
+      (Match m) => '${m[1]} ',
+    );
+  }
+  return null;
+}
+
+/// [spacedIdFrom] for a saved card.
+String? savedCardId(SavedCard card) => spacedIdFrom(describeSavedCard(card));

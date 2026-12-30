@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/data/memory/in_memory_repositories.dart';
 import 'package:spectra/features/cards/state/saved_cards_provider.dart';
+import 'package:spectra/features/cards/ui/saved_card_face.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
@@ -84,7 +86,16 @@ void main() {
     expect(cards.single.tagType, 'mifareMini');
     expect(cards.single.bytes, hasLength(20 * 16));
     expect(cards.single.folder, 'Imported');
-    expect(find.text('Reference Mini'), findsOneWidget);
+    // The grid's face, not the panel's: only grid faces carry a key.
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) =>
+            w is SavedCardFace &&
+            w.key != null &&
+            w.card.name == 'Reference Mini',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgetsApp('an unreadable paste explains itself and writes nothing', (
