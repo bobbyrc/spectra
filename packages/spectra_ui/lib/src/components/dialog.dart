@@ -61,17 +61,25 @@ class SpectraDialog extends StatelessWidget {
               // Long content scrolls inside the dialog rather than overflowing
               // it: `Flexible` lets the column give the content whatever height
               // is left once the title and the action row have taken theirs.
-              Flexible(child: SingleChildScrollView(child: content)),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: DefaultTextStyle.merge(
+                    style: SpectraTypography.body.copyWith(
+                      color: theme.colors.textPrimary,
+                    ),
+                    child: content,
+                  ),
+                ),
+              ),
               const SizedBox(height: SpectraSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  for (final (int i, Widget action)
-                      in actions.indexed) ...<Widget>[
-                    if (i > 0) const SizedBox(width: SpectraSpacing.sm),
-                    action,
-                  ],
-                ],
+              // Wraps the buttons onto a second line when they do not fit
+              // beside each other, right-aligned.
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: SpectraSpacing.sm,
+                overflowSpacing: SpectraSpacing.sm,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: actions,
               ),
             ],
           ),

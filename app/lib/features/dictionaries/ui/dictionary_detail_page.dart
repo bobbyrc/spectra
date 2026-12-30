@@ -10,6 +10,7 @@ import '../../../core/errors/problem_view.dart';
 import '../../../core/format/hex.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/routing/sub_page_scaffold.dart';
+import '../../../core/widgets/group_row.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/built_in_keys.dart';
@@ -52,7 +53,10 @@ class DictionaryDetailPage extends ConsumerWidget {
       dictionaryLibraryProvider.notifier,
     );
 
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
+
     return SubPageScaffold(
+      // The list's name is the page title; no repeated name card below it.
       title: dictionaryDisplayName(dictionary, l10n),
       children: <Widget>[
         if (write.hasError)
@@ -64,83 +68,93 @@ class DictionaryDetailPage extends ConsumerWidget {
               onAction: library.reset,
             ),
           ),
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(dictionaryDisplayName(dictionary, l10n)),
-              if (readOnly) ...<Widget>[
-                const SizedBox(height: SpectraSpacing.sm),
-                Text(l10n.dictBuiltInNote),
-              ],
-              const SizedBox(height: SpectraSpacing.md),
-              Wrap(
-                spacing: SpectraSpacing.sm,
-                children: <Widget>[
-                  if (!readOnly)
-                    SpectraButton(
-                      label: l10n.dictRename,
-                      variant: SpectraButtonVariant.secondary,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(
-                              _rename(context, library, dictionary, l10n),
-                            ),
-                    ),
-                  SpectraButton(
-                    label: l10n.dictDuplicate,
-                    variant: SpectraButtonVariant.secondary,
-                    onPressed: busy
-                        ? null
-                        : () => unawaited(
-                            _duplicate(context, library, dictionary, l10n),
-                          ),
-                  ),
-                  SpectraButton(
-                    label: l10n.dictExport,
-                    variant: SpectraButtonVariant.secondary,
-                    onPressed: busy
-                        ? null
-                        : () => unawaited(_export(context, dictionary, l10n)),
-                  ),
-                  if (!readOnly)
-                    SpectraButton(
-                      label: l10n.dictDelete,
-                      variant: SpectraButtonVariant.secondary,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(
-                              _delete(context, library, dictionary, l10n),
-                            ),
-                    ),
-                ],
+        if (readOnly)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
+            child: Text(
+              l10n.dictBuiltInNote,
+              style: SpectraTypography.bodySmall.copyWith(
+                color: colors.textSecondary,
               ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: SpectraSpacing.xl),
+          child: Wrap(
+            spacing: SpectraSpacing.sm,
+            runSpacing: SpectraSpacing.sm,
+            children: <Widget>[
+              if (!readOnly)
+                SpectraButton(
+                  label: l10n.dictRename,
+                  variant: SpectraButtonVariant.secondary,
+                  onPressed: busy
+                      ? null
+                      : () => unawaited(
+                          _rename(context, library, dictionary, l10n),
+                        ),
+                ),
+              SpectraButton(
+                label: l10n.dictDuplicate,
+                variant: SpectraButtonVariant.secondary,
+                onPressed: busy
+                    ? null
+                    : () => unawaited(
+                        _duplicate(context, library, dictionary, l10n),
+                      ),
+              ),
+              SpectraButton(
+                label: l10n.dictExport,
+                variant: SpectraButtonVariant.secondary,
+                onPressed: busy
+                    ? null
+                    : () => unawaited(_export(context, dictionary, l10n)),
+              ),
+              if (!readOnly)
+                SpectraButton(
+                  label: l10n.dictDelete,
+                  variant: SpectraButtonVariant.danger,
+                  onPressed: busy
+                      ? null
+                      : () => unawaited(
+                          _delete(context, library, dictionary, l10n),
+                        ),
+                ),
             ],
           ),
         ),
-        const SizedBox(height: SpectraSpacing.lg),
-        SpectraSectionHeader(title: l10n.dictKeysTitle),
-        if (dictionary.keys.isEmpty) SpectraCard(child: Text(l10n.dictNoKeys)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: SpectraSpacing.sm),
+          child: Text(
+            l10n.dictKeysTitle,
+            style: SpectraTypography.label.copyWith(color: colors.textPrimary),
+          ),
+        ),
+        if (dictionary.keys.isEmpty)
+          Text(
+            l10n.dictNoKeys,
+            style: SpectraTypography.body.copyWith(color: colors.textMuted),
+          ),
+        // A list can hold thousands of keys, so each row is its own page
+        // child and the page builds only the rows on screen. The rows draw
+        // the group's surface themselves (see [_KeyRow]).
         for (int i = 0; i < dictionary.keys.length; i++)
-          SpectraListTile(
-            title: toHex(dictionary.keys[i]),
-            trailing: readOnly
+          _KeyRow(
+            hex: toHex(dictionary.keys[i]),
+            first: i == 0,
+            last: i == dictionary.keys.length - 1,
+            removable: !readOnly,
+            onRemove: busy
                 ? null
-                : IconButton(
-                    tooltip: l10n.dictRemoveKey,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: busy
-                        ? null
-                        : () => unawaited(
-                            library.setKeys(
-                              dictionary,
-                              <Uint8List>[...dictionary.keys]..removeAt(i),
-                            ),
-                          ),
+                : () => unawaited(
+                    library.setKeys(
+                      dictionary,
+                      <Uint8List>[...dictionary.keys]..removeAt(i),
+                    ),
                   ),
           ),
         if (!readOnly) ...<Widget>[
-          const SizedBox(height: SpectraSpacing.lg),
+          const SizedBox(height: SpectraSpacing.xl),
           _KeyForm(dictionary: dictionary, busy: busy),
         ],
       ],
@@ -212,13 +226,15 @@ class DictionaryDetailPage extends ConsumerWidget {
       title: l10n.dictDeleteTitle,
       content: Text(l10n.dictDeleteBody),
       actions: (BuildContext context) => <Widget>[
-        TextButton(
+        SpectraButton(
+          label: l10n.commonCancel,
+          variant: SpectraButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.commonCancel),
         ),
-        TextButton(
+        SpectraButton(
+          label: l10n.dictDelete,
+          variant: SpectraButtonVariant.danger,
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.dictDelete),
         ),
       ],
     );
@@ -282,21 +298,112 @@ class _KeyFormState extends ConsumerState<_KeyForm> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        SpectraTextField(
-          label: l10n.dictKeyLabel,
-          hint: l10n.dictKeyHint,
-          controller: _text,
-          errorText: _error,
-        ),
-        const SizedBox(height: SpectraSpacing.md),
-        SpectraButton(
-          label: l10n.dictAddKey,
-          onPressed: widget.busy ? null : () => unawaited(_add()),
-        ),
-      ],
+    // The error sits under the row, not inside the field: inside, it made the
+    // field column taller and dropped the button below the input box.
+    final SpectraTextField field = SpectraTextField(
+      label: l10n.dictKeyLabel,
+      hint: l10n.dictKeyHint,
+      controller: _text,
+    );
+    final SpectraButton add = SpectraButton(
+      label: l10n.dictAddKey,
+      onPressed: widget.busy ? null : () => unawaited(_add()),
+    );
+    final Widget error = _error == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: SpectraSpacing.xs),
+            child: Text(
+              _error!,
+              style: SpectraTypography.bodySmall.copyWith(
+                color: SpectraTheme.of(context).colors.danger,
+              ),
+            ),
+          );
+    // Side by side when there is room; stacked on a narrow pane.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth < 340) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              field,
+              error,
+              const SizedBox(height: SpectraSpacing.md),
+              add,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Expanded(child: field),
+                const SizedBox(width: SpectraSpacing.md),
+                add,
+              ],
+            ),
+            error,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One key of a list: mono text with a remove button, on a [GroupRow] so a
+/// long list is built one row at a time but reads as one group.
+class _KeyRow extends StatelessWidget {
+  const _KeyRow({
+    required this.hex,
+    required this.first,
+    required this.last,
+    required this.removable,
+    required this.onRemove,
+  });
+
+  final String hex;
+  final bool first;
+  final bool last;
+
+  /// False for the built-in list, which has no remove button at all.
+  final bool removable;
+
+  /// Null disables the remove button (while a write is in flight).
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final SpectraTheme theme = SpectraTheme.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return GroupRow(
+      first: first,
+      last: last,
+      height: 36,
+      padding: const EdgeInsets.only(left: SpectraSpacing.lg, right: 4),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              hex,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: SpectraTypography.mono.copyWith(
+                color: theme.colors.textPrimary,
+              ),
+            ),
+          ),
+          if (removable)
+            SpectraIconButton(
+              glyph: SpectraGlyph.trash,
+              label: l10n.dictRemoveKey,
+              size: 36,
+              onPressed: onRemove,
+            ),
+        ],
+      ),
     );
   }
 }

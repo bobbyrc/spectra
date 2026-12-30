@@ -451,6 +451,10 @@
   "@updateBleNotice": {"description": "Shown while dfuOverBleEnabled is false."},
   "updatePackageSection": "Firmware package",
   "@updatePackageSection": {"description": "Heading of the package-picking section."},
+  "updatePackageLabel": "Package",
+  "@updatePackageLabel": {"description": "Label for the loaded firmware package summary."},
+  "updateModelLabel": "Model",
+  "@updateModelLabel": {"description": "Label for the device model a loaded firmware package is built for."},
   "updateLoadPackage": "Load package",
   "@updateLoadPackage": {"description": "Opens a file dialog, then reads and validates the chosen package."},
   "updateReleasesHint": "Download a release package from {url}, then load it here.",
@@ -477,7 +481,7 @@
   "@updateStart": {"description": "Starts the update."},
   "updateNoTarget": "Connect a device, or choose a device in the bootloader on the connect screen.",
   "@updateNoTarget": {"description": "Shown when there is nothing to update."},
-  "updateTargetConnected": "Updating {name}.",
+  "updateTargetConnected": "Device to update: {name}",
   "@updateTargetConnected": {
     "description": "Names the connected device the update will flash.",
     "placeholders": {"name": {"type": "String"}}
@@ -625,6 +629,8 @@
   "@dictPickerTitle": {"description": "Title of the key list picker sheet."},
   "dictInUse": "Used for reading and writing",
   "@dictInUse": {"description": "Marks the list a read or write takes its keys from."},
+  "dictInUseBadge": "In use",
+  "@dictInUseBadge": {"description": "Short mark on the key list a read or write uses, shown in its row."},
   "dictUse": "Use these keys",
   "@dictUse": {"description": "Selects a list as the one reads and writes use."},
   "dictNew": "New list",

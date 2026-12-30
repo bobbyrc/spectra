@@ -139,7 +139,7 @@ void main() {
       await tester.tap(find.text('Recover'));
       await pumpFrames(tester);
 
-      expect(find.text('Updating CU.'), findsOneWidget);
+      expect(find.text('Device to update: CU'), findsOneWidget);
     },
   );
 
@@ -170,6 +170,41 @@ void main() {
     await pumpFrames(tester, count: 80);
     expect(find.text('Firmware installed.'), findsOneWidget);
     expect(find.byType(SpectraProgressIndicator), findsNothing);
+  });
+
+  testWidgetsApp('a stalled run keeps the notice, the steps and cancel up', (
+    tester,
+  ) async {
+    useDesktopSurface(tester);
+    await tester.pumpWidget(
+      buildDfuTestApp(
+        source: MemoryFirmwarePackageSource(buildDfuZip(size: 8192)),
+        // 200 ms per write: the run is still under way for many frames.
+        openChannel: slowBootloaderOpener(
+          latency: const Duration(milliseconds: 200),
+        ),
+      ),
+    );
+    await tester.pump();
+    await connectToEmulator(tester);
+    await openUpdate(tester);
+
+    await tester.tap(find.text('Load package'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Install firmware'));
+    await pumpFrames(tester, count: 5, step: const Duration(milliseconds: 20));
+
+    expect(
+      find.text('Keep the device connected and powered until this finishes.'),
+      findsOneWidget,
+    );
+    expect(find.byType(SpectraStepIndicator), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Firmware installed.'), findsNothing);
+
+    // Let the stalled run end, so no timer outlives the test.
+    await tester.tap(find.text('Cancel'));
+    await pumpFrames(tester, count: 60);
   });
 
   testWidgetsApp('a failed run shows the problem and offers a retry', (

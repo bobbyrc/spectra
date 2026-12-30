@@ -132,7 +132,12 @@ class _ImportFormState extends ConsumerState<_ImportForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.dictImportHint),
+        Text(
+          l10n.dictImportHint,
+          style: SpectraTypography.body.copyWith(
+            color: SpectraTheme.of(context).colors.textSecondary,
+          ),
+        ),
         const SizedBox(height: SpectraSpacing.md),
         SpectraTextField(
           label: l10n.dictImportLabel,

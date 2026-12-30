@@ -16,8 +16,8 @@ class SettingsPage extends StatelessWidget {
     return SpectraPage(
       title: l10n.navSettings,
       children: <Widget>[
+        // The device section ends with its own 24 px gap, like every group.
         const DeviceSettingsSection(),
-        const SizedBox(height: SpectraSpacing.xl),
         const AppSettingsSection(),
       ],
     );

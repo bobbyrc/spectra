@@ -42,70 +42,63 @@ class AppSettingsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SpectraSectionHeader(title: l10n.settingsAppTitle),
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SpectraListTile(
-                title: l10n.settingsTheme,
-                subtitle: themeModeLabel(theme, l10n),
-                onTap: () => unawaited(_pickTheme(context, ref, theme, l10n)),
-              ),
-              SpectraListTile(
-                title: l10n.settingsEmulator,
-                subtitle: l10n.settingsEmulatorSubtitle,
-                trailing: Switch(
-                  value: emulator,
-                  onChanged: (bool v) => unawaited(
-                    ref.read(emulatorModeProvider.notifier).setEnabled(v),
-                  ),
+        SpectraGroup(
+          title: l10n.settingsAppTitle,
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.settingsTheme,
+              value: themeModeLabel(theme, l10n),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: () => unawaited(_pickTheme(context, ref, theme, l10n)),
+            ),
+            SpectraListTile(
+              title: l10n.settingsEmulator,
+              subtitle: l10n.settingsEmulatorSubtitle,
+              trailing: Switch(
+                value: emulator,
+                onChanged: (bool v) => unawaited(
+                  ref.read(emulatorModeProvider.notifier).setEnabled(v),
                 ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: SpectraSpacing.lg),
-        SpectraSectionHeader(title: l10n.settingsDeveloperTitle),
-        SpectraCard(
-          child: SpectraListTile(
-            title: l10n.settingsFlagDfuBle,
-            subtitle: l10n.settingsFlagDfuBleSubtitle,
-            trailing: Switch(
-              value: flags.dfuOverBleEnabled,
-              onChanged: (bool v) => unawaited(
-                ref
-                    .read(featureFlagsControllerProvider.notifier)
-                    .setDfuOverBleEnabled(v),
               ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(height: SpectraSpacing.lg),
-        SpectraSectionHeader(title: l10n.settingsAboutTitle),
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SpectraListTile(
-                title: l10n.settingsLicences,
-                leading: const Icon(Icons.article_outlined),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: l10n.appTitle,
+        SpectraGroup(
+          title: l10n.settingsDeveloperTitle,
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.settingsFlagDfuBle,
+              subtitle: l10n.settingsFlagDfuBleSubtitle,
+              trailing: Switch(
+                value: flags.dfuOverBleEnabled,
+                onChanged: (bool v) => unawaited(
+                  ref
+                      .read(featureFlagsControllerProvider.notifier)
+                      .setDfuOverBleEnabled(v),
                 ),
               ),
-              SpectraListTile(
-                title: l10n.settingsExportKeys,
-                leading: const Icon(Icons.ios_share_outlined),
-                onTap: () => unawaited(_exportKeys(context, ref, l10n)),
+            ),
+          ],
+        ),
+        SpectraGroup(
+          title: l10n.settingsAboutTitle,
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.settingsLicences,
+              leading: const SpectraIcon(SpectraGlyph.document),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appTitle,
               ),
-              SpectraListTile(
-                title: l10n.settingsVersion,
-                subtitle: _appVersion,
-              ),
-            ],
-          ),
+            ),
+            SpectraListTile(
+              title: l10n.settingsExportKeys,
+              leading: const SpectraIcon(SpectraGlyph.export),
+              onTap: () => unawaited(_exportKeys(context, ref, l10n)),
+            ),
+            SpectraListTile(title: l10n.settingsVersion, value: _appVersion),
+          ],
         ),
       ],
     );

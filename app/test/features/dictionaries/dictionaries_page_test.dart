@@ -35,7 +35,7 @@ void main() {
     await openDictionaries(tester);
 
     expect(find.text('Default keys'), findsOneWidget);
-    expect(find.text('Used for reading and writing'), findsOneWidget);
+    expect(find.text('In use'), findsOneWidget);
     expect(find.text('No key lists of your own yet.'), findsOneWidget);
   });
 
