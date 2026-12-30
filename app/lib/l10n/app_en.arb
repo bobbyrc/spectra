@@ -481,7 +481,7 @@
   "@updateStart": {"description": "Starts the update."},
   "updateNoTarget": "Connect a device, or choose a device in the bootloader on the connect screen.",
   "@updateNoTarget": {"description": "Shown when there is nothing to update."},
-  "updateTargetConnected": "Updating {name}.",
+  "updateTargetConnected": "Device to update: {name}",
   "@updateTargetConnected": {
     "description": "Names the connected device the update will flash.",
     "placeholders": {"name": {"type": "String"}}

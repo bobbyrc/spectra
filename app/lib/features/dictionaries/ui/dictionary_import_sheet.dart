@@ -152,13 +152,7 @@ class _ImportFormState extends ConsumerState<_ImportForm> {
         ),
         if (failure != null && typedFailure == null) ...<Widget>[
           const SizedBox(height: SpectraSpacing.md),
-          if (failure.written > 0)
-            Text(
-              l10n.dictImported(failure.written),
-              style: SpectraTypography.body.copyWith(
-                color: SpectraTheme.of(context).colors.textPrimary,
-              ),
-            ),
+          if (failure.written > 0) Text(l10n.dictImported(failure.written)),
           const SizedBox(height: SpectraSpacing.md),
           ProblemView(
             error: error!,

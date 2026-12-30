@@ -260,16 +260,7 @@ Future<void> _save(
   await controller.saveToDevice();
   if (!context.mounted) return;
   if (ref.read(deviceSettingsControllerProvider).error != null) return;
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        l10n.settingsSaved,
-        style: SpectraTypography.body.copyWith(
-          color: SpectraTheme.of(context).colors.textPrimary,
-        ),
-      ),
-    ),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(l10n.settingsSaved)));
 }
 
 Future<void> _deleteBonds(
@@ -281,31 +272,17 @@ Future<void> _deleteBonds(
   final bool? confirmed = await SpectraDialog.show<bool>(
     context: context,
     title: l10n.settingsDeleteBondsTitle,
-    content: Text(
-      l10n.settingsDeleteBondsBody,
-      style: SpectraTypography.body.copyWith(
-        color: SpectraTheme.of(context).colors.textPrimary,
-      ),
-    ),
+    content: Text(l10n.settingsDeleteBondsBody),
     actions: (BuildContext context) => <Widget>[
-      Flexible(
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: SpectraSpacing.sm,
-          runSpacing: SpectraSpacing.sm,
-          children: <Widget>[
-            SpectraButton(
-              label: l10n.commonCancel,
-              variant: SpectraButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
-            SpectraButton(
-              label: l10n.settingsDeleteBonds,
-              variant: SpectraButtonVariant.danger,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
+      SpectraButton(
+        label: l10n.commonCancel,
+        variant: SpectraButtonVariant.secondary,
+        onPressed: () => Navigator.of(context).pop(false),
+      ),
+      SpectraButton(
+        label: l10n.settingsDeleteBonds,
+        variant: SpectraButtonVariant.danger,
+        onPressed: () => Navigator.of(context).pop(true),
       ),
     ],
   );
@@ -315,16 +292,7 @@ Future<void> _deleteBonds(
   await controller.deleteBonds();
   if (!context.mounted) return;
   if (ref.read(deviceSettingsControllerProvider).error != null) return;
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        l10n.settingsBondsDeleted,
-        style: SpectraTypography.body.copyWith(
-          color: SpectraTheme.of(context).colors.textPrimary,
-        ),
-      ),
-    ),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(l10n.settingsBondsDeleted)));
 }
 
 Future<void> _reset(
@@ -335,31 +303,17 @@ Future<void> _reset(
   final bool? confirmed = await SpectraDialog.show<bool>(
     context: context,
     title: l10n.settingsResetTitle,
-    content: Text(
-      l10n.settingsResetBody,
-      style: SpectraTypography.body.copyWith(
-        color: SpectraTheme.of(context).colors.textPrimary,
-      ),
-    ),
+    content: Text(l10n.settingsResetBody),
     actions: (BuildContext context) => <Widget>[
-      Flexible(
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: SpectraSpacing.sm,
-          runSpacing: SpectraSpacing.sm,
-          children: <Widget>[
-            SpectraButton(
-              label: l10n.commonCancel,
-              variant: SpectraButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
-            SpectraButton(
-              label: l10n.settingsResetDevice,
-              variant: SpectraButtonVariant.danger,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
+      SpectraButton(
+        label: l10n.commonCancel,
+        variant: SpectraButtonVariant.secondary,
+        onPressed: () => Navigator.of(context).pop(false),
+      ),
+      SpectraButton(
+        label: l10n.settingsResetDevice,
+        variant: SpectraButtonVariant.danger,
+        onPressed: () => Navigator.of(context).pop(true),
       ),
     ],
   );

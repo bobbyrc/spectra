@@ -43,16 +43,9 @@ class FrameLogPage extends ConsumerWidget {
                       ref.read(frameLogProvider)?.export() ?? '';
                   await Clipboard.setData(ClipboardData(text: text));
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        l10n.frameLogCopied,
-                        style: SpectraTypography.body.copyWith(
-                          color: SpectraTheme.of(context).colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
                 },
         ),
       ],

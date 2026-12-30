@@ -130,34 +130,41 @@ class SpectraPage extends StatelessWidget {
           ),
       ],
     );
+    final Widget titleWithBack = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        ?leading,
+        Flexible(child: titleColumn),
+      ],
+    );
+    if (actions.isEmpty) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          ?leading,
+          Expanded(child: titleColumn),
+        ],
+      );
+    }
     // Actions sit beside the title when both fit at their natural width, and
     // drop under it otherwise, so a long title is never cut by its buttons.
-    final Widget titleAndActions = actions.isEmpty
-        ? Expanded(child: titleColumn)
-        : Expanded(
-            child: OverflowBar(
-              alignment: MainAxisAlignment.spaceBetween,
-              spacing: 12,
-              overflowSpacing: 12,
-              overflowAlignment: OverflowBarAlignment.start,
-              children: <Widget>[
-                titleColumn,
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    for (final (int i, Widget action)
-                        in actions.indexed) ...<Widget>[
-                      if (i > 0) const SizedBox(width: 8),
-                      action,
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[?leading, titleAndActions],
+    // When they drop, they start at the content's left edge: the back button's
+    // glyph is inset, so the actions take the same inset.
+    final double actionsInset = leading == null ? 0 : _backGlyphInset;
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      spacing: 12,
+      overflowSpacing: 12,
+      overflowAlignment: OverflowBarAlignment.start,
+      children: <Widget>[
+        titleWithBack,
+        Padding(
+          padding: EdgeInsets.only(left: actionsInset),
+          // A Wrap, not a Row: buttons too wide for one line break onto another.
+          child: Wrap(spacing: 8, runSpacing: 8, children: actions),
+        ),
+      ],
     );
   }
 }

@@ -13,6 +13,7 @@ class SpectraGroup extends StatelessWidget {
     this.title,
     this.action,
     this.footnote,
+    this.bottomGap = SpectraSpacing.xl,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class SpectraGroup extends StatelessWidget {
   final String? title;
   final Widget? action;
   final String? footnote;
+
+  /// Space below the group. Pass 0 when the group ends a sheet, so the sheet's
+  /// own bottom padding is the only gap.
+  final double bottomGap;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,7 @@ class SpectraGroup extends StatelessWidget {
       rows.add(children[i]);
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: SpectraSpacing.xl),
+      padding: EdgeInsets.only(bottom: bottomGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

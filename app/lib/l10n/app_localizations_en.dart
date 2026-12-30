@@ -749,7 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String updateTargetConnected(String name) {
-    return 'Updating $name.';
+    return 'Device to update: $name';
   }
 
   @override

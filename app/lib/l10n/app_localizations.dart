@@ -1255,7 +1255,7 @@ abstract class AppLocalizations {
   /// Names the connected device the update will flash.
   ///
   /// In en, this message translates to:
-  /// **'Updating {name}.'**
+  /// **'Device to update: {name}'**
   String updateTargetConnected(String name);
 
   /// DfuPhase.checking.

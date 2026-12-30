@@ -195,6 +195,54 @@ void main() {
     );
   });
 
+  testWidgets('at 390 px a back button, title and wrapped actions line up', (
+    tester,
+  ) async {
+    _viewWidth(tester, 390);
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 390,
+        height: 400,
+        child: SpectraPage(
+          title: 'Key dictionaries',
+          leading: GestureDetector(
+            key: const Key('back'),
+            onTap: () {},
+            behavior: HitTestBehavior.opaque,
+            child: const SizedBox(width: 48, height: 48),
+          ),
+          actions: const <Widget>[
+            SizedBox(key: Key('a1'), width: 150, height: 36),
+            SizedBox(key: Key('a2'), width: 150, height: 36),
+          ],
+          children: const <Widget>[SizedBox(key: Key('child'), height: 20)],
+        ),
+      ),
+    );
+    // The actions have dropped under the title.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('a1'))).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.text('Key dictionaries')).dy,
+      ),
+    );
+    // The back arrow sits level with the title.
+    expect(
+      tester.getCenter(find.byKey(const Key('back'))).dy,
+      tester.getCenter(find.text('Key dictionaries')).dy,
+    );
+    // The actions start at the content's left edge, where the glyph sits.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('a1'))).dx,
+      tester.getTopLeft(find.byKey(const Key('back'))).dx + 15,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('a1'))).dx,
+      tester.getTopLeft(find.byKey(const Key('child'))).dx,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a back button puts its glyph on the content edge', (
     tester,
   ) async {

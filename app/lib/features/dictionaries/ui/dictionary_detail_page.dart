@@ -42,16 +42,7 @@ class DictionaryDetailPage extends ConsumerWidget {
       // moment right after this screen's own Delete button lands.
       return SubPageScaffold(
         title: l10n.dictTitle,
-        children: <Widget>[
-          SpectraCard(
-            child: Text(
-              l10n.dictNotFound,
-              style: SpectraTypography.body.copyWith(
-                color: SpectraTheme.of(context).colors.textPrimary,
-              ),
-            ),
-          ),
-        ],
+        children: <Widget>[SpectraCard(child: Text(l10n.dictNotFound))],
       );
     }
 
@@ -220,16 +211,7 @@ class DictionaryDetailPage extends ConsumerWidget {
       ClipboardData(text: exportDictionaryDic(dictionary)),
     );
     if (!context.mounted) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.dictExported,
-          style: SpectraTypography.body.copyWith(
-            color: SpectraTheme.of(context).colors.textPrimary,
-          ),
-        ),
-      ),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(l10n.dictExported)));
   }
 
   Future<void> _delete(
@@ -242,31 +224,17 @@ class DictionaryDetailPage extends ConsumerWidget {
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.dictDeleteTitle,
-      content: Text(
-        l10n.dictDeleteBody,
-        style: SpectraTypography.body.copyWith(
-          color: SpectraTheme.of(context).colors.textPrimary,
-        ),
-      ),
+      content: Text(l10n.dictDeleteBody),
       actions: (BuildContext context) => <Widget>[
-        Flexible(
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: SpectraSpacing.sm,
-            runSpacing: SpectraSpacing.sm,
-            children: <Widget>[
-              SpectraButton(
-                label: l10n.commonCancel,
-                variant: SpectraButtonVariant.secondary,
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
-              SpectraButton(
-                label: l10n.dictDelete,
-                variant: SpectraButtonVariant.danger,
-                onPressed: () => Navigator.of(context).pop(true),
-              ),
-            ],
-          ),
+        SpectraButton(
+          label: l10n.commonCancel,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        SpectraButton(
+          label: l10n.dictDelete,
+          variant: SpectraButtonVariant.danger,
+          onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
     );

@@ -54,6 +54,8 @@ class DictionaryPicker extends ConsumerWidget {
         ref.watch(dictionariesProvider).value ?? const <KeyDictionary>[];
     final String? selectedId = ref.watch(selectedDictionaryProvider).value?.id;
     return SpectraGroup(
+      // The sheet's own bottom padding is the only gap below this group.
+      bottomGap: 0,
       children: <Widget>[
         for (final KeyDictionary dictionary in all)
           SpectraListTile(
