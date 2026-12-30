@@ -1,10 +1,9 @@
-import 'dart:ui';
-
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
+import 'slot_faces.dart';
 
 void main() {
   testWidgetsApp('the grid shows eight slots with the active one marked', (
@@ -18,22 +17,19 @@ void main() {
     await connectToEmulator(tester);
     await openSlots(tester);
 
-    expect(find.byType(SpectraSlotTile), findsNWidgets(8));
-    expect(find.text('Fake 1K'), findsOneWidget);
-    expect(find.text('MIFARE Classic 1K'), findsOneWidget);
-    expect(find.text('EM410x'), findsOneWidget);
-
-    final SpectraSlotTile first = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).first,
-    );
-    expect(first.number, 1);
-    expect(first.active, isTrue);
-    expect(first.enabled, isTrue);
-
-    final SpectraSlotTile second = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(1),
-    );
-    expect(second.active, isFalse);
-    expect(second.enabled, isFalse);
+    for (int n = 1; n <= 8; n++) {
+      expect(find.byKey(Key('slotCard-$n')), findsOneWidget, reason: 'slot $n');
+    }
+    // Slot 1 is live and on: its card is selected, and it is named after
+    // its type, with the device's ID on the hero.
+    expect(gridFace(tester, 1).selected, isTrue);
+    expect(gridFace(tester, 1).off, isFalse);
+    expect(gridFace(tester, 2).selected, isFalse);
+    // Slot 2 is empty on the fake: no card, just its number.
+    expect(find.byKey(const Key('editSlot-2')), findsOneWidget);
+    expect(find.text('Empty'), findsWidgets);
+    expect(find.text('Fake 1K'), findsWidgets);
+    expect(find.text('MIFARE Classic 1K'), findsWidgets);
+    expect(find.text('EM410x'), findsWidgets);
   });
 }

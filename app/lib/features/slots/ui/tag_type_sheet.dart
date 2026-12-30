@@ -31,7 +31,9 @@ Future<TagType?> showTagTypeSheet(
           for (final TagType type in selectableTypes(sense))
             SpectraListTile(
               title: tagTypeLabel(type, l10n),
-              trailing: type == current ? const Icon(Icons.check) : null,
+              trailing: type == current
+                  ? const SpectraIcon(SpectraGlyph.check)
+                  : null,
               onTap: () => Navigator.of(context).pop(type),
             ),
         ],

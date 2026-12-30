@@ -23,9 +23,11 @@ void main() {
 
     await tester.tap(find.text('Slots').last);
     await settle();
-    expect(find.byType(SpectraSlotTile), findsNWidgets(8));
+    for (int n = 1; n <= 8; n++) {
+      expect(find.byKey(Key('slotCard-$n')), findsOneWidget, reason: 'slot $n');
+    }
 
-    await tester.tap(find.byType(SpectraSlotTile).at(2));
+    await tester.tap(find.byKey(const Key('editSlot-3')));
     await settle();
 
     await tester.enterText(find.byType(SpectraTextField).first, 'Front door');
@@ -39,10 +41,17 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle();
 
-    final SpectraSlotTile third = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(2),
+    expect(find.text('Front door'), findsWidgets);
+    expect(
+      tester
+          .widget<SpectraCardFace>(
+            find.descendant(
+              of: find.byKey(const Key('slotCard-3')),
+              matching: find.byType(SpectraCardFace),
+            ),
+          )
+          .selected,
+      isTrue,
     );
-    expect(third.nickname, 'Front door');
-    expect(third.active, isTrue);
   });
 }

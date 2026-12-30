@@ -307,16 +307,14 @@ Future<void> scrollSubPageToTop(WidgetTester tester) async {
 }
 
 /// One slot in the open slot picker, by its one-based number.
-Finder pickerSlot(int number) => find
-    .descendant(
-      of: find.byType(SlotPicker),
-      matching: find.byType(SpectraSlotTile),
-    )
-    .at(number - 1);
+Finder pickerSlot(int number) => find.descendant(
+  of: find.byType(SlotPicker),
+  matching: find.byKey(Key('pickSlot-$number')),
+);
 
-/// Taps the tile for the given one-based slot number and waits for the
-/// detail route.
+/// Opens the editor for the given one-based slot number (its pencil, or the
+/// tile when empty) and waits for the detail route.
 Future<void> openSlot(WidgetTester tester, int number) async {
-  await tester.tap(find.byType(SpectraSlotTile).at(number - 1));
+  await tester.tap(find.byKey(Key('editSlot-$number')));
   await pumpFrames(tester);
 }

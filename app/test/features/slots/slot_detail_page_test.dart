@@ -7,6 +7,7 @@ import 'package:spectra/features/slots/state/slot_editor_controller.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
+import 'slot_faces.dart';
 
 void main() {
   testWidgetsApp('tapping a slot opens its detail screen', (tester) async {
@@ -18,7 +19,7 @@ void main() {
     await openSlot(tester, 1);
 
     expect(find.text('Slot 1'), findsWidgets);
-    expect(find.byType(SpectraSlotTile), findsNothing);
+    expect(find.byKey(const Key('slotCard-1')), findsNothing);
   });
 
   testWidgetsApp('the back button returns to the grid', (tester) async {
@@ -31,7 +32,9 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    expect(find.byType(SpectraSlotTile), findsNWidgets(8));
+    for (int n = 1; n <= 8; n++) {
+      expect(find.byKey(Key('slotCard-$n')), findsOneWidget, reason: 'slot $n');
+    }
   });
 
   testWidgetsApp('slot 1 says it is already the active slot', (tester) async {
@@ -62,10 +65,8 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    final SpectraSlotTile fourth = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(3),
-    );
-    expect(fourth.active, isTrue);
+    expect(gridFace(tester, 4).selected, isTrue);
+    expect(gridFace(tester, 1).selected, isFalse);
   });
 
   testWidgetsApp('turning the LF sense off writes through to the device', (
@@ -120,7 +121,7 @@ void main() {
     await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
     await connectToEmulator(tester);
     await openSlots(tester);
-    await openSlot(tester, 2);
+    await openSlot(tester, 1);
 
     await tester.enterText(find.byType(SpectraTextField).first, 'Office');
     await tester.pump();
@@ -129,7 +130,7 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    expect(find.text('Office'), findsOneWidget);
+    expect(find.text('Office'), findsWidgets);
   });
 
   testWidgetsApp('a name over 32 bytes is refused before it is sent', (
@@ -175,8 +176,8 @@ void main() {
     await openSlots(tester);
     await openSlot(tester, 3);
 
-    // The HF section's "Change type" is the first one on the screen.
-    await tester.tap(find.text('Change type').first);
+    // The HF section's tag type row is the first one on the screen.
+    await tester.tap(find.text('Tag type').first);
     await pumpFrames(tester);
 
     expect(find.text('Choose a tag type'), findsOneWidget);
@@ -190,10 +191,13 @@ void main() {
     expect(find.text('NTAG215'), findsWidgets);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    final SpectraSlotTile third = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(2),
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('slotCard-3')),
+        matching: find.text('NTAG215'),
+      ),
+      findsWidgets,
     );
-    expect(third.tagTypes, contains('NTAG215'));
   });
 
   testWidgetsApp('clearing a sense asks first, then empties it', (
@@ -289,6 +293,11 @@ void main() {
 
     expect(buttons('Make live'), isNotEmpty);
     expect(buttons('Clear').first.onPressed, isNotNull);
+    Iterable<SpectraListTile> tagTypeRows() =>
+        tester.widgetList<SpectraListTile>(
+          find.widgetWithText(SpectraListTile, 'Tag type'),
+        );
+    expect(tagTypeRows().first.onTap, isNotNull);
     final Offset restingSwitch = tester.getTopLeft(find.byType(Switch).first);
 
     // Slow the device down so the rename is observably in flight.
@@ -298,7 +307,7 @@ void main() {
     await tester.tap(find.text('Save name').first);
     await pumpFrames(tester, count: 2, step: const Duration(milliseconds: 20));
 
-    expect(find.byType(SpectraProgressIndicator), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(Switch).first),
       restingSwitch,
@@ -307,12 +316,10 @@ void main() {
     for (final Switch s in switches()) {
       expect(s.onChanged, isNull, reason: 'both senses');
     }
-    for (final String label in <String>[
-      'Save name',
-      'Change type',
-      'Clear',
-      'Make live',
-    ]) {
+    for (final SpectraListTile row in tagTypeRows()) {
+      expect(row.onTap, isNull, reason: 'Tag type');
+    }
+    for (final String label in <String>['Save name', 'Clear', 'Make live']) {
       final Iterable<SpectraButton> found = buttons(label);
       expect(found, isNotEmpty, reason: label);
       for (final SpectraButton b in found) {
@@ -323,11 +330,13 @@ void main() {
     device.latency = Duration.zero;
     await pumpFrames(tester, count: 40, step: const Duration(milliseconds: 50));
 
-    expect(find.byType(SpectraProgressIndicator), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     for (final Switch s in switches()) {
       expect(s.onChanged, isNotNull);
     }
-    expect(buttons('Change type').first.onPressed, isNotNull);
+    for (final SpectraListTile row in tagTypeRows()) {
+      expect(row.onTap, isNotNull, reason: 'Tag type');
+    }
     expect(buttons('Clear').first.onPressed, isNotNull);
     expect(buttons('Make live').first.onPressed, isNotNull);
     // "Save name" comes back with the field: it is disabled again only

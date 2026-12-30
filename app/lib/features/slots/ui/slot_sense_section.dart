@@ -12,13 +12,11 @@ import '../state/slot_nickname.dart';
 import '../state/slot_view.dart';
 import 'tag_type_sheet.dart';
 
-/// One side of a slot: its tag type, its enable switch, its name and the
-/// actions that change them. Layout only.
+/// One side of a slot as a group: its tag type, its enable switch, its name
+/// and the destructive clear. Every change goes through `slotEditorProvider`.
 ///
-/// A `ConsumerStatefulWidget` from the start: Task 7 adds the name field's
-/// own editing state (a `TextEditingController` disposed with the widget)
-/// and Task 8 the type/clear action buttons, both as additive edits to
-/// [_SlotSenseSectionState] rather than a later rewrite from stateless.
+/// A `ConsumerStatefulWidget` because the name field keeps its own editing
+/// state (a `TextEditingController` disposed with the widget).
 class SlotSenseSection extends ConsumerStatefulWidget {
   const SlotSenseSection({
     required this.view,
@@ -84,73 +82,90 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
     final bool canSave =
         !widget.busy && nameError == null && _name.text != _deviceNick;
 
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SpectraSectionHeader(title: senseLabel(widget.sense, l10n)),
-          // The type gets its own labelled row: as a bare subtitle under
-          // "Enabled" it read as a caption on the switch rather than as
-          // what this side of the slot actually is.
-          SpectraListTile(
-            title: l10n.slotTagType,
-            subtitle: tagTypeLabel(_type, l10n),
+    final Widget field = SpectraTextField(
+      label: l10n.slotNameLabel,
+      controller: _name,
+      enabled: !widget.busy,
+      errorText: switch (nameError) {
+        SlotNicknameError.tooLong => l10n.slotNicknameTooLong,
+        null => null,
+      },
+      onChanged: (_) => setState(() {}),
+    );
+    final Widget save = SpectraButton(
+      label: l10n.slotSaveName,
+      variant: SpectraButtonVariant.secondary,
+      onPressed: canSave
+          ? () => unawaited(editor.rename(widget.sense, _name.text))
+          : null,
+    );
+
+    return SpectraGroup(
+      title: senseLabel(widget.sense, l10n),
+      children: <Widget>[
+        SpectraListTile(
+          title: l10n.slotTagType,
+          value: tagTypeLabel(_type, l10n),
+          trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+          onTap: widget.busy ? null : () => unawaited(_changeType()),
+        ),
+        SpectraListTile(
+          title: l10n.slotEnabled,
+          trailing: Switch(
+            value: _enabled,
+            onChanged: widget.busy
+                ? null
+                : (bool next) =>
+                      unawaited(editor.setEnabled(widget.sense, next)),
           ),
-          SpectraListTile(
-            title: l10n.slotEnabled,
-            trailing: Switch(
-              value: _enabled,
-              onChanged: widget.busy
+        ),
+        Padding(
+          padding: const EdgeInsets.all(SpectraSpacing.lg),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              // Under 340 px for the whole group, the button drops below
+              // the field rather than squeezing it.
+              final bool stacked = c.maxWidth < 340 - 2 * SpectraSpacing.lg;
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    field,
+                    const SizedBox(height: SpectraSpacing.sm),
+                    save,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(child: field),
+                  const SizedBox(width: SpectraSpacing.sm),
+                  save,
+                ],
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SpectraSpacing.lg,
+            0,
+            SpectraSpacing.lg,
+            SpectraSpacing.lg,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SpectraButton(
+              label: l10n.slotClear,
+              variant: SpectraButtonVariant.danger,
+              onPressed: widget.busy || _type == TagType.undefined
                   ? null
-                  : (bool next) =>
-                        unawaited(editor.setEnabled(widget.sense, next)),
+                  : () => unawaited(_clear()),
             ),
           ),
-          const SizedBox(height: SpectraSpacing.md),
-          SpectraTextField(
-            label: l10n.slotNameLabel,
-            controller: _name,
-            enabled: !widget.busy,
-            errorText: switch (nameError) {
-              SlotNicknameError.tooLong => l10n.slotNicknameTooLong,
-              null => null,
-            },
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: SpectraSpacing.md),
-          SpectraButton(
-            label: l10n.slotSaveName,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: canSave
-                ? () => unawaited(editor.rename(widget.sense, _name.text))
-                : null,
-          ),
-          const SizedBox(height: SpectraSpacing.md),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: SpectraButton(
-                  label: l10n.slotChangeType,
-                  variant: SpectraButtonVariant.secondary,
-                  onPressed: widget.busy
-                      ? null
-                      : () => unawaited(_changeType()),
-                ),
-              ),
-              const SizedBox(width: SpectraSpacing.sm),
-              Expanded(
-                child: SpectraButton(
-                  label: l10n.slotClear,
-                  variant: SpectraButtonVariant.danger,
-                  onPressed: widget.busy || _type == TagType.undefined
-                      ? null
-                      : () => unawaited(_clear()),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

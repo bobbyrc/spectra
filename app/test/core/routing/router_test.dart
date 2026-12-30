@@ -1,6 +1,6 @@
-import 'dart:ui';
 
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/routing/app_sections.dart';
 import 'package:spectra/core/routing/routes.dart';
@@ -80,6 +80,8 @@ void main() {
     }
 
     expect(find.byType(SpectraAppShell), findsOneWidget);
-    expect(find.byType(SpectraSlotTile), findsNWidgets(8));
+    for (var n = 1; n <= 8; n++) {
+      expect(find.byKey(Key('slotCard-$n')), findsOneWidget, reason: 'slot $n');
+    }
   });
 }

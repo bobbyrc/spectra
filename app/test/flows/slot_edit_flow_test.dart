@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
+import '../features/slots/slot_faces.dart';
 import '../support/app_harness.dart';
 
 /// The roadmap's Phase 5 gate: edit and save a slot on the emulator.
@@ -18,7 +19,9 @@ void main() {
     await connectToEmulator(tester);
     await openSlots(tester);
 
-    expect(find.byType(SpectraSlotTile), findsNWidgets(8));
+    for (int n = 1; n <= 8; n++) {
+      expect(find.byKey(Key('slotCard-$n')), findsOneWidget, reason: 'slot $n');
+    }
     await openSlot(tester, 3);
 
     // Name it.
@@ -28,7 +31,7 @@ void main() {
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
 
     // Give it a tag type.
-    await tester.tap(find.text('Change type').first);
+    await tester.tap(find.text('Tag type').first);
     await pumpFrames(tester);
     await tester.tap(find.text('NTAG215'));
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
@@ -41,11 +44,14 @@ void main() {
     // Back on the grid, all three changes are visible.
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    final SpectraSlotTile third = tester.widget<SpectraSlotTile>(
-      find.byType(SpectraSlotTile).at(2),
+    expect(find.text('Front door'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('slotCard-3')),
+        matching: find.text('NTAG215'),
+      ),
+      findsWidgets,
     );
-    expect(third.nickname, 'Front door');
-    expect(third.tagTypes, contains('NTAG215'));
-    expect(third.active, isTrue);
+    expect(gridFace(tester, 3).selected, isTrue);
   });
 }
