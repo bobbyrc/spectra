@@ -232,6 +232,25 @@ void main() {
     expect(panelFace('Office badge'), findsNothing);
   });
 
+  testWidgetsApp('the folder control hugs its segments on desktop', (
+    tester,
+  ) async {
+    final CardLibrary library = await openLibrary(tester);
+    await seed(tester, library);
+
+    // The track is its segments plus 3 px of inset each side: nothing trails.
+    final Finder track = find.byType(SpectraSegmentedControl<String?>);
+    double content = 6;
+    for (final String label in <String>['All', 'Personal', 'Work']) {
+      content +=
+          tester
+              .getSize(find.descendant(of: track, matching: find.text(label)))
+              .width +
+          24;
+    }
+    expect(tester.getSize(track).width, closeTo(content, 4));
+  });
+
   testWidgetsApp('six long folder names fit a 390 px phone', (tester) async {
     final CardLibrary library = await openLibrary(tester);
     for (int i = 0; i < 6; i++) {

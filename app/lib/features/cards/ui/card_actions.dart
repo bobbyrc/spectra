@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../slots/slots.dart' show showSlotPicker;
 import '../state/card_codec.dart';
 import 'card_picker.dart';
+import 'card_text.dart';
 import 'load_to_slot_sheet.dart';
 import 'write_card_sheet.dart';
 
@@ -37,7 +38,12 @@ Future<void> loadCardToSlot(
   );
   if (loaded != true || !context.mounted) return;
   messenger.showSnackBar(
-    SnackBar(content: Text(l10n.cardsLoadedToSlot(slotIndex + 1))),
+    SnackBar(
+      content: Text(
+        l10n.cardsLoadedToSlot(slotIndex + 1),
+        style: cardBodyStyle(context),
+      ),
+    ),
   );
 }
 
@@ -68,6 +74,11 @@ Future<void> loadCardIntoSlot(BuildContext context, int slotIndex) async {
   );
   if (loaded != true || !context.mounted) return;
   messenger.showSnackBar(
-    SnackBar(content: Text(l10n.cardsLoadedToSlot(slotIndex + 1))),
+    SnackBar(
+      content: Text(
+        l10n.cardsLoadedToSlot(slotIndex + 1),
+        style: cardBodyStyle(context),
+      ),
+    ),
   );
 }

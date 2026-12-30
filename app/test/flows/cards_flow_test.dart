@@ -34,7 +34,8 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Scan high frequency'));
     await pumpFrames(tester, count: 40);
-    expect(find.text('DEADBEEF'), findsOneWidget);
+    // The face and the UID row both show it.
+    expect(find.text('DE AD BE EF'), findsNWidgets(2));
 
     // 2. Save.
     await tester.tap(find.text('Save to library'));

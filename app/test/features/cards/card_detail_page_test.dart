@@ -94,8 +94,10 @@ Future<void> openEditDetails(WidgetTester tester) async {
 Future<String> seedAndOpen(
   WidgetTester tester, {
   List<Override> extraOverrides = const <Override>[],
+  Uint8List? bytes,
+  Size? size,
 }) async {
-  useDesktopSurface(tester);
+  useDesktopSurface(tester, size: size ?? const Size(1200, 1600));
   if (extraOverrides.isEmpty) {
     await pumpTestApp(tester, transport: (_) => FakeDevice());
   } else {
@@ -118,7 +120,7 @@ Future<String> seedAndOpen(
   final Future<String?> pending = library.add(
     name: 'Office badge',
     type: TagType.mifare1k,
-    bytes: classic1kBytes(),
+    bytes: bytes ?? classic1kBytes(),
     folder: 'Work',
   );
   await tester.pump(const Duration(milliseconds: 20));
@@ -151,7 +153,7 @@ void main() {
   ) async {
     await seedAndOpen(tester);
     expect(find.byType(CardDetailPage), findsOneWidget);
-    expect(find.text('DEADBEEF'), findsWidgets);
+    expect(find.text('DE AD BE EF'), findsWidgets);
     expect(find.byType(SpectraHexViewer), findsOneWidget);
   });
 
@@ -803,8 +805,9 @@ void main() {
     await pumpFrames(tester);
 
     // The described fields are the working copy's, not the stored row's.
-    expect(find.text('AABBCCDD'), findsWidgets);
-    expect(find.text('DEADBEEF'), findsNothing);
+    // The large face keeps the saved identity, so the stored UID still shows there.
+    expect(find.text('AA BB CC DD'), findsWidgets);
+    expect(find.text('DE AD BE EF'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Copy as JSON'));
     await pumpFrames(tester);
@@ -1042,7 +1045,7 @@ void main() {
         matching: find.text('Load'),
       ),
     );
-    await pumpFrames(tester, count: 30);
+    await pumpFrames(tester);
     await tester.tap(
       find.descendant(
         of: find.byType(SpectraBottomSheet),
@@ -1121,6 +1124,69 @@ void main() {
     expect(fieldText('cardEditIndex'), '1');
     expect(fieldText('cardEditValue'), toHex(classic1kBytes().sublist(16, 32)));
   });
+
+  testWidgetsApp(
+    'a row far down a long dump brings the editor back into view',
+    (tester) async {
+      // 1040 by 680 is the window the editor has to be found in.
+      await seedAndOpen(tester, size: const Size(1040, 680));
+
+      // Scroll row 60 to the middle of the window, clear of its edges.
+      await Scrollable.ensureVisible(
+        tester.element(find.bySemanticsLabel(RegExp('^60,'))),
+        alignment: 0.5,
+      );
+      await pumpFrames(tester);
+      final Rect row = tester.getRect(find.bySemanticsLabel(RegExp('^60,')));
+      await tester.tapAt(row.center);
+      await pumpFrames(tester);
+
+      // On screen: inside the 680 px window, not scrolled off the top.
+      final Rect field = tester.getRect(find.byKey(const Key('cardEditValue')));
+      expect(field.top, greaterThanOrEqualTo(0));
+      expect(field.bottom, lessThanOrEqualTo(680));
+      String fieldText(String key) => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      expect(fieldText('cardEditIndex'), '60');
+      expect(
+        fieldText('cardEditValue'),
+        toHex(classic1kBytes().sublist(60 * 16, 61 * 16)),
+      );
+    },
+  );
+
+  testWidgetsApp(
+    'the last, short row of a dump that is not whole blocks does not throw',
+    (tester) async {
+      // 1030 bytes: 64 whole blocks and a 6-byte tail that is its own row.
+      await seedAndOpen(tester, bytes: Uint8List(1030));
+      await Scrollable.ensureVisible(
+        tester.element(find.bySemanticsLabel(RegExp('^64,'))),
+        alignment: 0.5,
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^64,')));
+      await pumpFrames(tester);
+
+      final String value = tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('cardEditValue')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      expect(value, toHex(Uint8List(6)));
+    },
+  );
 
   test('trailerHighlights covers every MIFARE Classic trailer', () {
     final List<SpectraHexHighlight> highlights = trailerHighlights(

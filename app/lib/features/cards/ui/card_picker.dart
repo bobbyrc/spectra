@@ -6,6 +6,7 @@ import '../../../core/errors/problem_view.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/saved_cards_provider.dart';
+import 'card_text.dart';
 import 'saved_card_face.dart';
 
 /// **The Cards feature's public API** (spec 8.3). Asks the user which saved
@@ -67,7 +68,14 @@ class CardPicker extends ConsumerWidget {
       );
     }
     final List<SavedCard> cards = library.value ?? const <SavedCard>[];
-    if (cards.isEmpty) return SpectraCard(child: Text(l10n.cardsEmpty));
+    if (cards.isEmpty) {
+      return SpectraCard(
+        child: Text(
+          l10n.cardsEmpty,
+          style: cardBodyStyle(context, secondary: true),
+        ),
+      );
+    }
 
     return ConstrainedBox(
       constraints: BoxConstraints(

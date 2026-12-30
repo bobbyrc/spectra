@@ -17,6 +17,7 @@ import '../state/card_codec.dart';
 import '../state/read_controller.dart';
 import '../state/read_state.dart';
 import '../state/write_target.dart';
+import 'card_text.dart';
 import 'load_to_slot_sheet.dart';
 import 'save_card_sheet.dart';
 import 'saved_card_face.dart';
@@ -155,7 +156,17 @@ class _Result extends StatelessWidget {
           labelWidth: 88,
           fields: <SpectraField>[
             for (final DumpField field in result.fields)
-              SpectraField(field.label, null, mono: field.value),
+              // The raw SDK type name is replaced by the product name, in body text.
+              if (field.label == 'Type')
+                SpectraField(field.label, typeLabel)
+              else
+                SpectraField(
+                  field.label,
+                  null,
+                  mono: field.label == 'UID' || field.label == 'ID'
+                      ? spaceHex(field.value)
+                      : field.value,
+                ),
           ],
         ),
         if (result.keysFound != null) ...<Widget>[
@@ -201,9 +212,14 @@ class _Result extends StatelessWidget {
                             : null,
                       );
                       if (saved != true || !context.mounted) return;
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(l10n.cardsSaved)));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            l10n.cardsSaved,
+                            style: cardBodyStyle(context),
+                          ),
+                        ),
+                      );
                     }
                   : null,
             ),

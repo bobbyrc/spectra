@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
@@ -11,6 +13,7 @@ import '../state/cards_filter.dart';
 import '../state/saved_cards_provider.dart';
 import 'card_import_sheet.dart';
 import 'card_panel.dart';
+import 'card_text.dart';
 import 'saved_card_face.dart';
 
 /// Wide enough for the grid and the 288 px detail panel side by side.
@@ -152,7 +155,11 @@ class _CardsPageState extends ConsumerState<CardsPage> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final int? count = await showCardImportSheet(context);
     if (count == null) return;
-    messenger.showSnackBar(SnackBar(content: Text(l10n.cardsImported(count))));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cardsImported(count), style: cardBodyStyle(context)),
+      ),
+    );
   }
 }
 
@@ -184,26 +191,61 @@ class _FilterRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         if (folders == null) return search;
+        final double natural = _segmentsWidth(context, folderSegments);
         if (constraints.maxWidth < 480) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[search, const SizedBox(height: 12), folders],
+            children: <Widget>[
+              search,
+              const SizedBox(height: 12),
+              // Hugs its segments; past the width it scrolls inside itself.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _hugged(folders, natural, constraints.maxWidth),
+              ),
+            ],
           );
         }
         return Row(
           children: <Widget>[
             Expanded(child: search),
             const SizedBox(width: 12),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: constraints.maxWidth * _folderMaxFraction,
-              ),
-              child: folders,
+            _hugged(
+              folders,
+              natural,
+              constraints.maxWidth * _folderMaxFraction,
             ),
           ],
         );
       },
     );
+  }
+
+  /// Sizes [child] to its natural width, capped at [available]. The kit's
+  /// segmented control fills whatever width it is given, so the width is
+  /// measured here: the segments' own labels plus the control's padding.
+  static Widget _hugged(Widget child, double natural, double available) =>
+      SizedBox(width: math.min(natural, available), child: child);
+
+  static double _segmentsWidth(
+    BuildContext context,
+    List<(String?, String)> segments,
+  ) {
+    // Each segment's padding (12 a side); the track's 3 a side is added once below.
+    const double chrome = 24;
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    double width = 6;
+    for (final (String?, String) segment in segments) {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(text: segment.$2, style: SpectraTypography.bodySmall),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      width += painter.width.ceilToDouble() + chrome;
+      painter.dispose();
+    }
+    return width;
   }
 }
 

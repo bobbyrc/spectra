@@ -4,7 +4,6 @@ import 'package:chameleon/chameleon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -20,6 +19,7 @@ import '../state/card_editor_controller.dart';
 import '../state/card_import.dart';
 import 'card_actions.dart';
 import 'card_hex_editor.dart';
+import 'card_text.dart';
 import 'save_card_sheet.dart';
 import 'saved_card_face.dart';
 
@@ -119,7 +119,10 @@ class CardDetailPage extends ConsumerWidget {
         onAction: () => unawaited(editor.discard()),
       ),
       _ when async.hasValue => SpectraCard(
-        child: Text(l10n.cardsDetailNotFound),
+        child: Text(
+          l10n.cardsDetailNotFound,
+          style: cardBodyStyle(context, secondary: true),
+        ),
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };
@@ -132,7 +135,10 @@ class CardDetailPage extends ConsumerWidget {
         final bool? leave = await SpectraDialog.show<bool>(
           context: context,
           title: l10n.cardsEditUnsavedTitle,
-          content: Text(l10n.cardsEditUnsavedBody),
+          content: Text(
+            l10n.cardsEditUnsavedBody,
+            style: cardBodyStyle(context),
+          ),
           actions: (BuildContext context) => <Widget>[
             SpectraButton(
               label: l10n.commonCancel,
@@ -192,7 +198,7 @@ class CardDetailPage extends ConsumerWidget {
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.cardsDetailDeleteTitle,
-      content: Text(l10n.cardsDetailDeleteBody),
+      content: Text(l10n.cardsDetailDeleteBody, style: cardBodyStyle(context)),
       actions: (BuildContext context) => <Widget>[
         SpectraButton(
           label: l10n.commonCancel,
@@ -270,7 +276,11 @@ class _Detail extends StatelessWidget {
     final String text = exportCardsJson(<SavedCard>[card]);
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(l10n.cardsExported)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cardsExported, style: cardBodyStyle(context)),
+      ),
+    );
   }
 
   @override
@@ -301,12 +311,16 @@ class _Detail extends StatelessWidget {
               SpectraField(
                 field.label,
                 null,
-                mono: field.value.isEmpty ? null : field.value,
+                mono: field.value.isEmpty
+                    ? null
+                    : (field.label == 'UID' || field.label == 'ID')
+                    ? spaceHex(field.value)
+                    : field.value,
               ),
             SpectraField(l10n.cardsFieldFolder, folder ?? l10n.cardsNoFolder),
             SpectraField(
               l10n.cardsFieldSaved,
-              DateFormat('d MMM y').format(state.card.updatedAt),
+              l10n.cardsSavedOn(state.card.updatedAt.toLocal()),
             ),
             SpectraField(
               l10n.cardsFieldData,

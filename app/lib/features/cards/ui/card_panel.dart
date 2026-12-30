@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -72,7 +71,7 @@ class CardPanel extends StatelessWidget {
                           ),
                           SpectraField(
                             l10n.cardsFieldSaved,
-                            DateFormat('d MMM y').format(card.updatedAt),
+                            l10n.cardsSavedOn(card.updatedAt.toLocal()),
                           ),
                         ],
                       ),

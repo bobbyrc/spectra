@@ -83,7 +83,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Scan high frequency'));
     await pumpFrames(tester, count: 60);
-    expect(find.text('DEADBEEF'), findsOneWidget);
+    expect(find.text('DE AD BE EF'), findsNWidgets(2));
 
     // 2. Save.
     await tester.ensureVisible(find.text('Save to library'));

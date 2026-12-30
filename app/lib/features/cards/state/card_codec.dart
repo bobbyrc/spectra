@@ -94,17 +94,17 @@ int chunkCountFor(TagType type, int byteLength) {
   return size == 0 ? 0 : byteLength ~/ size;
 }
 
+/// Hex bytes spaced in pairs, such as `DE AD BE EF`: how a UID or ID is shown.
+String spaceHex(String hex) =>
+    hex.replaceAllMapped(RegExp('(..)(?!\$)'), (Match m) => '${m[1]} ');
+
 /// The UID (MIFARE, Ultralight) or ID (EM410x) among [fields] as spaced hex,
-/// such as `DE AD BE EF`, or null when there is none. The card faces print it
-/// on the large sizes.
+/// or null when there is none. The card faces print it on the large sizes.
 String? spacedIdFrom(List<DumpField> fields) {
   for (final DumpField field in fields) {
     if (field.label != 'UID' && field.label != 'ID') continue;
     if (field.value.isEmpty) return null;
-    return field.value.replaceAllMapped(
-      RegExp('(..)(?!\$)'),
-      (Match m) => '${m[1]} ',
-    );
+    return spaceHex(field.value);
   }
   return null;
 }

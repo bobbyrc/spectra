@@ -41,7 +41,8 @@ class SavedCardFace extends StatelessWidget {
       color: colour == null ? null : Color(colour),
       coil: coilFor(tagType),
       type: tagTypeLabel(tagType, l10n),
-      id: savedCardId(card),
+      // Only the larger sizes draw the ID, so only they pay to parse it.
+      id: size == SpectraCardSize.small ? null : savedCardId(card),
       size: size,
       selected: selected,
       onTap: onTap,

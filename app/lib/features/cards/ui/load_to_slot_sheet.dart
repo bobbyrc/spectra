@@ -17,6 +17,7 @@ import '../../../core/routing/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../slots/slots.dart' show SlotView, slotViewsProvider;
 import '../state/load_to_slot_controller.dart';
+import 'card_text.dart';
 
 /// Spec 7.7 step 5, spec 8.5: pick a target (the caller already did, via
 /// `showSlotPicker`), confirm, run the load with progress, and land on a
@@ -212,11 +213,15 @@ class _LoadToSlotBodyState extends ConsumerState<_LoadToSlotBody> {
               widget.slotIndex + 1,
               senseLabel(widget.type.sense, l10n),
             ),
+            style: cardBodyStyle(context),
           ),
           const SizedBox(height: SpectraSpacing.sm),
-          Text(tagTypeLabel(widget.type, l10n)),
+          Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
           const SizedBox(height: SpectraSpacing.sm),
-          Text(l10n.cardsLoadActivates(widget.slotIndex + 1)),
+          Text(
+            l10n.cardsLoadActivates(widget.slotIndex + 1),
+            style: cardBodyStyle(context, secondary: true),
+          ),
           if (otherSenseEnabled) ...<Widget>[
             const SizedBox(height: SpectraSpacing.sm),
             Text(
@@ -225,6 +230,7 @@ class _LoadToSlotBodyState extends ConsumerState<_LoadToSlotBody> {
                 senseLabel(otherSense, l10n),
                 tagTypeLabel(otherType, l10n),
               ),
+              style: cardBodyStyle(context, secondary: true),
             ),
           ],
           const SizedBox(height: SpectraSpacing.lg),
@@ -262,7 +268,7 @@ class _Finished extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(message),
+          Text(message, style: cardBodyStyle(context)),
           const SizedBox(height: SpectraSpacing.lg),
           SpectraButton(
             label: l10n.commonClose,

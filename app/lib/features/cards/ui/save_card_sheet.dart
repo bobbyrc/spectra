@@ -10,6 +10,7 @@ import '../../../core/errors/warning_callout.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/saved_cards_provider.dart';
+import 'card_text.dart';
 
 /// Collects the three things spec 7.3 stores beside the dump — name, folder,
 /// colour — and writes the card. Resolves to true when a card was saved and
@@ -195,7 +196,10 @@ class _CardDetailsFormState extends ConsumerState<_CardDetailsForm> {
           hint: l10n.cardsSaveFolderHint,
         ),
         const SizedBox(height: SpectraSpacing.md),
-        Text(l10n.cardsSaveColour),
+        Text(
+          l10n.cardsSaveColour,
+          style: cardBodyStyle(context, secondary: true),
+        ),
         const SizedBox(height: SpectraSpacing.sm),
         Wrap(
           spacing: 12,
