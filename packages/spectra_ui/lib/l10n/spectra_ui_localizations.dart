@@ -210,12 +210,6 @@ abstract class SpectraUiLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
-
-  /// Default error text on an empty required input.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get requiredField;
 }
 
 class _SpectraUiLocalizationsDelegate

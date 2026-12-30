@@ -135,14 +135,14 @@ void main() {
       expect(isButtonNode(node), isTrue);
     });
 
-    testWidgets('SpectraSlotTile', (WidgetTester tester) async {
+    testWidgets('SpectraCardFace', (WidgetTester tester) async {
       await tester.pumpWidget(
         spectraHarness(
-          child: SpectraSlotTile(number: 1, enabled: true, onTap: () {}),
+          child: SpectraCardFace(name: 'Slot 1', onTap: () {}),
         ),
       );
       final SemanticsNode node = tester.getSemantics(
-        find.byType(SpectraSlotTile),
+        find.byType(SpectraCardFace),
       );
       expect(hasTap(node), isTrue);
       expect(isButtonNode(node), isTrue);

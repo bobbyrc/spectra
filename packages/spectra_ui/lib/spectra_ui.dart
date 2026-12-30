@@ -25,7 +25,6 @@ export 'src/components/search_field.dart';
 export 'src/components/section_header.dart';
 export 'src/components/segmented_control.dart';
 export 'src/components/slot_lights.dart';
-export 'src/components/slot_tile.dart';
 export 'src/components/status_chip.dart';
 export 'src/components/step_indicator.dart';
 export 'src/components/tappable.dart';

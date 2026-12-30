@@ -221,13 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotNotFound => 'That slot does not exist.';
 
   @override
-  String get slotActive => 'Live';
-
-  @override
   String get slotMakeActive => 'Make live';
-
-  @override
-  String get slotInactive => 'Not live';
 
   @override
   String get slotEnabled => 'Enabled';
@@ -367,12 +361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsAllFolders => 'All';
 
   @override
-  String get cardsSortRecent => 'Recent';
-
-  @override
-  String get cardsSortName => 'Name';
-
-  @override
   String get cardsImport => 'Import';
 
   @override
@@ -418,16 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardsExported => 'Copied to the clipboard.';
-
-  @override
-  String cardsSubtitle(String tagType, String folder) {
-    return '$tagType · $folder';
-  }
-
-  @override
-  String cardsSubtitleNoFolder(String tagType) {
-    return '$tagType';
-  }
 
   @override
   String get cardsDetailNotFound => 'That card is not in the library.';
@@ -657,9 +635,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsWriteUnreadSectorsConfirm => 'Write anyway';
 
   @override
-  String get toolsTitle => 'Tools';
-
-  @override
   String get toolsFrameLog => 'Frame log';
 
   @override
@@ -790,9 +765,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bluetooth updates are switched off in this build. Update over USB.';
 
   @override
-  String get dashboardTitle => 'Device';
-
-  @override
   String get connectSubtitle => 'Choose a Chameleon to connect to.';
 
   @override
@@ -851,9 +823,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardDisconnect => 'Disconnect';
 
   @override
-  String get dashboardModel => 'Model';
-
-  @override
   String get dashboardFirmware => 'Firmware';
 
   @override
@@ -887,9 +856,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardUnknown => 'Unknown';
 
   @override
-  String get dashboardLimitedTitle => 'This device needs a firmware update';
-
-  @override
   String get slotTypeEmpty => 'Empty';
 
   @override
@@ -903,9 +869,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slotTagType => 'Tag type';
-
-  @override
-  String get slotChangeType => 'Change type';
 
   @override
   String get slotChooseType => 'Choose a tag type';
@@ -966,9 +929,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictPickerTitle => 'Choose a key list';
-
-  @override
-  String get dictInUse => 'Used for reading and writing';
 
   @override
   String get dictInUseBadge => 'In use';
@@ -1360,9 +1320,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardsNoFolder => 'None';
-
-  @override
-  String get cardsSelectPrompt => 'Choose a card to see it here.';
 
   @override
   String get settingsGroupBluetooth => 'Bluetooth pairing';

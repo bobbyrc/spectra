@@ -52,7 +52,5 @@
   "confirm": "OK",
   "@confirm": {"description": "Confirms a dialog."},
   "close": "Close",
-  "@close": {"description": "Closes a bottom sheet."},
-  "requiredField": "Required",
-  "@requiredField": {"description": "Default error text on an empty required input."}
+  "@close": {"description": "Closes a bottom sheet."}
 }
