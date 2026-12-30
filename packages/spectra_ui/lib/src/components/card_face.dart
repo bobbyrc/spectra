@@ -52,6 +52,11 @@ class SpectraCardFace extends StatelessWidget {
        id = null,
        off = false;
 
+  /// The space a stack face keeps clear on its right for the pencil button
+  /// (44 px on phones, placed 4 px in from the edge), so a long name stops
+  /// before the button and its glyph.
+  static const double stackTrailingInset = 44;
+
   /// The colour used when a card has none.
   static const Color unknownColor = Color(0xFF8C8C99);
 
@@ -60,6 +65,17 @@ class SpectraCardFace extends StatelessWidget {
   /// The ink on a coloured face, fixed across both schemes (spec, "The card
   /// face": #0D0E10).
   static const Color ink = Color(0xFF0D0E10);
+
+  /// The ink for a coloured, enabled face: [ink] or white, whichever has the
+  /// higher contrast with [color], so a dark imported colour stays readable.
+  static Color inkOn(Color color) {
+    final double l = color.computeLuminance();
+    final double inkL = ink.computeLuminance();
+    final double inkContrast =
+        ((l > inkL ? l : inkL) + 0.05) / ((l > inkL ? inkL : l) + 0.05);
+    final double whiteContrast = 1.05 / (l + 0.05);
+    return inkContrast >= whiteContrast ? ink : const Color(0xFFFFFFFF);
+  }
 
   final String name;
 
@@ -104,9 +120,14 @@ class SpectraCardFace extends StatelessWidget {
           children: <Widget>[
             ..._surface(c, m, radius),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: m.paddingHorizontal,
-                vertical: m.paddingVertical,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                m.paddingHorizontal,
+                m.paddingVertical,
+                // A stack face's name stops short of the pencil button on its right.
+                size == SpectraCardSize.stack
+                    ? stackTrailingInset
+                    : m.paddingHorizontal,
+                m.paddingVertical,
               ),
               child: _text(context, c, m, scaler),
             ),
@@ -189,7 +210,7 @@ class SpectraCardFace extends StatelessWidget {
     final Color base = color ?? unknownColor;
     final Color coilColor = off
         ? c.textPrimary.withValues(alpha: 0.12)
-        : SpectraCardFace.ink.withValues(alpha: 0.17);
+        : SpectraCardFace.inkOn(base).withValues(alpha: 0.17);
     return <Widget>[
       DecoratedBox(
         decoration: off
@@ -248,7 +269,9 @@ class SpectraCardFace extends StatelessWidget {
         ),
       );
     }
-    final Color ink = off ? c.textSecondary : SpectraCardFace.ink;
+    final Color ink = off
+        ? c.textSecondary
+        : SpectraCardFace.inkOn(color ?? SpectraCardFace.unknownColor);
     final Color monoInk = ink.withValues(alpha: 0.82);
     final bool showId = id != null && size != SpectraCardSize.small;
     return Column(

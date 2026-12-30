@@ -220,16 +220,21 @@ void main() {
     final CardLibrary library = await openLibrary(tester);
     await seed(tester, library);
 
-    // The first card is selected until the user picks one.
+    // The first card is selected until the user picks one. Cards saved
+    // together can tie on recency (Drift stores whole seconds), so take the
+    // order from the grid rather than assuming which card comes first.
     Finder panelFace(String name) => find.byWidgetPredicate(
       (Widget w) => w is SavedCardFace && w.key == null && w.card.name == name,
     );
-    expect(panelFace('Office badge'), findsOneWidget);
+    final List<String> names = gridNames(tester);
+    final String first = names.first;
+    final String last = names.last;
+    expect(panelFace(first), findsOneWidget);
 
-    await tester.tap(gridCard('Gym'));
+    await tester.tap(gridCard(last));
     await pumpFrames(tester);
-    expect(panelFace('Gym'), findsOneWidget);
-    expect(panelFace('Office badge'), findsNothing);
+    expect(panelFace(last), findsOneWidget);
+    expect(panelFace(first), findsNothing);
   });
 
   testWidgetsApp('the folder control hugs its segments on desktop', (

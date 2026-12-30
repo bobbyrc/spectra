@@ -223,7 +223,7 @@ class CardDetailPage extends ConsumerWidget {
         ),
       ],
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !context.mounted) return;
     await _deleteAndLeave(context, ref, editor);
   }
 

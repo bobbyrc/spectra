@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/features/slots/state/slot_editor_controller.dart';
+import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
 import 'slot_faces.dart';
 
 void main() {
   _tapCardTests();
+  _phoneStripTests();
   testWidgetsApp('the grid shows eight slots with the active one marked', (
     tester,
   ) async {
@@ -164,4 +166,47 @@ void _tapCardTests() {
     expect(gridFace(tester, 1).selected, isTrue, reason: 'marker did not move');
     expect(gridFace(tester, 4).selected, isFalse);
   });
+}
+
+void _phoneStripTests() {
+  testWidgetsApp(
+    'on a phone the pencil clears a long name and taps 44 square',
+    (tester) async {
+      useDesktopSurface(tester, size: const Size(390, 844));
+      const String nick = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdef';
+      final FakeFirmware firmware = FakeFirmware();
+      _moreFilled(firmware);
+      firmware.slots[3].hfNick = nick;
+      final FakeDevice device = FakeDevice(firmware: firmware);
+
+      await tester.pumpWidget(testApp(transport: (_) => device));
+      await connectToEmulator(tester);
+      await openSlots(tester);
+
+      final Finder pencil = find.byKey(const Key('editSlot-4'));
+      expect(tester.getSize(pencil), const Size(44, 44));
+      final Rect glyph = tester.getRect(
+        find.descendant(of: pencil, matching: find.byType(SpectraIcon)),
+      );
+      final Rect name = tester.getRect(find.textContaining(nick));
+      expect(
+        name.right,
+        lessThan(glyph.left),
+        reason: 'name ends before glyph',
+      );
+
+      // Tapping the strip beside the pencil makes the slot live...
+      await tester.tapAt(name.centerLeft + const Offset(4, 0));
+      await pumpFrames(
+        tester,
+        count: 20,
+        step: const Duration(milliseconds: 50),
+      );
+      expect(firmware.activeSlot, 3);
+
+      // ...and the pencil itself still opens that slot's editor.
+      await openSlot(tester, 4);
+      expect(find.text('Slot 4'), findsWidgets);
+    },
+  );
 }

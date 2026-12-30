@@ -174,9 +174,13 @@ class SpectraTextField extends StatelessWidget {
           ),
         if (errorText != null) ...<Widget>[
           const SizedBox(height: 6),
-          Text(
-            errorText!,
-            style: SpectraTypography.bodySmall.copyWith(color: colors.danger),
+          // Live, so a screen reader announces the error when it appears.
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              errorText!,
+              style: SpectraTypography.bodySmall.copyWith(color: colors.danger),
+            ),
           ),
         ],
       ],
