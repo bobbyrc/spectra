@@ -8,6 +8,7 @@ name: goldens
 # `workflow_dispatch` only works once this file is on the default branch, so
 # until then the push trigger below is the way in: any push that touches this
 # workflow file (a comment bump is enough) runs the job on the pushed branch.
+# Last bump: 2026-12-30, wallet redesign.
 on:
   workflow_dispatch:
   push:
