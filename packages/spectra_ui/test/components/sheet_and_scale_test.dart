@@ -26,6 +26,41 @@ Future<void> _openSheet(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'the close glyph lines up with the content edge, and the title sits 36 px down',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        spectraHarness(
+          child: const Align(
+            alignment: Alignment.bottomCenter,
+            child: SpectraBottomSheet(
+              title: 'Change card',
+              child: SizedBox(key: ValueKey<String>('body'), height: 40),
+            ),
+          ),
+        ),
+      );
+      final Rect sheet = tester.getRect(find.byType(SpectraBottomSheet));
+      // The painted 18 px glyph, not the 48 px tap box that holds it.
+      final Rect glyph = tester.getRect(
+        find.descendant(
+          of: find.byType(SpectraIcon),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      final Rect body = tester.getRect(
+        find.byKey(const ValueKey<String>('body')),
+      );
+      final Rect title = tester.getRect(find.text('Change card'));
+      expect(glyph.right, body.right);
+      expect(title.center.dy - sheet.top, 36);
+      expect(sheet.bottom - body.bottom, 24);
+    },
+  );
+
   testWidgets('from the wide breakpoint the sheet is a centred dialog', (
     tester,
   ) async {

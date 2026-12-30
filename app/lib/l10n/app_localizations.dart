@@ -943,8 +943,8 @@ abstract class AppLocalizations {
   /// What loading will do, before it is confirmed.
   ///
   /// In en, this message translates to:
-  /// **'{name} will replace whatever slot {number} holds on the {type} side.'**
-  String cardsLoadPrompt(String name, int number, String type);
+  /// **'{name} will replace whatever slot {number} holds on the {sense, select, hf{high-frequency} other{low-frequency}} side.'**
+  String cardsLoadPrompt(String name, int number, String sense);
 
   /// Confirm-step note: loading makes the target slot active on the device; the previously active slot is not restored.
   ///
@@ -955,7 +955,7 @@ abstract class AppLocalizations {
   /// Confirm-step warning shown when the target slot's other sense already has a tag type enabled.
   ///
   /// In en, this message translates to:
-  /// **'Slot {number}\'s {sense} side already emulates {type}; it stays enabled, so both sides will be live after this load.'**
+  /// **'Slot {number}\'s {sense, select, hf{high-frequency} other{low-frequency}} side already emulates {type}; it stays enabled, so both sides will be live after this load.'**
   String cardsLoadOtherSenseStaysLive(int number, String sense, String type);
 
   /// Starts the load.
@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// Body of the clear-sense confirmation; the sense's name.
   ///
   /// In en, this message translates to:
-  /// **'This removes the tag type and the emulated data on the {sense} side. It cannot be undone.'**
+  /// **'This removes the tag type and the emulated data on the {sense, select, hf{high-frequency} other{low-frequency}} side. It cannot be undone.'**
   String slotClearBody(String sense);
 
   /// Progress label while a slot change is in flight.

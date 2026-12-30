@@ -533,8 +533,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cardsLoadPrompt(String name, int number, String type) {
-    return '$name will replace whatever slot $number holds on the $type side.';
+  String cardsLoadPrompt(String name, int number, String sense) {
+    String _temp0 = intl.Intl.selectLogic(sense, {
+      'hf': 'high-frequency',
+      'other': 'low-frequency',
+    });
+    return '$name will replace whatever slot $number holds on the $_temp0 side.';
   }
 
   @override
@@ -544,7 +548,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cardsLoadOtherSenseStaysLive(int number, String sense, String type) {
-    return 'Slot $number\'s $sense side already emulates $type; it stays enabled, so both sides will be live after this load.';
+    String _temp0 = intl.Intl.selectLogic(sense, {
+      'hf': 'high-frequency',
+      'other': 'low-frequency',
+    });
+    return 'Slot $number\'s $_temp0 side already emulates $type; it stays enabled, so both sides will be live after this load.';
   }
 
   @override
@@ -921,7 +929,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String slotClearBody(String sense) {
-    return 'This removes the tag type and the emulated data on the $sense side. It cannot be undone.';
+    String _temp0 = intl.Intl.selectLogic(sense, {
+      'hf': 'high-frequency',
+      'other': 'low-frequency',
+    });
+    return 'This removes the tag type and the emulated data on the $_temp0 side. It cannot be undone.';
   }
 
   @override

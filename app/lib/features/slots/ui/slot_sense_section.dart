@@ -179,7 +179,7 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.slotClearTitle,
-      content: Text(l10n.slotClearBody(senseLabel(widget.sense, l10n))),
+      content: Text(l10n.slotClearBody(widget.sense.name)),
       actions: (BuildContext context) => <Widget>[
         SpectraButton(
           label: l10n.commonCancel,

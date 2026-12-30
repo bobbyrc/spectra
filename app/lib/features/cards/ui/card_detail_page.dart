@@ -18,6 +18,7 @@ import '../state/card_codec.dart';
 import '../state/card_editor_controller.dart';
 import '../state/card_import.dart';
 import 'card_actions.dart';
+import 'card_face_frame.dart';
 import 'card_hex_editor.dart';
 import 'card_text.dart';
 import 'save_card_sheet.dart';
@@ -320,7 +321,9 @@ class _Detail extends StatelessWidget {
     final Widget summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SavedCardFace(card: state.card, size: SpectraCardSize.large),
+        CardFaceFrame(
+          child: SavedCardFace(card: state.card, size: SpectraCardSize.large),
+        ),
         const SizedBox(height: 20),
         SpectraFieldList(
           labelWidth: 88,

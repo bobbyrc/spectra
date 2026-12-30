@@ -337,17 +337,17 @@
     "description": "Title of the load-to-slot sheet; the one-based slot number.",
     "placeholders": {"number": {"type": "int"}}
   },
-  "cardsLoadPrompt": "{name} will replace whatever slot {number} holds on the {type} side.",
+  "cardsLoadPrompt": "{name} will replace whatever slot {number} holds on the {sense, select, hf{high-frequency} other{low-frequency}} side.",
   "@cardsLoadPrompt": {
     "description": "What loading will do, before it is confirmed.",
-    "placeholders": {"name": {"type": "String"}, "number": {"type": "int"}, "type": {"type": "String"}}
+    "placeholders": {"name": {"type": "String"}, "number": {"type": "int"}, "sense": {"type": "String"}}
   },
   "cardsLoadActivates": "Slot {number} becomes the slot the device emulates.",
   "@cardsLoadActivates": {
     "description": "Confirm-step note: loading makes the target slot active on the device; the previously active slot is not restored.",
     "placeholders": {"number": {"type": "int"}}
   },
-  "cardsLoadOtherSenseStaysLive": "Slot {number}'s {sense} side already emulates {type}; it stays enabled, so both sides will be live after this load.",
+  "cardsLoadOtherSenseStaysLive": "Slot {number}'s {sense, select, hf{high-frequency} other{low-frequency}} side already emulates {type}; it stays enabled, so both sides will be live after this load.",
   "@cardsLoadOtherSenseStaysLive": {
     "description": "Confirm-step warning shown when the target slot's other sense already has a tag type enabled.",
     "placeholders": {"number": {"type": "int"}, "sense": {"type": "String"}, "type": {"type": "String"}}
@@ -597,7 +597,7 @@
   "@slotClear": {"description": "Empties one sense of a slot."},
   "slotClearTitle": "Clear this slot?",
   "@slotClearTitle": {"description": "Title of the clear-sense confirmation."},
-  "slotClearBody": "This removes the tag type and the emulated data on the {sense} side. It cannot be undone.",
+  "slotClearBody": "This removes the tag type and the emulated data on the {sense, select, hf{high-frequency} other{low-frequency}} side. It cannot be undone.",
   "@slotClearBody": {
     "description": "Body of the clear-sense confirmation; the sense's name.",
     "placeholders": {"sense": {"type": "String"}}

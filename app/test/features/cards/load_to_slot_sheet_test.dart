@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
@@ -45,6 +46,35 @@ Finder _inSheet(Finder matching) =>
     find.descendant(of: find.byType(SpectraBottomSheet), matching: matching);
 
 void main() {
+  testWidgetsApp(
+    'the sheet has no card inside it and names the sense in lower case',
+    (tester) async {
+      await openLoader(tester);
+      final BuildContext context = tester.element(find.byType(SpectraAppShell));
+
+      unawaited(
+        showLoadToSlotSheet(
+          context,
+          slotIndex: 2,
+          type: TagType.mifare1k,
+          bytes: classic1kFilled(),
+          name: 'Office badge',
+        ),
+      );
+      await pumpFrames(tester);
+      expect(_inSheet(find.byType(SpectraCard)), findsNothing);
+      expect(
+        _inSheet(
+          find.text(
+            'Office badge will replace whatever slot 3 holds on the '
+            'high-frequency side.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgetsApp('confirms, loads and reports done', (tester) async {
     await openLoader(tester);
     final BuildContext context = tester.element(find.byType(SpectraAppShell));
@@ -445,7 +475,7 @@ void main() {
       expect(
         _inSheet(
           find.text(
-            "Slot 4's High frequency side already emulates MIFARE Classic "
+            "Slot 4's high-frequency side already emulates MIFARE Classic "
             '1K; it stays enabled, so both sides will be live after this '
             'load.',
           ),

@@ -148,29 +148,27 @@ class _WriteCardBodyState extends ConsumerState<_WriteCardBody> {
       );
     }
     if (state.isDone) {
-      return SpectraCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            l10n.cardsWriteDone(state.written!, state.attempted!),
+            style: cardBodyStyle(context),
+          ),
+          if (state.isPartial) ...<Widget>[
+            const SizedBox(height: SpectraSpacing.sm),
             Text(
-              l10n.cardsWriteDone(state.written!, state.attempted!),
-              style: cardBodyStyle(context),
-            ),
-            if (state.isPartial) ...<Widget>[
-              const SizedBox(height: SpectraSpacing.sm),
-              Text(
-                l10n.cardsWritePartial,
-                style: cardBodyStyle(context, secondary: true),
-              ),
-            ],
-            const SizedBox(height: SpectraSpacing.lg),
-            SpectraButton(
-              label: l10n.commonClose,
-              variant: SpectraButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).pop(true),
+              l10n.cardsWritePartial,
+              style: cardBodyStyle(context, secondary: true),
             ),
           ],
-        ),
+          const SizedBox(height: SpectraSpacing.lg),
+          SpectraButton(
+            label: l10n.commonClose,
+            variant: SpectraButtonVariant.secondary,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
       );
     }
     if (state.unsupported) {
@@ -196,52 +194,52 @@ class _WriteCardBodyState extends ConsumerState<_WriteCardBody> {
       );
     }
 
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            l10n.cardsWritePrompt(widget.name),
-            style: cardBodyStyle(context),
-          ),
-          const SizedBox(height: SpectraSpacing.sm),
-          Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(l10n.cardsWritePrompt(widget.name), style: cardBodyStyle(context)),
+        const SizedBox(height: SpectraSpacing.sm),
+        Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
+        const SizedBox(height: SpectraSpacing.md),
+        Text(
+          l10n.cardsWriteNotice,
+          style: cardBodyStyle(context, secondary: true),
+        ),
+        if (writeMethodFor(widget.type) ==
+            CardWriteMethod.em410xT55xx) ...<Widget>[
           const SizedBox(height: SpectraSpacing.md),
           Text(
-            l10n.cardsWriteNotice,
+            l10n.cardsWriteT55xxPassword,
             style: cardBodyStyle(context, secondary: true),
           ),
-          if (writeMethodFor(widget.type) ==
-              CardWriteMethod.em410xT55xx) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.md),
-            Text(
-              l10n.cardsWriteT55xxPassword,
-              style: cardBodyStyle(context, secondary: true),
-            ),
-          ],
-          const SizedBox(height: SpectraSpacing.md),
-          // Sector trailers are a MIFARE Classic notion, and `CardWriter`
-          // only passes `writeTrailers` down the Classic branch: on an
-          // EM410x the toggle was a control that changed nothing (review
-          // M2).
-          if (writeMethodFor(widget.type) ==
-              CardWriteMethod.mifareClassicBlocks) ...<Widget>[
-            SpectraListTile(
-              title: l10n.cardsWriteTrailersLabel,
-              subtitle: l10n.cardsWriteTrailersWarning,
-              trailing: Switch(
-                value: _writeTrailers,
-                onChanged: (bool next) => setState(() => _writeTrailers = next),
+        ],
+        const SizedBox(height: SpectraSpacing.md),
+        // Sector trailers are a MIFARE Classic notion, and `CardWriter`
+        // only passes `writeTrailers` down the Classic branch: on an
+        // EM410x the toggle was a control that changed nothing (review
+        // M2).
+        if (writeMethodFor(widget.type) ==
+            CardWriteMethod.mifareClassicBlocks) ...<Widget>[
+          SpectraGroup(
+            // A bordered settings row, not an inset list tile: the tile's own
+            // padding would indent it past the text around it.
+            bottomGap: 0,
+            children: <Widget>[
+              SpectraListTile(
+                title: l10n.cardsWriteTrailersLabel,
+                subtitle: l10n.cardsWriteTrailersWarning,
+                trailing: Switch(
+                  value: _writeTrailers,
+                  onChanged: (bool next) =>
+                      setState(() => _writeTrailers = next),
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(
-            label: l10n.cardsWriteConfirm,
-            onPressed: () => _write(),
+            ],
           ),
         ],
-      ),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(label: l10n.cardsWriteConfirm, onPressed: () => _write()),
+      ],
     );
   }
 }
@@ -259,19 +257,17 @@ class _Finished extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(message, style: cardBodyStyle(context)),
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(
-            label: l10n.commonClose,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: onClose,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(message, style: cardBodyStyle(context)),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(
+          label: l10n.commonClose,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: onClose,
+        ),
+      ],
     );
   }
 }
@@ -296,33 +292,31 @@ class _UnreadSectorsWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          WarningCallout(
-            title: l10n.cardsWriteUnreadSectorsTitle,
-            body: l10n.cardsWriteUnreadSectorsBody(
-              sectors.length,
-              formatSectorList(sectors),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        WarningCallout(
+          title: l10n.cardsWriteUnreadSectorsTitle,
+          body: l10n.cardsWriteUnreadSectorsBody(
+            sectors.length,
+            formatSectorList(sectors),
           ),
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(
-            label: l10n.cardsWriteUnreadSectorsConfirm,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: onConfirm,
-          ),
-          const SizedBox(height: SpectraSpacing.sm),
-          SpectraButton(
-            label: l10n.commonCancel,
-            // The prominent one: going back and dealing with the missing
-            // keys is the recommended action, not carrying on regardless.
-            // (`spectra_ui` has no tertiary weight — spec 6.2 has three.)
-            onPressed: onBack,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(
+          label: l10n.cardsWriteUnreadSectorsConfirm,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: onConfirm,
+        ),
+        const SizedBox(height: SpectraSpacing.sm),
+        SpectraButton(
+          label: l10n.commonCancel,
+          // The prominent one: going back and dealing with the missing
+          // keys is the recommended action, not carrying on regardless.
+          // (`spectra_ui` has no tertiary weight — spec 6.2 has three.)
+          onPressed: onBack,
+        ),
+      ],
     );
   }
 }

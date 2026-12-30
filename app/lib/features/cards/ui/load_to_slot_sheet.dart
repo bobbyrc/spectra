@@ -203,40 +203,38 @@ class _LoadToSlotBodyState extends ConsumerState<_LoadToSlotBody> {
         ? Sense.lf
         : Sense.hf;
 
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            l10n.cardsLoadPrompt(
-              widget.name,
-              widget.slotIndex + 1,
-              senseLabel(widget.type.sense, l10n),
-            ),
-            style: cardBodyStyle(context),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          l10n.cardsLoadPrompt(
+            widget.name,
+            widget.slotIndex + 1,
+            widget.type.sense.name,
           ),
-          const SizedBox(height: SpectraSpacing.sm),
-          Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
+          style: cardBodyStyle(context),
+        ),
+        const SizedBox(height: SpectraSpacing.sm),
+        Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
+        const SizedBox(height: SpectraSpacing.sm),
+        Text(
+          l10n.cardsLoadActivates(widget.slotIndex + 1),
+          style: cardBodyStyle(context, secondary: true),
+        ),
+        if (otherSenseEnabled) ...<Widget>[
           const SizedBox(height: SpectraSpacing.sm),
           Text(
-            l10n.cardsLoadActivates(widget.slotIndex + 1),
+            l10n.cardsLoadOtherSenseStaysLive(
+              widget.slotIndex + 1,
+              otherSense.name,
+              tagTypeLabel(otherType, l10n),
+            ),
             style: cardBodyStyle(context, secondary: true),
           ),
-          if (otherSenseEnabled) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.sm),
-            Text(
-              l10n.cardsLoadOtherSenseStaysLive(
-                widget.slotIndex + 1,
-                senseLabel(otherSense, l10n),
-                tagTypeLabel(otherType, l10n),
-              ),
-              style: cardBodyStyle(context, secondary: true),
-            ),
-          ],
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(label: l10n.cardsLoadConfirm, onPressed: () => _load()),
         ],
-      ),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(label: l10n.cardsLoadConfirm, onPressed: () => _load()),
+      ],
     );
   }
 }
@@ -264,19 +262,17 @@ class _Finished extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(message, style: cardBodyStyle(context)),
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(
-            label: l10n.commonClose,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: onClose,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(message, style: cardBodyStyle(context)),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(
+          label: l10n.commonClose,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: onClose,
+        ),
+      ],
     );
   }
 }
@@ -300,33 +296,31 @@ class _UnreadSectorsWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          WarningCallout(
-            title: l10n.cardsLoadUnreadSectorsTitle,
-            body: l10n.cardsLoadUnreadSectorsBody(
-              sectors.length,
-              formatSectorList(sectors),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        WarningCallout(
+          title: l10n.cardsLoadUnreadSectorsTitle,
+          body: l10n.cardsLoadUnreadSectorsBody(
+            sectors.length,
+            formatSectorList(sectors),
           ),
-          const SizedBox(height: SpectraSpacing.lg),
-          SpectraButton(
-            label: l10n.cardsLoadUnreadSectorsConfirm,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: onConfirm,
-          ),
-          const SizedBox(height: SpectraSpacing.sm),
-          SpectraButton(
-            label: l10n.commonCancel,
-            // The prominent one: going back and dealing with the missing
-            // keys is the recommended action, not carrying on regardless.
-            // (`spectra_ui` has no tertiary weight — spec 6.2 has three.)
-            onPressed: onBack,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: SpectraSpacing.lg),
+        SpectraButton(
+          label: l10n.cardsLoadUnreadSectorsConfirm,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: onConfirm,
+        ),
+        const SizedBox(height: SpectraSpacing.sm),
+        SpectraButton(
+          label: l10n.commonCancel,
+          // The prominent one: going back and dealing with the missing
+          // keys is the recommended action, not carrying on regardless.
+          // (`spectra_ui` has no tertiary weight — spec 6.2 has three.)
+          onPressed: onBack,
+        ),
+      ],
     );
   }
 }
