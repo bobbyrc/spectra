@@ -71,7 +71,7 @@ final class UpdateControllerProvider
   }
 }
 
-String _$updateControllerHash() => r'942780999bf02287e91ea7bcb9dd9ccbe12c1809';
+String _$updateControllerHash() => r'cca163b923e140ea5e890d22ac047cf901ba53ce';
 
 /// Drives `DfuOrchestrator` for the update screen (spec 4.5, 7.7 step 6).
 ///
