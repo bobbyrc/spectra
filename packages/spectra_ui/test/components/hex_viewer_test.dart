@@ -23,7 +23,7 @@ void main() {
     expect(h.contains(7), isFalse);
   });
 
-  testWidgets('renders one row per bytesPerRow with an offset column', (
+  testWidgets('renders one row per bytesPerRow labelled by offset, no header', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -35,8 +35,69 @@ void main() {
     );
     expect(find.text('00000000'), findsOneWidget);
     expect(find.text('00000010'), findsOneWidget);
-    expect(find.text('Offset'), findsOneWidget);
-    expect(find.text('ASCII'), findsOneWidget);
+    expect(find.text('Offset'), findsNothing);
+    expect(find.text('ASCII'), findsNothing);
+  });
+
+  testWidgets('a custom row label replaces the offset', (tester) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 640,
+        height: 260,
+        child: SpectraHexViewer(
+          bytes: _bytes(32),
+          rowLabel: (int row) => 'Block $row',
+        ),
+      ),
+    );
+    expect(find.text('Block 0'), findsOneWidget);
+    expect(find.text('Block 1'), findsOneWidget);
+    expect(find.text('00000000'), findsNothing);
+  });
+
+  testWidgets('tapping a row reports its index and is labelled by its label', (
+    tester,
+  ) async {
+    final List<int> taps = <int>[];
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 640,
+        height: 260,
+        child: SpectraHexViewer(
+          bytes: _bytes(32),
+          rowLabel: (int row) => 'Block $row',
+          onRowTap: taps.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Block 1'));
+    expect(taps, <int>[1]);
+    expect(find.bySemanticsLabel('Block 1'), findsOneWidget);
+  });
+
+  testWidgets('the selected row carries a surface fill', (tester) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 640,
+        height: 260,
+        child: SpectraHexViewer(
+          bytes: _bytes(32),
+          selectedRow: 1,
+          onRowTap: (_) {},
+        ),
+      ),
+    );
+    Finder filledRow(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byWidgetPredicate(
+        (Widget w) =>
+            w is DecoratedBox &&
+            (w.decoration as BoxDecoration).color ==
+                SpectraColors.light.surfaceRaised,
+      ),
+    );
+    expect(filledRow('00000010'), findsOneWidget);
+    expect(filledRow('00000000'), findsNothing);
   });
 
   testWidgets('groups bytes and pads a short final row', (tester) async {
@@ -152,8 +213,8 @@ void main() {
     for (final Text cell in cells) {
       final bool highlighted = cell.data != '05';
       expect(
-        cell.style!.backgroundColor,
-        highlighted ? const Color(0xFF00FF00) : null,
+        cell.style!.color,
+        highlighted ? const Color(0xFF00FF00) : isNot(const Color(0xFF00FF00)),
         reason: cell.data,
       );
     }
