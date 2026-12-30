@@ -34,48 +34,45 @@ class ReadPage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: l10n.cardsReadTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          if (state.error != null) ...<Widget>[
-            ProblemView(
-              error: state.error!,
-              onAction: reader.reset,
-              variant: SpectraButtonVariant.secondary,
-            ),
-            const SizedBox(height: SpectraSpacing.lg),
-          ],
-          SpectraListTile(
-            title: l10n.cardsReadKeys(
-              dictionaryDisplayName(
-                ref.watch(selectedDictionaryProvider).value ??
-                    builtInDictionary(),
-                l10n,
-              ),
-            ),
-            leading: const Icon(Icons.key),
-            trailing: TextButton(
-              onPressed: state.busy
-                  ? null
-                  : () => unawaited(_chooseKeys(context, ref)),
-              child: Text(l10n.cardsReadKeysChange),
-            ),
+      children: <Widget>[
+        if (state.error != null) ...<Widget>[
+          ProblemView(
+            error: state.error!,
+            onAction: reader.reset,
+            variant: SpectraButtonVariant.secondary,
           ),
           const SizedBox(height: SpectraSpacing.lg),
-          if (state.busy)
-            SpectraProgressIndicator(
-              label: state.progress == null
-                  ? l10n.cardsReadScanning
-                  : l10n.cardsReadDumping,
-              value: state.progress,
-              onCancel: reader.cancel,
-            )
-          else if (state.result != null)
-            _Result(result: state.result!, onReadAgain: reader.reset)
-          else
-            _Idle(onHf: reader.readHf, onLf: reader.readLf),
         ],
-      ),
+        SpectraListTile(
+          title: l10n.cardsReadKeys(
+            dictionaryDisplayName(
+              ref.watch(selectedDictionaryProvider).value ??
+                  builtInDictionary(),
+              l10n,
+            ),
+          ),
+          leading: const Icon(Icons.key),
+          trailing: TextButton(
+            onPressed: state.busy
+                ? null
+                : () => unawaited(_chooseKeys(context, ref)),
+            child: Text(l10n.cardsReadKeysChange),
+          ),
+        ),
+        const SizedBox(height: SpectraSpacing.lg),
+        if (state.busy)
+          SpectraProgressIndicator(
+            label: state.progress == null
+                ? l10n.cardsReadScanning
+                : l10n.cardsReadDumping,
+            value: state.progress,
+            onCancel: reader.cancel,
+          )
+        else if (state.result != null)
+          _Result(result: state.result!, onReadAgain: reader.reset)
+        else
+          _Idle(onHf: reader.readHf, onLf: reader.readLf),
+      ],
     );
   }
 

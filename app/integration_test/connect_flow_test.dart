@@ -22,6 +22,7 @@ void main() {
     expect(find.text('Connect a device'), findsOneWidget);
     await connect();
     expect(find.byType(SpectraAppShell), findsOneWidget);
+    await openDevice(tester);
     expect(find.textContaining('2.2'), findsWidgets);
 
     await tester.tap(find.text('Disconnect'));

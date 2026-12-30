@@ -863,6 +863,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardActiveSlot => 'Live slot';
 
   @override
+  String get dashboardMode => 'Mode';
+
+  @override
   String get dashboardModeReader => 'Reader mode';
 
   @override

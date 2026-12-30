@@ -9,6 +9,7 @@ void main() {
   ) async {
     await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
     await connectToEmulator(tester);
+    await openDevice(tester);
 
     expect(find.textContaining('Ultra'), findsWidgets);
     expect(find.textContaining('2.2'), findsWidgets);
@@ -18,6 +19,7 @@ void main() {
   testWidgetsApp('reveals the chip id behind the disclosure', (tester) async {
     await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
     await connectToEmulator(tester);
+    await openDevice(tester);
 
     expect(find.textContaining('0102030405060708'), findsNothing);
     await tester.tap(find.text('Details'));
@@ -30,6 +32,7 @@ void main() {
   testWidgetsApp('disconnecting returns to the connect screen', (tester) async {
     await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
     await connectToEmulator(tester);
+    await openDevice(tester);
 
     await tester.tap(find.text('Disconnect'));
     for (var i = 0; i < 20; i++) {

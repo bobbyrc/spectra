@@ -37,10 +37,7 @@ class SlotDetailPage extends ConsumerWidget {
     if (view == null) {
       return SubPageScaffold(
         title: l10n.slotsTitle,
-        body: Padding(
-          padding: const EdgeInsets.all(SpectraSpacing.lg),
-          child: SpectraCard(child: Text(l10n.slotNotFound)),
-        ),
+        children: <Widget>[SpectraCard(child: Text(l10n.slotNotFound))],
       );
     }
 
@@ -49,66 +46,63 @@ class SlotDetailPage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: l10n.slotDetailTitle(view.number),
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          // The indicator's row is always here, busy or not: a control
-          // that shifts down the moment it is tapped (and back up when the
-          // write lands) is a control that moves out from under the
-          // pointer. `OverflowBox` keeps the reserved height honest at any
-          // text scale — at a big one the label paints past its slot
-          // rather than overflowing it.
-          SizedBox(
-            height: _progressSlotHeight,
-            child: busy
-                ? OverflowBox(
-                    alignment: Alignment.topLeft,
-                    maxHeight: double.infinity,
-                    child: SpectraProgressIndicator(label: l10n.slotSaving),
-                  )
-                : null,
+      children: <Widget>[
+        // The indicator's row is always here, busy or not: a control
+        // that shifts down the moment it is tapped (and back up when the
+        // write lands) is a control that moves out from under the
+        // pointer. `OverflowBox` keeps the reserved height honest at any
+        // text scale — at a big one the label paints past its slot
+        // rather than overflowing it.
+        SizedBox(
+          height: _progressSlotHeight,
+          child: busy
+              ? OverflowBox(
+                  alignment: Alignment.topLeft,
+                  maxHeight: double.infinity,
+                  child: SpectraProgressIndicator(label: l10n.slotSaving),
+                )
+              : null,
+        ),
+        const SizedBox(height: SpectraSpacing.md),
+        if (editing.error case final Object problem) ...<Widget>[
+          ProblemView(
+            error: problem,
+            variant: SpectraButtonVariant.secondary,
+            onAction: () =>
+                ref.read(slotEditorProvider(index).notifier).reset(),
           ),
           const SizedBox(height: SpectraSpacing.md),
-          if (editing.error case final Object problem) ...<Widget>[
-            ProblemView(
-              error: problem,
-              variant: SpectraButtonVariant.secondary,
-              onAction: () =>
-                  ref.read(slotEditorProvider(index).notifier).reset(),
-            ),
-            const SizedBox(height: SpectraSpacing.md),
-          ],
-          SpectraCard(
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    view.isActive ? l10n.slotActive : l10n.slotInactive,
-                  ),
-                ),
-                if (!view.isActive)
-                  SpectraButton(
-                    label: l10n.slotMakeActive,
-                    variant: SpectraButtonVariant.secondary,
-                    onPressed: busy
-                        ? null
-                        : () {
-                            unawaited(
-                              ref
-                                  .read(slotEditorProvider(index).notifier)
-                                  .makeActive(),
-                            );
-                          },
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: SpectraSpacing.md),
-          SlotSenseSection(view: view, sense: Sense.hf, busy: busy),
-          const SizedBox(height: SpectraSpacing.md),
-          SlotSenseSection(view: view, sense: Sense.lf, busy: busy),
         ],
-      ),
+        SpectraCard(
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  view.isActive ? l10n.slotActive : l10n.slotInactive,
+                ),
+              ),
+              if (!view.isActive)
+                SpectraButton(
+                  label: l10n.slotMakeActive,
+                  variant: SpectraButtonVariant.secondary,
+                  onPressed: busy
+                      ? null
+                      : () {
+                          unawaited(
+                            ref
+                                .read(slotEditorProvider(index).notifier)
+                                .makeActive(),
+                          );
+                        },
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SpectraSpacing.md),
+        SlotSenseSection(view: view, sense: Sense.hf, busy: busy),
+        const SizedBox(height: SpectraSpacing.md),
+        SlotSenseSection(view: view, sense: Sense.lf, busy: busy),
+      ],
     );
   }
 }

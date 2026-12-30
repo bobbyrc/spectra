@@ -11,6 +11,7 @@ import 'package:spectra/core/session/reconnect.dart';
 import 'package:spectra/core/session/sessions.dart';
 import 'package:spectra/data/database/database_providers.dart';
 import 'package:spectra/data/database/spectra_database.dart';
+import 'package:spectra/features/slots/ui/slot_picker.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 /// The overrides every widget test uses. Spec 7.1: overrides live at the app
@@ -151,7 +152,7 @@ Future<void> pumpTestAppWithBootloader(WidgetTester tester) =>
 /// Taps through to a Tools sub-page. The shell is wide enough in tests that
 /// the destination is a rail item.
 Future<void> _openTool(WidgetTester tester, String title) async {
-  await tester.tap(find.text('Tools').last);
+  await tester.tap(find.byKey(const Key('nav-3')));
   await pumpFrames(tester);
   await tester.tap(find.text(title));
   await pumpFrames(tester);
@@ -279,12 +280,25 @@ void useDesktopSurface(
   addTearDown(tester.view.reset);
 }
 
-/// Opens the Slots tab. The shell is wide enough in tests that the
-/// destination is a rail item.
+/// Opens the Slots tab (sidebar row `nav-1`).
 Future<void> openSlots(WidgetTester tester) async {
-  await tester.tap(find.text('Slots').last);
+  await tester.tap(find.byKey(const Key('nav-1')));
   await pumpFrames(tester);
 }
+
+/// Opens the Device tab (sidebar row `nav-0`).
+Future<void> openDevice(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('nav-0')));
+  await pumpFrames(tester);
+}
+
+/// One slot in the open slot picker, by its one-based number.
+Finder pickerSlot(int number) => find
+    .descendant(
+      of: find.byType(SlotPicker),
+      matching: find.byType(SpectraSlotTile),
+    )
+    .at(number - 1);
 
 /// Taps the tile for the given one-based slot number and waits for the
 /// detail route.

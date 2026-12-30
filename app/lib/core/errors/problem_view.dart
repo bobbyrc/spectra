@@ -70,15 +70,38 @@ class ProblemView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ErrorPresentation p = ErrorCatalog(l10n).describe(error);
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
     return SpectraCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(p.message),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SpectraIcon(SpectraGlyph.warning, color: colors.danger),
+              const SizedBox(width: SpectraSpacing.md),
+              Expanded(
+                child: Text(
+                  p.message,
+                  style: SpectraTypography.body.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
           if ((instructions ?? p.instructions)
               case final String shown) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.sm),
-            Text(shown),
+            const SizedBox(height: SpectraSpacing.xs),
+            Padding(
+              padding: const EdgeInsets.only(left: 30),
+              child: Text(
+                shown,
+                style: SpectraTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: SpectraSpacing.md),
           SpectraDisclosure(
@@ -91,13 +114,16 @@ class ProblemView extends StatelessWidget {
           // arm below it that no build could ever reach (review M1).
           if (_actionLabel(l10n, p.recovery) case final String label) ...[
             const SizedBox(height: SpectraSpacing.md),
-            SpectraButton(
-              label: label,
-              variant: variant ?? SpectraButtonVariant.primary,
-              onPressed: p.recovery == ErrorRecovery.update
-                  ? (onUpdate ??
-                        () => GoRouter.of(context).go(AppRoutes.update))
-                  : onAction,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SpectraButton(
+                label: label,
+                variant: variant ?? SpectraButtonVariant.primary,
+                onPressed: p.recovery == ErrorRecovery.update
+                    ? (onUpdate ??
+                          () => GoRouter.of(context).go(AppRoutes.update))
+                    : onAction,
+              ),
             ),
           ],
         ],

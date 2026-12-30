@@ -108,4 +108,29 @@ void main() {
       greaterThan(tester.getTopRight(find.text('Cards')).dx),
     );
   });
+
+  testWidgets('a sub-page title row stays put while the content scrolls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 600,
+        height: 400,
+        child: SpectraPage(
+          title: 'Frame log',
+          leading: const Text('Back', key: Key('back')),
+          children: <Widget>[
+            for (var i = 0; i < 60; i++)
+              SizedBox(key: Key('row-$i'), height: 40),
+          ],
+        ),
+      ),
+    );
+    await tester.drag(find.byKey(const Key('row-0')), const Offset(0, -800));
+    await tester.pump();
+
+    expect(find.byKey(const Key('row-0')).hitTestable(), findsNothing);
+    expect(find.byKey(const Key('back')).hitTestable(), findsOneWidget);
+    expect(find.text('Frame log'), findsOneWidget);
+  });
 }

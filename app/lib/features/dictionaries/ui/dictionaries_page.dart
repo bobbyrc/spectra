@@ -34,62 +34,59 @@ class DictionariesPage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: l10n.dictTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          SpectraSectionHeader(
-            title: l10n.dictTitle,
-            actionLabel: l10n.dictNew,
-            onAction: busy ? null : () => unawaited(_create(context, ref)),
+      children: <Widget>[
+        SpectraSectionHeader(
+          title: l10n.dictTitle,
+          actionLabel: l10n.dictNew,
+          onAction: busy ? null : () => unawaited(_create(context, ref)),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
+          child: SpectraButton(
+            label: l10n.dictImport,
+            variant: SpectraButtonVariant.secondary,
+            onPressed: busy
+                ? null
+                : () => unawaited(showDictionaryImportSheet(context)),
           ),
+        ),
+        if (write.hasError)
           Padding(
             padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
-            child: SpectraButton(
-              label: l10n.dictImport,
+            child: ProblemView(
+              error: write.error!,
               variant: SpectraButtonVariant.secondary,
-              onPressed: busy
-                  ? null
-                  : () => unawaited(showDictionaryImportSheet(context)),
+              onAction: ref.read(dictionaryLibraryProvider.notifier).reset,
             ),
           ),
-          if (write.hasError)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
-              child: ProblemView(
-                error: write.error!,
-                variant: SpectraButtonVariant.secondary,
-                onAction: ref.read(dictionaryLibraryProvider.notifier).reset,
+        for (final KeyDictionary dictionary in all)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.sm),
+            child: SpectraListTile(
+              title: dictionaryDisplayName(dictionary, l10n),
+              subtitle: l10n.dictKeyCount(dictionary.keys.length),
+              leading: Icon(
+                isBuiltIn(dictionary) ? Icons.lock_outline : Icons.key,
               ),
+              onTap: () => context.go(AppRoutes.dictionary(dictionary.id)),
+              // M1: the "in use" marker is its own widget, not folded
+              // into the subtitle string.
+              trailing: dictionary.id == selectedId
+                  ? Text(l10n.dictInUse)
+                  : TextButton(
+                      onPressed: busy
+                          ? null
+                          : () => unawaited(
+                              ref
+                                  .read(selectedDictionaryIdProvider.notifier)
+                                  .select(dictionary.id),
+                            ),
+                      child: Text(l10n.dictUse),
+                    ),
             ),
-          for (final KeyDictionary dictionary in all)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SpectraSpacing.sm),
-              child: SpectraListTile(
-                title: dictionaryDisplayName(dictionary, l10n),
-                subtitle: l10n.dictKeyCount(dictionary.keys.length),
-                leading: Icon(
-                  isBuiltIn(dictionary) ? Icons.lock_outline : Icons.key,
-                ),
-                onTap: () => context.go(AppRoutes.dictionary(dictionary.id)),
-                // M1: the "in use" marker is its own widget, not folded
-                // into the subtitle string.
-                trailing: dictionary.id == selectedId
-                    ? Text(l10n.dictInUse)
-                    : TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => unawaited(
-                                ref
-                                    .read(selectedDictionaryIdProvider.notifier)
-                                    .select(dictionary.id),
-                              ),
-                        child: Text(l10n.dictUse),
-                      ),
-              ),
-            ),
-          if (all.length == 1) SpectraCard(child: Text(l10n.dictEmpty)),
-        ],
-      ),
+          ),
+        if (all.length == 1) SpectraCard(child: Text(l10n.dictEmpty)),
+      ],
     );
   }
 

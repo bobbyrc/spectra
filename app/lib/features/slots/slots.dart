@@ -21,6 +21,7 @@ export 'state/slot_view.dart' show SlotView;
 export 'state/slot_views_provider.dart' show slotViewsProvider;
 // The router composes every feature from its barrel (`core/routing/
 // app_sections.dart`); these two are that entry, not a cross-feature API.
+export 'ui/device_slot_lights.dart' show DeviceSlotLights;
 export 'ui/slot_detail_page.dart' show SlotDetailPage;
 export 'ui/slot_picker.dart' show showSlotPicker;
 export 'ui/slots_page.dart' show SlotsPage;

@@ -25,12 +25,46 @@ class SlotsPage extends ConsumerWidget {
     final List<SlotView> views = ref.watch(slotViewsProvider);
 
     if (views.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
+      return SpectraPage(
+        title: l10n.navSlots,
         children: <Widget>[SpectraCard(child: Text(l10n.slotsEmpty))],
       );
     }
 
+    // The grid cannot sit inside SpectraPage's own scroll view, so the title
+    // is drawn here instead. Task 5 rebuilds this screen.
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SpectraSpacing.lg,
+              SpectraSpacing.xl,
+              SpectraSpacing.lg,
+              0,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.navSlots,
+                style: SpectraTypography.headline.copyWith(
+                  color: SpectraTheme.of(context).colors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          Expanded(child: _grid(context, l10n, views)),
+        ],
+      ),
+    );
+  }
+
+  Widget _grid(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<SlotView> views,
+  ) {
     return GridView.builder(
       padding: const EdgeInsets.all(SpectraSpacing.lg),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

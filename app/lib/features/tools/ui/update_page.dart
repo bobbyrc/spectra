@@ -54,129 +54,126 @@ class UpdatePage extends ConsumerWidget {
 
     return SubPageScaffold(
       title: l10n.updateTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(SpectraSpacing.lg),
-        children: <Widget>[
-          // Hidden once the run has completed: a finished flash has nothing
-          // left to recover, and the instructions (hold button B, the stale
-          // transport id) would otherwise linger on a screen that is done.
-          if (recoverTransportId != null && !state.completed) ...<Widget>[
-            SpectraCard(
-              child: Text(
-                // A `?recover=` link (or a "Recover" tap) whose bootloader
-                // is no longer listed has no honest id to show — the raw
-                // transport id belongs to a target we could not find, so
-                // the generic "nothing to update" copy replaces it instead.
-                recover == null
-                    ? l10n.updateRecoverTargetMissing
-                    : l10n.updateRecoverTarget(recoverTransportId!),
-              ),
+      children: <Widget>[
+        // Hidden once the run has completed: a finished flash has nothing
+        // left to recover, and the instructions (hold button B, the stale
+        // transport id) would otherwise linger on a screen that is done.
+        if (recoverTransportId != null && !state.completed) ...<Widget>[
+          SpectraCard(
+            child: Text(
+              // A `?recover=` link (or a "Recover" tap) whose bootloader
+              // is no longer listed has no honest id to show — the raw
+              // transport id belongs to a target we could not find, so
+              // the generic "nothing to update" copy replaces it instead.
+              recover == null
+                  ? l10n.updateRecoverTargetMissing
+                  : l10n.updateRecoverTarget(recoverTransportId!),
             ),
-            const SizedBox(height: SpectraSpacing.md),
-            SpectraCard(child: Text(l10n.updateRecoverInstructions)),
-            const SizedBox(height: SpectraSpacing.md),
-          ],
-          SpectraSectionHeader(title: l10n.updatePackageSection),
+          ),
+          const SizedBox(height: SpectraSpacing.md),
+          SpectraCard(child: Text(l10n.updateRecoverInstructions)),
+          const SizedBox(height: SpectraSpacing.md),
+        ],
+        SpectraSectionHeader(title: l10n.updatePackageSection),
+        SpectraCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(l10n.updateReleasesHint(firmwareReleasesUrl)),
+              const SizedBox(height: SpectraSpacing.md),
+              SpectraButton(
+                label: l10n.updateLoadPackage,
+                variant: SpectraButtonVariant.secondary,
+                busy: state.loading,
+                onPressed: busy ? null : controller.pickPackage,
+              ),
+            ],
+          ),
+        ),
+        if (package != null) ...<Widget>[
+          const SizedBox(height: SpectraSpacing.md),
           SpectraCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(l10n.updateReleasesHint(firmwareReleasesUrl)),
-                const SizedBox(height: SpectraSpacing.md),
-                SpectraButton(
-                  label: l10n.updateLoadPackage,
-                  variant: SpectraButtonVariant.secondary,
-                  busy: state.loading,
-                  onPressed: busy ? null : controller.pickPackage,
+                Text(
+                  l10n.updatePackageSummary(
+                    package.fileName,
+                    package.imageCount,
+                    package.totalBytes,
+                  ),
                 ),
+                const SizedBox(height: SpectraSpacing.sm),
+                Text(switch (package.targetModel) {
+                  DeviceModel.ultra => l10n.updatePackageForUltra,
+                  DeviceModel.lite => l10n.updatePackageForLite,
+                  null => l10n.updatePackageForUnknown,
+                }),
               ],
             ),
           ),
-          if (package != null) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.md),
-            SpectraCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.updatePackageSummary(
-                      package.fileName,
-                      package.imageCount,
-                      package.totalBytes,
-                    ),
-                  ),
-                  const SizedBox(height: SpectraSpacing.sm),
-                  Text(switch (package.targetModel) {
-                    DeviceModel.ultra => l10n.updatePackageForUltra,
-                    DeviceModel.lite => l10n.updatePackageForLite,
-                    null => l10n.updatePackageForUnknown,
-                  }),
-                ],
-              ),
-            ),
-          ],
-          if (state.error != null) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.md),
-            ProblemView(
-              error: state.error!,
-              variant: SpectraButtonVariant.secondary,
-              onAction: controller.reset,
-            ),
-          ],
-          const SizedBox(height: SpectraSpacing.md),
-          if (targetName != null)
-            SpectraCard(child: Text(l10n.updateTargetConnected(targetName)))
-          else
-            SpectraCard(child: Text(l10n.updateNoTarget)),
-          const SizedBox(height: SpectraSpacing.md),
-          if (state.running) ...<Widget>[
-            SpectraCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  SpectraStepIndicator(
-                    steps: updateStepLabels(l10n),
-                    currentIndex: updateStepIndex(state.phase),
-                  ),
-                  const SizedBox(height: SpectraSpacing.md),
-                  SpectraProgressIndicator(
-                    label: l10n.updateProgressLabel,
-                    // Null until the transfer reports its first byte count:
-                    // the reboot and the two scans have no fraction to show,
-                    // and an indeterminate bar says exactly that.
-                    value: state.fraction,
-                    detail: state.progress == null
-                        ? null
-                        : l10n.updateProgressDetail(
-                            state.progress!.bytesSent,
-                            state.progress!.bytesTotal,
-                          ),
-                    onCancel: controller.cancel,
-                  ),
-                  const SizedBox(height: SpectraSpacing.md),
-                  Text(l10n.updateDoNotDisconnect),
-                ],
-              ),
-            ),
-            const SizedBox(height: SpectraSpacing.md),
-          ],
-          if (state.completed) ...<Widget>[
-            SpectraCard(child: Text(l10n.updateSucceeded)),
-            const SizedBox(height: SpectraSpacing.md),
-          ],
-          if (!state.running)
-            SpectraButton(
-              label: l10n.updateStart,
-              onPressed: package == null || busy || targetName == null
-                  ? null
-                  : () => controller.start(bootloader: recover),
-            ),
-          if (!flags.dfuOverBleEnabled) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.md),
-            SpectraCard(child: Text(l10n.updateBleNotice)),
-          ],
         ],
-      ),
+        if (state.error != null) ...<Widget>[
+          const SizedBox(height: SpectraSpacing.md),
+          ProblemView(
+            error: state.error!,
+            variant: SpectraButtonVariant.secondary,
+            onAction: controller.reset,
+          ),
+        ],
+        const SizedBox(height: SpectraSpacing.md),
+        if (targetName != null)
+          SpectraCard(child: Text(l10n.updateTargetConnected(targetName)))
+        else
+          SpectraCard(child: Text(l10n.updateNoTarget)),
+        const SizedBox(height: SpectraSpacing.md),
+        if (state.running) ...<Widget>[
+          SpectraCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SpectraStepIndicator(
+                  steps: updateStepLabels(l10n),
+                  currentIndex: updateStepIndex(state.phase),
+                ),
+                const SizedBox(height: SpectraSpacing.md),
+                SpectraProgressIndicator(
+                  label: l10n.updateProgressLabel,
+                  // Null until the transfer reports its first byte count:
+                  // the reboot and the two scans have no fraction to show,
+                  // and an indeterminate bar says exactly that.
+                  value: state.fraction,
+                  detail: state.progress == null
+                      ? null
+                      : l10n.updateProgressDetail(
+                          state.progress!.bytesSent,
+                          state.progress!.bytesTotal,
+                        ),
+                  onCancel: controller.cancel,
+                ),
+                const SizedBox(height: SpectraSpacing.md),
+                Text(l10n.updateDoNotDisconnect),
+              ],
+            ),
+          ),
+          const SizedBox(height: SpectraSpacing.md),
+        ],
+        if (state.completed) ...<Widget>[
+          SpectraCard(child: Text(l10n.updateSucceeded)),
+          const SizedBox(height: SpectraSpacing.md),
+        ],
+        if (!state.running)
+          SpectraButton(
+            label: l10n.updateStart,
+            onPressed: package == null || busy || targetName == null
+                ? null
+                : () => controller.start(bootloader: recover),
+          ),
+        if (!flags.dfuOverBleEnabled) ...<Widget>[
+          const SizedBox(height: SpectraSpacing.md),
+          SpectraCard(child: Text(l10n.updateBleNotice)),
+        ],
+      ],
     );
   }
 }

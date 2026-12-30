@@ -1016,14 +1016,7 @@ void main() {
     await pumpFrames(tester);
 
     // The slot picker: slot 4 is the fourth tile.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(SpectraBottomSheet),
-            matching: find.byType(SpectraSlotTile),
-          )
-          .at(3),
-    );
+    await tester.tap(pickerSlot(4));
     await pumpFrames(tester);
 
     await tester.tap(

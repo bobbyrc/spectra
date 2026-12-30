@@ -12,10 +12,9 @@ class ToolsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(SpectraSpacing.lg),
+    return SpectraPage(
+      title: l10n.navTools,
       children: <Widget>[
-        SpectraSectionHeader(title: l10n.toolsTitle),
         SpectraListTile(
           title: l10n.toolsFrameLog,
           subtitle: l10n.toolsFrameLogSubtitle,

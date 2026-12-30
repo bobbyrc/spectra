@@ -172,14 +172,7 @@ void main() {
 
       await tester.tap(find.text('Emulate this card'));
       await pumpFrames(tester);
-      await tester.tap(
-        find
-            .descendant(
-              of: find.byType(SpectraBottomSheet),
-              matching: find.byType(SpectraSlotTile),
-            )
-            .at(1),
-      );
+      await tester.tap(pickerSlot(2));
       await pumpFrames(tester);
       await tester.tap(
         find.descendant(

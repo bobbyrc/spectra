@@ -51,10 +51,10 @@ void main() {
     );
   });
 
-  test('ready leaves the connect screen for the dashboard', () {
+  test('ready leaves the connect screen for the slots', () {
     expect(
       redirectFor(state: ready(), location: AppRoutes.connect),
-      AppRoutes.device,
+      AppRoutes.slots,
     );
     expect(redirectFor(state: ready(), location: AppRoutes.slots), isNull);
     expect(redirectFor(state: ready(), location: AppRoutes.frameLog), isNull);

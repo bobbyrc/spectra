@@ -66,7 +66,11 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('/dev/cu.usbmodem1'), findsOneWidget);
+    expect(
+      find.widgetWithText(SpectraListTile, '/dev/cu.usbmodem1'),
+      findsOneWidget,
+      reason: 'the port is a connect row now',
+    );
     expect(find.byType(ConnectRowTile), findsNWidgets(2));
   });
 

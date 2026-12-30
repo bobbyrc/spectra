@@ -135,10 +135,7 @@ class CardDetailPage extends ConsumerWidget {
       },
       child: SubPageScaffold(
         title: async.value?.card.name ?? l10n.cardsTitle,
-        body: ListView(
-          padding: const EdgeInsets.all(SpectraSpacing.lg),
-          children: <Widget>[body],
-        ),
+        children: <Widget>[body],
       ),
     );
   }
