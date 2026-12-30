@@ -10,24 +10,18 @@ below.
 
 ## Files
 
-- `Inter-Regular.ttf`, `Inter-Medium.ttf`, `Inter-SemiBold.ttf`,
-  `Inter-Bold.ttf` — Inter 4.1, from the `extras/ttf/` static build in the
-  [Inter 4.1 release](https://github.com/rsms/inter/releases/tag/v4.1)
-  (`https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip`).
-  The `static/` directory does not exist for Inter under
-  `https://github.com/google/fonts/tree/main/ofl/inter` (that repo ships
-  only the variable font), so these came from the upstream Inter release
-  instead, per the project's font-sourcing ruling.
-- `JetBrainsMono-Regular.ttf` — JetBrains Mono 2.304, from `fonts/ttf/` in the
-  [JetBrainsMono v2.304 release](https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304)
-  (`https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip`).
-  Same reasoning: `https://github.com/google/fonts/tree/main/ofl/jetbrainsmono`
-  only ships the variable font, not a `static/` directory.
+- `Geist-Regular.ttf`, `Geist-Medium.ttf`, `Geist-SemiBold.ttf` (weights 400,
+  500 and 600). Geist is the sans face.
+- `GeistMono-Regular.ttf` (weight 400). Geist Mono is the monospaced face.
+
+No other weight is bundled. Requesting one (for example 700) makes
+google_fonts throw, because runtime fetching is off. The design uses nothing
+above 600.
 
 ## License
 
-Both Inter and JetBrains Mono are licensed under the SIL Open Font License,
-Version 1.1. The upstream license text is copied alongside the fonts:
+Both are licensed under the SIL Open Font License, Version 1.1. The upstream
+licence text is copied alongside the fonts:
 
-- `Inter-OFL.txt` (from `LICENSE.txt` in the Inter 4.1 release)
-- `JetBrainsMono-OFL.txt` (from `OFL.txt` in the JetBrainsMono v2.304 release)
+- `Geist-OFL.txt`
+- `GeistMono-OFL.txt`

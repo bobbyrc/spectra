@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/spectra_theme.dart';
+import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import 'tappable.dart';
 
@@ -25,7 +26,9 @@ class SpectraCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
-    final BorderRadius radius = BorderRadius.circular(SpectraSpacing.md);
+    final BorderRadius radius = BorderRadius.circular(
+      SpectraMetrics.groupRadius,
+    );
     final Widget surface = DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colors.surface,

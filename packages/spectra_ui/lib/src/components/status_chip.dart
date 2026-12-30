@@ -40,62 +40,56 @@ class SpectraStatusChip extends StatelessWidget {
     final SpectraUiLocalizations l10n = SpectraUiLocalizations.of(context);
     final SpectraColorScheme colors = theme.colors;
 
-    final (String label, Color tint, IconData icon) = switch (status) {
+    // A connection chip gets a dot in its tint. The battery reading has no
+    // dot: it is a quiet fact, and only a low level turns it danger-coloured.
+    final (String label, Color tint, bool dot) = switch (status) {
       SpectraConnectionStatus.disconnected => (
         l10n.statusDisconnected,
         colors.textSecondary,
-        Icons.link_off,
+        true,
       ),
       SpectraConnectionStatus.connecting => (
         l10n.statusConnecting,
         colors.warning,
-        Icons.sync,
+        true,
       ),
       SpectraConnectionStatus.connected => (
         l10n.statusConnected,
         colors.connected,
-        Icons.link,
+        true,
       ),
       SpectraConnectionStatus.limited => (
         l10n.statusLimited,
         colors.warning,
-        Icons.warning_amber,
+        true,
       ),
       SpectraConnectionStatus.updating => (
         l10n.statusUpdating,
         colors.accent,
-        Icons.system_update_alt,
+        true,
       ),
       null => (
         charging ? l10n.batteryCharging(percent!) : l10n.batteryLevel(percent!),
-        percent! <= lowBatteryPercent ? colors.danger : colors.success,
-        charging ? Icons.battery_charging_full : Icons.battery_full,
+        percent! <= lowBatteryPercent ? colors.danger : colors.textMuted,
+        false,
       ),
     };
 
     return Semantics(
       label: label,
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border.all(color: tint),
-          borderRadius: BorderRadius.circular(SpectraSpacing.lg),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SpectraSpacing.md,
-            vertical: SpectraSpacing.xs,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 14, color: tint),
-              const SizedBox(width: SpectraSpacing.xs),
-              Text(label, style: SpectraTypography.label.copyWith(color: tint)),
-            ],
-          ),
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (dot) ...<Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+              child: const SizedBox(width: 8, height: 8),
+            ),
+            const SizedBox(width: SpectraSpacing.sm),
+          ],
+          Text(label, style: SpectraTypography.bodySmall.copyWith(color: tint)),
+        ],
       ),
     );
   }

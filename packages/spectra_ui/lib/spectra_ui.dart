@@ -27,6 +27,7 @@ export 'src/theme/spectra_theme.dart';
 export 'src/theme/theme_data.dart';
 export 'src/tokens/color_scheme.dart';
 export 'src/tokens/colors.dart';
+export 'src/tokens/metrics.dart';
 export 'src/tokens/motion.dart';
 export 'src/tokens/spacing.dart';
 export 'src/tokens/typography.dart';

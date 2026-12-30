@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/spectra_theme.dart';
+import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 
@@ -39,37 +40,41 @@ class SpectraDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: theme.colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SpectraSpacing.md),
+        borderRadius: BorderRadius.circular(SpectraMetrics.dialogRadius),
+        side: BorderSide(color: theme.colors.border),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(SpectraSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              title,
-              style: SpectraTypography.title.copyWith(
-                color: theme.colors.textPrimary,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(SpectraSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                title,
+                style: SpectraTypography.title.copyWith(
+                  color: theme.colors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: SpectraSpacing.lg),
-            // Long content scrolls inside the dialog rather than overflowing
-            // it: `Flexible` lets the column give the content whatever height
-            // is left once the title and the action row have taken theirs.
-            Flexible(child: SingleChildScrollView(child: content)),
-            const SizedBox(height: SpectraSpacing.xl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: <Widget>[
-                for (final (int i, Widget action)
-                    in actions.indexed) ...<Widget>[
-                  if (i > 0) const SizedBox(width: SpectraSpacing.sm),
-                  action,
+              const SizedBox(height: SpectraSpacing.lg),
+              // Long content scrolls inside the dialog rather than overflowing
+              // it: `Flexible` lets the column give the content whatever height
+              // is left once the title and the action row have taken theirs.
+              Flexible(child: SingleChildScrollView(child: content)),
+              const SizedBox(height: SpectraSpacing.xl),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  for (final (int i, Widget action)
+                      in actions.indexed) ...<Widget>[
+                    if (i > 0) const SizedBox(width: SpectraSpacing.sm),
+                    action,
+                  ],
                 ],
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

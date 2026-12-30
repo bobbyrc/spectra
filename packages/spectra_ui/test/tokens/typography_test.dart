@@ -10,28 +10,54 @@ void main() {
   // "Binding has not yet been initialized" font-loading error.
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the scale has six descending steps', () {
+  test('the scale has the spec sizes in order', () {
     final sizes = <double?>[
       SpectraTypography.display.fontSize,
       SpectraTypography.headline.fontSize,
       SpectraTypography.title.fontSize,
       SpectraTypography.body.fontSize,
-      SpectraTypography.bodySmall.fontSize,
       SpectraTypography.label.fontSize,
+      SpectraTypography.bodySmall.fontSize,
+      SpectraTypography.mono.fontSize,
     ];
-    expect(sizes, <double>[32, 24, 18, 15, 13, 12]);
+    expect(sizes, <double>[32, 24, 18, 14, 14, 13, 12]);
   });
 
-  test('the sans face is Inter and resolves offline', () {
+  test('every style uses tabular figures', () {
+    for (final TextStyle style in <TextStyle>[
+      SpectraTypography.display,
+      SpectraTypography.headline,
+      SpectraTypography.title,
+      SpectraTypography.body,
+      SpectraTypography.label,
+      SpectraTypography.bodySmall,
+      SpectraTypography.mono,
+    ]) {
+      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
+    }
+  });
+
+  test('no style is heavier than w600', () {
+    for (final TextStyle style in <TextStyle>[
+      SpectraTypography.display,
+      SpectraTypography.headline,
+      SpectraTypography.title,
+      SpectraTypography.body,
+      SpectraTypography.label,
+      SpectraTypography.bodySmall,
+      SpectraTypography.mono,
+    ]) {
+      expect(style.fontWeight!.value, lessThanOrEqualTo(600));
+    }
+  });
+
+  test('the sans face is Geist and the mono face is Geist Mono', () {
     expect(
       SpectraTypography.body.fontFamily,
       contains(SpectraTypography.sansFamily),
     );
-  });
-
-  test('the mono face is a different family at the body size', () {
-    expect(SpectraTypography.mono.fontFamily, contains('JetBrainsMono'));
-    expect(SpectraTypography.mono.fontSize, SpectraTypography.body.fontSize);
+    expect(SpectraTypography.sansFamily, 'Geist');
+    expect(SpectraTypography.mono.fontFamily, contains('GeistMono'));
   });
 
   test('textTheme colours every step from the scheme', () {
@@ -41,7 +67,7 @@ void main() {
     expect(theme.displaySmall!.fontSize, 32);
   });
 
-  test('textTheme fills all fifteen roles with the Inter face', () {
+  test('textTheme fills all fifteen roles with the Geist face', () {
     final TextTheme theme = SpectraTypography.textTheme(SpectraColors.light);
     final Map<String, TextStyle?> roles = <String, TextStyle?>{
       'displayLarge': theme.displayLarge,
@@ -65,30 +91,31 @@ void main() {
       expect(
         role.value!.fontFamily,
         contains(SpectraTypography.sansFamily),
-        reason: '${role.key} does not use Inter',
+        reason: '${role.key} does not use Geist',
       );
       expect(role.value!.color, isNotNull, reason: '${role.key} has no colour');
     }
   });
 
-  testWidgets('the bundled Inter asset loads without a network fetch', (
+  testWidgets('the bundled Geist assets load without a network fetch', (
     WidgetTester tester,
   ) async {
     // `flutter_test_config.dart` already disables runtime fetching; assert it
     // so this test fails loudly rather than silently going to the network.
     expect(GoogleFonts.config.allowRuntimeFetching, isFalse);
-    expect(
-      (await rootBundle.load(
-        'packages/spectra_ui/assets/google_fonts/Inter-Regular.ttf',
-      )).lengthInBytes,
-      greaterThan(0),
-    );
-    expect(
-      (await rootBundle.load(
-        'packages/spectra_ui/assets/google_fonts/JetBrainsMono-Regular.ttf',
-      )).lengthInBytes,
-      greaterThan(0),
-    );
+    for (final String file in <String>[
+      'Geist-Regular.ttf',
+      'Geist-Medium.ttf',
+      'Geist-SemiBold.ttf',
+      'GeistMono-Regular.ttf',
+    ]) {
+      expect(
+        (await rootBundle.load('packages/spectra_ui/assets/google_fonts/$file'))
+            .lengthInBytes,
+        greaterThan(0),
+        reason: file,
+      );
+    }
 
     await tester.pumpWidget(
       MaterialApp(

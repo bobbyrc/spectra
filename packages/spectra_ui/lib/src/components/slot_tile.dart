@@ -41,10 +41,10 @@ class SpectraSlotTile extends StatelessWidget {
     final SpectraUiLocalizations l10n = SpectraUiLocalizations.of(context);
     final Color primaryText = enabled
         ? theme.colors.textPrimary
-        : theme.colors.textDisabled;
+        : theme.colors.textMuted;
     final Color secondaryText = enabled
         ? theme.colors.textSecondary
-        : theme.colors.textDisabled;
+        : theme.colors.textMuted;
     final String? statusLabel = !enabled
         ? l10n.slotTileDisabled
         : active

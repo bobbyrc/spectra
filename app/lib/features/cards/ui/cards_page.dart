@@ -38,13 +38,11 @@ class CardsPage extends ConsumerWidget {
       children: <Widget>[
         SpectraButton(
           label: l10n.cardsReadAction,
-          icon: Icons.nfc,
           onPressed: () => GoRouter.of(context).go(AppRoutes.cardRead),
         ),
         const SizedBox(height: SpectraSpacing.md),
         SpectraButton(
           label: l10n.cardsImport,
-          icon: Icons.file_download_outlined,
           variant: SpectraButtonVariant.secondary,
           onPressed: () => _import(context),
         ),
