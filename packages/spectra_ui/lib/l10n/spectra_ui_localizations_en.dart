@@ -75,7 +75,4 @@ class SpectraUiLocalizationsEn extends SpectraUiLocalizations {
 
   @override
   String get close => 'Close';
-
-  @override
-  String get requiredField => 'Required';
 }

@@ -454,23 +454,11 @@ abstract class AppLocalizations {
   /// **'That slot does not exist.'**
   String get slotNotFound;
 
-  /// Marks the slot the device is emulating.
-  ///
-  /// In en, this message translates to:
-  /// **'Live'**
-  String get slotActive;
-
   /// Button that switches the device to this slot.
   ///
   /// In en, this message translates to:
   /// **'Make live'**
   String get slotMakeActive;
-
-  /// Shown on a slot the device is not currently emulating.
-  ///
-  /// In en, this message translates to:
-  /// **'Not live'**
-  String get slotInactive;
 
   /// Label of the per-sense enable switch.
   ///
@@ -676,18 +664,6 @@ abstract class AppLocalizations {
   /// **'All'**
   String get cardsAllFolders;
 
-  /// Sorts the library by last change.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get cardsSortRecent;
-
-  /// Sorts the library alphabetically.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get cardsSortName;
-
   /// Opens the import sheet from the library screen.
   ///
   /// In en, this message translates to:
@@ -759,18 +735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied to the clipboard.'**
   String get cardsExported;
-
-  /// Second line of a library row when the card has a folder: the tag type and folder.
-  ///
-  /// In en, this message translates to:
-  /// **'{tagType} · {folder}'**
-  String cardsSubtitle(String tagType, String folder);
-
-  /// Second line of a library row when the card has no folder (ruling 20: no dangling separator).
-  ///
-  /// In en, this message translates to:
-  /// **'{tagType}'**
-  String cardsSubtitleNoFolder(String tagType);
 
   /// Shown when a card route names an id that is gone.
   ///
@@ -1108,12 +1072,6 @@ abstract class AppLocalizations {
   /// **'Write anyway'**
   String get cardsWriteUnreadSectorsConfirm;
 
-  /// Heading of the Tools tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Tools'**
-  String get toolsTitle;
-
   /// Tools entry opening the frame log.
   ///
   /// In en, this message translates to:
@@ -1324,12 +1282,6 @@ abstract class AppLocalizations {
   /// **'Bluetooth updates are switched off in this build. Update over USB.'**
   String get updateBleDisabled;
 
-  /// Heading of the device dashboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Device'**
-  String get dashboardTitle;
-
   /// One-line explanation under the connect heading.
   ///
   /// In en, this message translates to:
@@ -1444,12 +1396,6 @@ abstract class AppLocalizations {
   /// **'Disconnect'**
   String get dashboardDisconnect;
 
-  /// Label for the device model.
-  ///
-  /// In en, this message translates to:
-  /// **'Model'**
-  String get dashboardModel;
-
   /// Label for the running firmware version.
   ///
   /// In en, this message translates to:
@@ -1516,12 +1462,6 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get dashboardUnknown;
 
-  /// Heading of the reduced dashboard.
-  ///
-  /// In en, this message translates to:
-  /// **'This device needs a firmware update'**
-  String get dashboardLimitedTitle;
-
   /// Shown where a slot sense has no tag type set.
   ///
   /// In en, this message translates to:
@@ -1551,12 +1491,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tag type'**
   String get slotTagType;
-
-  /// Opens the tag type picker for one sense.
-  ///
-  /// In en, this message translates to:
-  /// **'Change type'**
-  String get slotChangeType;
 
   /// Title of the tag type sheet.
   ///
@@ -1653,12 +1587,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a key list'**
   String get dictPickerTitle;
-
-  /// Marks the list a read or write takes its keys from.
-  ///
-  /// In en, this message translates to:
-  /// **'Used for reading and writing'**
-  String get dictInUse;
 
   /// Short mark on the key list a read or write uses, shown in its row.
   ///
@@ -2325,12 +2253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get cardsNoFolder;
-
-  /// Placeholder in the wide library's detail pane before a card is chosen.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a card to see it here.'**
-  String get cardsSelectPrompt;
 
   /// Settings group heading for Bluetooth pairing.
   ///
