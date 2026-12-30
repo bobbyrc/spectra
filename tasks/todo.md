@@ -25,7 +25,7 @@ clones under `/tmp/spectra-w`; the controller merges and verifies.
 - [x] Task 2: card face, lights, page, shell components
 - [x] Task 3: slot colours and live IDs
 - [x] Task 4: shell, routing, connect, device
-- [ ] Task 5: slots screens
+- [x] Task 5: slots screens
 - [ ] Task 6: cards screens
 - [ ] Task 7: tools, settings, dictionaries
 - [ ] Task 8: window size, gallery, clean-up, docs
