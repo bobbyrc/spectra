@@ -1,9 +1,7 @@
 import 'package:chameleon/chameleon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
-import 'package:spectra/app.dart';
 import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/features/slots/state/slot_editor_controller.dart';
 
@@ -108,48 +106,62 @@ void _tapCardTests() {
     expect(gridFace(tester, 4).selected, isFalse);
   });
 
+  testWidgetsApp('a second make-live is ignored while the first is in flight', (
+    tester,
+  ) async {
+    useDesktopSurface(tester);
+    final FakeFirmware firmware = FakeFirmware();
+    _moreFilled(firmware);
+    firmware.slots[4]
+      ..hfType = TagType.ntag215
+      ..hfEnabled = true
+      ..hfNick = 'Second';
+    final FakeDevice device = FakeDevice(firmware: firmware);
+
+    await tester.pumpWidget(testApp(transport: (_) => device));
+    await connectToEmulator(tester);
+    await openSlots(tester);
+
+    device.stallWrites();
+    await tester.tap(find.byKey(const Key('slotCard-4')));
+    await tester.pump();
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byKey(const Key('slotCard-4'))),
+    );
+    expect(container.read(slotEditorProvider(3)).isLoading, isTrue);
+
+    final int writesBefore = device.writes.length;
+    await tester.tap(find.byKey(const Key('slotCard-5')));
+    await tester.pump();
+    expect(
+      device.writes.length,
+      writesBefore,
+      reason: 'second tap sent nothing',
+    );
+
+    device.releaseWrites();
+    await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
+  });
+
   testWidgetsApp('a refused make-live shows the problem and keeps the marker', (
     tester,
   ) async {
     useDesktopSurface(tester);
     final FakeFirmware firmware = FakeFirmware();
     _moreFilled(firmware);
+    final FakeDevice device = FakeDevice(firmware: firmware);
 
-    // The editor's make-live is replaced with one the device refuses. The
-    // SDK absorbs a single refused write on its own, so the page-level
-    // handling is driven here, not through the transport.
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: <Override>[
-          ...appOverrides(transport: (_) => FakeDevice(firmware: firmware)),
-          slotEditorProvider(3).overrideWith(_RefusingEditor.new),
-        ],
-        child: const SpectraRoot(),
-      ),
-    );
+    await tester.pumpWidget(testApp(transport: (_) => device));
     await connectToEmulator(tester);
     await openSlots(tester);
 
+    // The device refuses the next write, which is SET_ACTIVE_SLOT.
+    device.failNextWrite();
     await tester.tap(find.byKey(const Key('slotCard-4')));
-    // Let the notifier's first build finish, or its data would overwrite the
-    // failure set below.
-    await tester.pump();
-    // The device refused the make-live: the editor's failure, as `_run` sets it.
-    readProvider(
-      tester,
-      slotEditorProvider(3).notifier,
-    ).debugFail(const PortBusy('refused'));
-    await pumpFrames(tester);
+    await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
 
     expect(find.byType(ProblemView), findsOneWidget);
     expect(gridFace(tester, 1).selected, isTrue, reason: 'marker did not move');
     expect(gridFace(tester, 4).selected, isFalse);
   });
-}
-
-/// The editor with its make-live switched off, so the test decides how the
-/// change ends (see the refused test).
-class _RefusingEditor extends SlotEditor {
-  @override
-  Future<void> makeActive() async {}
 }

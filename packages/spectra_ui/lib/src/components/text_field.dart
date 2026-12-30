@@ -37,6 +37,7 @@ class SpectraTextField extends StatelessWidget {
     this.semanticsLabel,
     this.maxLines = 1,
     this.minLines,
+    this.trailing,
     super.key,
   });
 
@@ -71,6 +72,10 @@ class SpectraTextField extends StatelessWidget {
   /// Overrides what a screen reader announces for the field. Null keeps the
   /// visible [label].
   final String? semanticsLabel;
+
+  /// Drawn beside the input box, level with it (for a Save button); the error
+  /// line stays under the whole row.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +134,17 @@ class SpectraTextField extends StatelessWidget {
         ),
       ),
     );
+    final Widget input = Semantics(
+      label: semanticsLabel ?? label,
+      // A single line is exactly the control height, so it sits level with a
+      // button beside it; a multi-line field keeps growing.
+      child: maxLines == 1
+          ? SizedBox(
+              height: SpectraMetrics.controlHeight(context),
+              child: field,
+            )
+          : field,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +158,17 @@ class SpectraTextField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Semantics(label: semanticsLabel ?? label, child: field),
+        if (trailing == null)
+          input
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: input),
+              const SizedBox(width: SpectraSpacing.sm),
+              trailing!,
+            ],
+          ),
         if (errorText != null) ...<Widget>[
           const SizedBox(height: 6),
           Text(

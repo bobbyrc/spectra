@@ -29,12 +29,15 @@ Future<TagType?> showTagTypeSheet(
         shrinkWrap: true,
         children: <Widget>[
           for (final TagType type in selectableTypes(sense))
-            SpectraListTile(
-              title: tagTypeLabel(type, l10n),
-              trailing: type == current
-                  ? const SpectraIcon(SpectraGlyph.check)
-                  : null,
-              onTap: () => Navigator.of(context).pop(type),
+            Semantics(
+              selected: type == current,
+              child: SpectraListTile(
+                title: tagTypeLabel(type, l10n),
+                trailing: type == current
+                    ? const SpectraIcon(SpectraGlyph.check)
+                    : null,
+                onTap: () => Navigator.of(context).pop(type),
+              ),
             ),
         ],
       ),

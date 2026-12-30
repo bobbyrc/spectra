@@ -365,4 +365,31 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgetsApp('the save button stays level with the name box on an error', (
+    tester,
+  ) async {
+    useDesktopSurface(tester);
+
+    await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
+    await connectToEmulator(tester);
+    await openSlots(tester);
+    await openSlot(tester, 1);
+
+    await tester.enterText(find.byType(SpectraTextField).first, 'x' * 33);
+    await pumpFrames(tester);
+
+    final Rect box = tester.getRect(
+      find.descendant(
+        of: find.byType(SpectraTextField).first,
+        matching: find.byType(TextField),
+      ),
+    );
+    final Rect save = tester.getRect(
+      find.widgetWithText(SpectraButton, 'Save name').first,
+    );
+    expect(find.text('Names are limited to 32 bytes.'), findsWidgets);
+    expect(save.top, box.top);
+    expect(save.bottom, box.bottom);
+  });
 }

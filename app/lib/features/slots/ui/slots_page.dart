@@ -43,6 +43,9 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
   /// editor provider is autoDispose: watching it is what keeps its failure on
   /// screen, and what tells us a make-live is still in flight.
   int? _tapped;
+  // Keeps the editor alive until its result is read: a refused write can
+  // finish before the next frame, and nothing would be watching it then.
+  ProviderSubscription<AsyncValue<void>>? _editing;
 
   static const double _wideBreakpoint = 620;
   static const double _heroNarrowBreakpoint = 700;
@@ -152,10 +155,27 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
             children: <Widget>[
               SizedBox(
                 width: heroWidth,
-                child: SlotCardFace(
-                  view: live,
-                  size: SpectraCardSize.large,
-                  id: ids?.hf ?? ids?.lf,
+                // Cross-fades when the live slot changes. The card on its way
+                // out is neither tappable nor read out a second time.
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : SpectraMotion.medium,
+                  layoutBuilder: (Widget? current, List<Widget> previous) =>
+                      Stack(
+                        alignment: Alignment.topLeft,
+                        children: <Widget>[
+                          for (final Widget w in previous)
+                            IgnorePointer(child: ExcludeSemantics(child: w)),
+                          ?current,
+                        ],
+                      ),
+                  child: SlotCardFace(
+                    key: ValueKey<int>(live.index),
+                    view: live,
+                    size: SpectraCardSize.large,
+                    id: ids?.hf ?? ids?.lf,
+                  ),
                 ),
               ),
               const SizedBox(width: 28),
@@ -163,10 +183,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
             ],
           ),
         const SizedBox(height: 28),
-        for (int i = 0; i < rows.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: _gridGap),
-          rows[i],
-        ],
+        ...rows,
       ],
     );
   }
@@ -340,7 +357,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
         Row(
           children: <Widget>[
             if (live == null)
-              Flexible(
+              Expanded(
                 child: Text(
                   l10n.slotsNoneLive,
                   style: SpectraTypography.bodySmall.copyWith(
@@ -351,7 +368,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
             else ...<Widget>[
               _Dot(color: colors.connected),
               const SizedBox(width: SpectraSpacing.sm),
-              Flexible(
+              Expanded(
                 child: Text(
                   l10n.slotsLiveIn(live.number),
                   overflow: TextOverflow.ellipsis,
@@ -361,7 +378,6 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
                 ),
               ),
             ],
-            const Spacer(),
             const DeviceSlotLights(),
           ],
         ),
@@ -440,20 +456,17 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
                 Positioned(
                   top: _stripStep * i + 12,
                   right: 12,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SpectraIconButton(
-                      key: Key('editSlot-${others[i].number}'),
-                      glyph: SpectraGlyph.edit,
-                      label: l10n.slotEditNumber(others[i].number),
-                      onPressed: () => _open(context, others[i].index),
-                      size: 28,
-                      iconSize: 14,
-                      color: colors.textPrimary,
-                    ),
+                  child: SpectraIconButton(
+                    key: Key('editSlot-${others[i].number}'),
+                    glyph: SpectraGlyph.edit,
+                    label: l10n.slotEditNumber(others[i].number),
+                    onPressed: () => _open(context, others[i].index),
+                    size: 28,
+                    iconSize: 14,
+                    // The card's own ink, so the pencil reads on the strip.
+                    color: others[i].isEnabled
+                        ? SpectraCardFace.ink
+                        : colors.textSecondary,
                   ),
                 ),
               ],
@@ -475,6 +488,8 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
       return;
     }
     setState(() => _tapped = view.index);
+    _editing?.close();
+    _editing = ref.listenManual(slotEditorProvider(view.index), (_, _) {});
     unawaited(ref.read(slotEditorProvider(view.index).notifier).makeActive());
   }
 

@@ -27,14 +27,39 @@ void main() {
     expect(find.text('Required'), findsOneWidget);
   });
 
-  testWidgets('meets the 48px touch target', (tester) async {
+  for (final (String name, Size size) in <(String, Size)>[
+    ('desktop', const Size(1000, 800)),
+    ('phone', const Size(390, 844)),
+  ]) {
+    testWidgets('a single line is exactly the control height on $name', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        spectraHarness(child: const SpectraTextField(label: 'Nickname')),
+      );
+      final BuildContext context = tester.element(find.byType(TextField));
+      expect(
+        tester.getSize(find.byType(TextField)).height,
+        SpectraMetrics.controlHeight(context),
+      );
+    });
+  }
+
+  testWidgets('a field with maxLines null grows as lines are added', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      spectraHarness(child: const SpectraTextField(label: 'Nickname')),
+      spectraHarness(
+        child: const SpectraTextField(label: 'Keys', maxLines: null),
+      ),
     );
-    expect(
-      tester.getSize(find.byType(TextField)).height,
-      greaterThanOrEqualTo(48),
-    );
+    final double one = tester.getSize(find.byType(TextField)).height;
+    await tester.enterText(find.byType(TextField), 'a\nb\nc\nd');
+    await tester.pump();
+    expect(tester.getSize(find.byType(TextField)).height, greaterThan(one));
   });
 
   testWidgets('forwards keyboardType, textInputAction and readOnly', (
@@ -99,4 +124,30 @@ void main() {
     );
     expect(find.bySemanticsLabel('Serial port path'), findsWidgets);
   });
+
+  for (final String? error in <String?>[null, 'Too long']) {
+    testWidgets('a trailing widget is level with the box (error: $error)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        spectraHarness(
+          child: SpectraTextField(
+            label: 'Name',
+            errorText: error,
+            trailing: Builder(
+              builder: (BuildContext context) => SizedBox(
+                key: const Key('save'),
+                width: 80,
+                height: SpectraMetrics.controlHeight(context),
+              ),
+            ),
+          ),
+        ),
+      );
+      final Rect box = tester.getRect(find.byType(TextField));
+      final Rect save = tester.getRect(find.byKey(const Key('save')));
+      expect(save.top, box.top);
+      expect(save.bottom, box.bottom);
+    });
+  }
 }

@@ -59,7 +59,7 @@ class SpectraCardFace extends StatelessWidget {
 
   /// The ink on a coloured face, fixed across both schemes (spec, "The card
   /// face": #0D0E10).
-  static const Color _ink = Color(0xFF0D0E10);
+  static const Color ink = Color(0xFF0D0E10);
 
   final String name;
 
@@ -189,7 +189,7 @@ class SpectraCardFace extends StatelessWidget {
     final Color base = color ?? unknownColor;
     final Color coilColor = off
         ? c.textPrimary.withValues(alpha: 0.12)
-        : _ink.withValues(alpha: 0.17);
+        : SpectraCardFace.ink.withValues(alpha: 0.17);
     return <Widget>[
       DecoratedBox(
         decoration: off
@@ -248,7 +248,7 @@ class SpectraCardFace extends StatelessWidget {
         ),
       );
     }
-    final Color ink = off ? c.textSecondary : _ink;
+    final Color ink = off ? c.textSecondary : SpectraCardFace.ink;
     final Color monoInk = ink.withValues(alpha: 0.82);
     final bool showId = id != null && size != SpectraCardSize.small;
     return Column(

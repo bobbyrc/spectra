@@ -102,6 +102,10 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
       ),
     ),
     switchTheme: SwitchThemeData(
+      // Shrink the switch's own 48 px tap box to the switch, so a row with a
+      // switch is as tall as a plain row.
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: EdgeInsets.zero,
       thumbColor: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? colors.onAccent

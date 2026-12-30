@@ -82,7 +82,7 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
     final bool canSave =
         !widget.busy && nameError == null && _name.text != _deviceNick;
 
-    final Widget field = SpectraTextField(
+    Widget nameField({Widget? trailing}) => SpectraTextField(
       label: l10n.slotNameLabel,
       controller: _name,
       enabled: !widget.busy,
@@ -90,6 +90,7 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
         SlotNicknameError.tooLong => l10n.slotNicknameTooLong,
         null => null,
       },
+      trailing: trailing,
       onChanged: (_) => setState(() {}),
     );
     final Widget save = SpectraButton(
@@ -130,30 +131,18 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    field,
+                    nameField(),
                     const SizedBox(height: SpectraSpacing.sm),
                     save,
                   ],
                 );
               }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Expanded(child: field),
-                  const SizedBox(width: SpectraSpacing.sm),
-                  save,
-                ],
-              );
+              return nameField(trailing: save);
             },
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            SpectraSpacing.lg,
-            0,
-            SpectraSpacing.lg,
-            SpectraSpacing.lg,
-          ),
+          padding: const EdgeInsets.all(SpectraSpacing.lg),
           child: Align(
             alignment: Alignment.centerLeft,
             child: SpectraButton(

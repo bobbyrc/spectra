@@ -127,7 +127,6 @@ class SlotDetailPage extends ConsumerWidget {
                     )
                   : null,
             ),
-            const SizedBox(height: SpectraSpacing.md),
             if (editing.error case final Object problem) ...<Widget>[
               ProblemView(
                 error: problem,

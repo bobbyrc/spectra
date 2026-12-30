@@ -26,9 +26,9 @@ import 'slot_card.dart';
 ///   active), but it cannot be tapped, so the user can see why a slot is
 ///   not on offer. Pass, say, `(v) => v.slot.hfType.family ==
 ///   TagFamily.mifareClassic` to restrict a MIFARE Classic write target.
-/// - There is no "currently selected" slot: the sheet shows the device's
-///   own state and nothing else. Phase 7 may add a selected affordance to
-///   `SpectraSlotTile` if a caller turns out to need one.
+/// - The sheet shows the device's own state: the live slot is marked, and
+///   nothing else is chosen on the caller's behalf. A caller that needs its
+///   own selection has to add it here first.
 /// - With nothing connected the sheet shows the empty state and can only be
 ///   dismissed; it never opens a session of its own.
 /// - It changes nothing on the device. Choosing a slot is a choice, not a
@@ -86,16 +86,7 @@ class SlotPicker extends ConsumerWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          children: <Widget>[
-            for (int i = 0; i < rows.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(height: SpectraSpacing.md),
-              rows[i],
-            ],
-          ],
-        ),
-      ),
+      child: SingleChildScrollView(child: Column(children: <Widget>[...rows])),
     );
   }
 
