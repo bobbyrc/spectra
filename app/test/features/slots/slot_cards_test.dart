@@ -1,5 +1,7 @@
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/app.dart';
 import 'package:spectra/core/session/active_device.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/features/slots/slots.dart';
@@ -163,6 +165,35 @@ void main() {
     await pumpFrames(tester);
 
     expect(readProvider(tester, slotCardsProvider).value, isEmpty);
+  });
+
+  testWidgetsApp('a rename whose editor closes mid-write keeps the colour', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
+    await connectToEmulator(tester);
+    keepAlive(tester, slotViewsProvider);
+    await _recordSlot0(tester);
+
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(SpectraRoot)),
+      listen: false,
+    );
+    final ProviderSubscription<Object?> listener = container.listen(
+      slotEditorProvider(0),
+      (_, _) {},
+    );
+    final Future<void> pending = container
+        .read(slotEditorProvider(0).notifier)
+        .rename(Sense.hf, 'Office');
+    // The only listener goes while the write is on the wire.
+    listener.close();
+    await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 20));
+    await pending;
+    await pumpFrames(tester, count: 5, step: const Duration(milliseconds: 20));
+
+    expect(_view(tester, 0).slot.hfNick, 'Office');
+    expect(_view(tester, 0).color, _red);
   });
 
   // The pure rule, without a session: HF is checked first, then LF, and a

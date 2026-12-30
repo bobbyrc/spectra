@@ -9,21 +9,22 @@ import '../../../core/session/session_streams.dart';
 part 'live_slot_ids_provider.g.dart';
 
 /// The IDs the device emulates for its live slot, read from the device:
-/// the HF UID and the LF ID, as spaced upper-case hex. A side the live slot
+/// the HF UID and the LF id, as spaced upper-case hex. A side the live slot
 /// does not have, or that the firmware will not answer for, is null.
 ///
-/// Reads only when the slot or the session changes, not on every poll: it
-/// watches the live slot's two types, not the whole slot list. Each read is
-/// guarded on its own, so one refused read does not hide the other, and a
-/// session that closes mid-read yields null rather than an error. Errors
-/// are caught here because Riverpod would otherwise retry the whole build.
+/// It watches the active session, the active slot and the whole slot list,
+/// so it re-reads when the list changes (the idle poll publishes only
+/// changes, so not on every poll). A change that leaves the list the same,
+/// such as reloading another card with the same type and name, needs an
+/// explicit `ref.invalidate`. Each read is guarded on its own, so one refused
+/// read does not hide the other, and a session that closes mid-read yields
+/// null rather than an error. Errors are caught here because Riverpod would
+/// otherwise retry the whole build.
 @riverpod
 Future<({String? hf, String? lf})> liveSlotIds(Ref ref) async {
   final ActiveSession? active = ref.watch(activeSessionProvider);
   final int? index = ref.watch(activeSlotProvider).value;
   final List<Slot> slots = ref.watch(slotsProvider).value ?? const <Slot>[];
-  // The idle poll publishes only changed values, so this rebuilds on a real
-  // change to the slots and not on every poll.
   final Slot? live = slots.where((Slot s) => s.index == index).firstOrNull;
   final (TagType, TagType)? types = live == null
       ? null

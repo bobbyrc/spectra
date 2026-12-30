@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/errors/app_failures.dart';
@@ -92,9 +93,10 @@ final class SlotLoadState {
 /// A call made while another is in flight is dropped, not queued
 /// (`_inFlight`); the sheet disables its button while `state.busy`. This
 /// notifier is autoDispose and lives under a sheet the user can dismiss, so
-/// every assignment to [state] after an `await` is guarded with `ref.mounted`
-/// (R25) — the device write still runs to completion, there is simply no
-/// longer anywhere to report it.
+/// a keep-alive link holds this notifier for the whole write, so the colour
+/// record and the live-ID refresh still happen when the sheet is dismissed;
+/// every assignment to [state] after an `await` stays guarded with
+/// `ref.mounted` (R25), because the container itself can still be disposed.
 @riverpod
 class SlotLoader extends _$SlotLoader {
   @override
@@ -159,10 +161,13 @@ class SlotLoader extends _$SlotLoader {
     }
 
     _inFlight = true;
+    final KeepAliveLink link = ref.keepAlive();
     state = const SlotLoadState(busy: true, progress: 0);
     try {
       final String nick = slotNicknameFor(name, fallbackLabel: fallbackLabel);
       await _load(active.session, slotIndex, type, bytes, nick, method);
+      // The same name and type can hide a new UID, so the hero's ID is re-read.
+      ref.invalidate(liveSlotIdsProvider);
       await ref
           .read(slotCardsProvider.notifier)
           .record(slotIndex, type: type, nick: nick, color: color);
@@ -172,6 +177,7 @@ class SlotLoader extends _$SlotLoader {
     } on Object catch (error) {
       if (ref.mounted) state = SlotLoadState(error: error);
     } finally {
+      link.close();
       _inFlight = false;
     }
   }
