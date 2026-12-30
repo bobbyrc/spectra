@@ -76,42 +76,47 @@ class SpectraAppShell extends StatelessWidget {
         // Scrolls when the window is too short for the rows and footer; the
         // IntrinsicHeight lets the spacer push the footer to the bottom
         // whenever there is room.
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
-                          child: Text(
-                            brand,
-                            style: SpectraTypography.strong.copyWith(
-                              fontSize: 16,
-                              color: theme.colors.textPrimary,
+        // The colour runs full height; only the content keeps clear of the
+        // status bar on a tablet.
+        child: SafeArea(
+          right: false,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
+                            child: Text(
+                              brand,
+                              style: SpectraTypography.strong.copyWith(
+                                fontSize: 16,
+                                color: theme.colors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        for (int i = 0; i < destinations.length; i++)
-                          _sidebarRow(context, i),
-                        const Spacer(),
-                        if (footer != null)
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: footer,
-                          ),
-                      ],
+                          for (int i = 0; i < destinations.length; i++)
+                            _sidebarRow(context, i),
+                          const Spacer(),
+                          if (footer != null)
+                            Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: footer,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

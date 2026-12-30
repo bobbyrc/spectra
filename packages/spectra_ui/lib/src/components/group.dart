@@ -64,18 +64,18 @@ class SpectraGroup extends StatelessWidget {
                 ],
               ),
             ),
-          DecoratedBox(
+          // A Container clips its child inside the border, so an opaque row
+          // fill cannot paint over the group's outline.
+          Container(
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: theme.colors.surface,
               border: Border.all(color: theme.colors.border),
               borderRadius: radius,
             ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: rows,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rows,
             ),
           ),
           if (footnote != null)

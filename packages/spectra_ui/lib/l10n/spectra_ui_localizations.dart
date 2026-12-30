@@ -109,18 +109,6 @@ abstract class SpectraUiLocalizations {
   /// **'Hide details'**
   String get disclosureHide;
 
-  /// Column header above the byte offsets.
-  ///
-  /// In en, this message translates to:
-  /// **'Offset'**
-  String get hexViewerOffsetHeader;
-
-  /// Column header above the ASCII gutter.
-  ///
-  /// In en, this message translates to:
-  /// **'ASCII'**
-  String get hexViewerAsciiHeader;
-
   /// Shown when a hex viewer is given zero bytes.
   ///
   /// In en, this message translates to:

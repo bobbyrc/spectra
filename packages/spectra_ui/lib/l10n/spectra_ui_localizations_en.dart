@@ -16,12 +16,6 @@ class SpectraUiLocalizationsEn extends SpectraUiLocalizations {
   String get disclosureHide => 'Hide details';
 
   @override
-  String get hexViewerOffsetHeader => 'Offset';
-
-  @override
-  String get hexViewerAsciiHeader => 'ASCII';
-
-  @override
   String get hexViewerEmpty => 'No data';
 
   @override

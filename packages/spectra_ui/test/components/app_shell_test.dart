@@ -128,4 +128,37 @@ void main() {
     );
     expect(find.text('Body'), findsOneWidget);
   });
+
+  testWidgets('the sidebar keeps clear of the top safe area only', (
+    tester,
+  ) async {
+    _setShellWidth(tester, 900);
+    await tester.pumpWidget(
+      spectraHarness(child: _shell(selectedIndex: 0, onTap: (_) {})),
+    );
+    final double brandBefore = tester.getTopLeft(find.text('Spectra')).dy;
+
+    await tester.pumpWidget(
+      spectraHarness(
+        child: Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: const EdgeInsets.only(top: 24)),
+            child: _shell(selectedIndex: 0, onTap: (_) {}),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getTopLeft(find.text('Spectra')).dy - brandBefore, 24);
+    // The coloured sidebar box still starts at the top of the shell.
+    final Finder chromeBox = find.byWidgetPredicate(
+      (Widget w) =>
+          w is DecoratedBox &&
+          (w.decoration as BoxDecoration).color == SpectraColors.light.chrome,
+    );
+    expect(
+      tester.getTopLeft(chromeBox.first).dy,
+      tester.getTopLeft(find.byType(SpectraAppShell)).dy,
+    );
+  });
 }

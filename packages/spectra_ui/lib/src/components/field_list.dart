@@ -47,7 +47,7 @@ class SpectraFieldList extends StatelessWidget {
                   width: labelWidth,
                   child: Text(
                     fields[i].label,
-                    style: SpectraTypography.bodySmall.copyWith(
+                    style: SpectraTypography.body.copyWith(
                       color: theme.colors.textMuted,
                     ),
                   ),

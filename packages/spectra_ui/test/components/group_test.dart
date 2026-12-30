@@ -64,7 +64,9 @@ void main() {
     expect(
       find.ancestor(
         of: find.text('Open row'),
-        matching: find.byType(ClipRRect),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is Container && w.clipBehavior == Clip.antiAlias,
+        ),
       ),
       findsOneWidget,
     );
@@ -95,5 +97,30 @@ void main() {
     );
     await tester.tap(find.text('Open row'));
     expect(taps, 1);
+  });
+
+  testWidgets('the first row sits 1 px inside the group outline', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 600,
+        height: 400,
+        child: const SpectraGroup(
+          children: <Widget>[
+            SizedBox(key: Key('first'), height: 40, child: Text('First')),
+          ],
+        ),
+      ),
+    );
+    final Rect outline = tester.getRect(
+      find.byWidgetPredicate(
+        (Widget w) => w is Container && w.clipBehavior == Clip.antiAlias,
+      ),
+    );
+    final Rect row = tester.getRect(find.byKey(const Key('first')));
+    expect(row.left, outline.left + 1);
+    expect(row.top, outline.top + 1);
+    expect(row.right, outline.right - 1);
   });
 }

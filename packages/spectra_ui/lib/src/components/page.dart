@@ -36,7 +36,7 @@ class SpectraPage extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 24),
             children: <Widget>[
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   if (leading != null) ...<Widget>[
                     leading!,

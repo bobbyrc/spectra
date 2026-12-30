@@ -71,8 +71,11 @@ class SpectraHexViewer extends StatelessWidget {
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
     final SpectraUiLocalizations l10n = SpectraUiLocalizations.of(context);
+    // Rows sit 20 high with no gap between them, so the 12 px face is set on
+    // a 20 px line here rather than the token's 18.
     final TextStyle mono = SpectraTypography.mono.copyWith(
       color: theme.colors.textPrimary,
+      height: 20 / 12,
     );
 
     if (bytes.isEmpty) {
@@ -170,6 +173,21 @@ class SpectraHexViewer extends StatelessWidget {
             : Semantics(label: highlight!.label, child: cell),
       );
     }
+    // What a screen reader hears for the row: its label, the distinct
+    // highlight labels in byte order, then the bytes themselves.
+    final List<String> spoken = <String>[label];
+    for (int i = 0; i < rowLength; i++) {
+      final String? highlightLabel = _highlightFor(start + i)?.label;
+      if (highlightLabel != null && !spoken.contains(highlightLabel)) {
+        spoken.add(highlightLabel);
+      }
+    }
+    spoken.add(
+      slice
+          .map((int b) => b.toRadixString(16).toUpperCase().padLeft(2, '0'))
+          .join(' '),
+    );
+
     Widget content = DecoratedBox(
       decoration: BoxDecoration(
         color: row == selectedRow ? colors.surfaceRaised : null,
@@ -192,19 +210,19 @@ class SpectraHexViewer extends StatelessWidget {
     );
     if (onRowTap != null) {
       content = SpectraTappable(
-        semanticsLabel: label,
+        semanticsLabel: spoken.join(', '),
         borderRadius: BorderRadius.circular(6),
         onTap: () => onRowTap!(row),
         child: content,
       );
     }
+    // Container and selected follow the nav rows: the flag sits on the node
+    // that wraps the tappable row, not on the button inside it.
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: SpectraSpacing.xs),
-        child: content,
-      ),
+      selected: selectedRow == null ? null : row == selectedRow,
+      child: content,
     );
   }
 }
