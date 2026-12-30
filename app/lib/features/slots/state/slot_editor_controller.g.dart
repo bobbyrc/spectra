@@ -104,7 +104,7 @@ final class SlotEditorProvider
   }
 }
 
-String _$slotEditorHash() => r'07cae1b0b0d95bbac02a7674fb4fd9b9d42b8fdc';
+String _$slotEditorHash() => r'aa00fd2c730018eb862e5e8970128c4cd59024f3';
 
 /// Every change to one slot, as an [AsyncValue] the screen renders.
 ///

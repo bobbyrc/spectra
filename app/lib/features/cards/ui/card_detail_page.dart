@@ -190,6 +190,7 @@ class CardDetailPage extends ConsumerWidget {
       type: state.tagType,
       bytes: state.bytes,
       name: state.card.name,
+      color: state.card.color,
     );
     if (loaded != true || !context.mounted) return;
     messenger.showSnackBar(

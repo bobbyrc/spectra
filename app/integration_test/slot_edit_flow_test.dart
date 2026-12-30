@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.text('Save name').first);
     await settle();
 
-    await tester.tap(find.text('Make active'));
+    await tester.tap(find.text('Make live'));
     await settle();
 
     await tester.tap(find.byType(BackButton));

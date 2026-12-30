@@ -1,9 +1,11 @@
 import 'package:chameleon/chameleon.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/session/active_device.dart';
 import '../../../core/session/active_session.dart';
+import 'slot_cards_provider.dart';
 
 part 'slot_editor_controller.g.dart';
 
@@ -42,7 +44,10 @@ class SlotEditor extends _$SlotEditor {
   /// `ChameleonException` and would reach the catalog as "something
   /// unexpected went wrong".
   Future<void> rename(Sense sense, String nick) =>
-      _run((SlotsFacade slots) => slots.rename(index, sense, nick));
+      _run((SlotsFacade slots) async {
+        await slots.rename(index, sense, nick);
+        await ref.read(slotCardsProvider.notifier).renamed(index, sense, nick);
+      });
 
   /// [type] carries its own sense, so this changes exactly one side.
   Future<void> setTagType(TagType type) =>
@@ -71,29 +76,31 @@ class SlotEditor extends _$SlotEditor {
 
   Future<void> _run(Future<void> Function(SlotsFacade slots) body) async {
     if (_inFlight) return;
-    _inFlight = true;
     final ActiveSession? active = ref.read(activeSessionProvider);
     if (active == null) {
       state = AsyncError<void>(
         const SessionNotReady('no active session'),
         StackTrace.current,
       );
-      _inFlight = false;
       return;
     }
-    state = const AsyncLoading<void>();
-    final AsyncValue<void> result = await AsyncValue.guard<void>(
-      () => body(active.session.slots),
-    );
-    // The screen may have been popped while the write was on the wire: this
-    // notifier is autoDispose, and assigning `state` on a disposed element
-    // throws `UnmountedRefException`. The device change itself already
-    // happened — there is simply no longer anywhere to report it.
-    if (!ref.mounted) {
+    _inFlight = true;
+    // Holds this notifier until the write has finished, even if the screen
+    // is popped meanwhile: the record kept in step by `renamed` must still
+    // be written, or the slot would show grey.
+    final KeepAliveLink link = ref.keepAlive();
+    try {
+      state = const AsyncLoading<void>();
+      final AsyncValue<void> result = await AsyncValue.guard<void>(
+        () => body(active.session.slots),
+      );
+      // The whole container can still be disposed (app exit, test teardown),
+      // and assigning `state` then throws `UnmountedRefException`. The device
+      // change already happened, so there is nowhere left to report it.
+      if (ref.mounted) state = result;
+    } finally {
+      link.close();
       _inFlight = false;
-      return;
     }
-    state = result;
-    _inFlight = false;
   }
 }

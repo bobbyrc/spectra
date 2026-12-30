@@ -181,7 +181,7 @@ void main() {
     expect(find.text('Gym'), findsNothing);
     expect(find.text('Hotel key'), findsNothing);
 
-    await tester.tap(find.text('All folders'));
+    await tester.tap(find.text('All'));
     await pumpFrames(tester);
     expect(find.text('Office badge'), findsOneWidget);
     expect(find.text('Gym'), findsOneWidget);

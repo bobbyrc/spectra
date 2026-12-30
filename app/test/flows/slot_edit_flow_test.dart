@@ -34,9 +34,9 @@ void main() {
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
 
     // Emulate it.
-    await tester.tap(find.text('Make active'));
+    await tester.tap(find.text('Make live'));
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
-    expect(find.text('Make active'), findsNothing);
+    expect(find.text('Make live'), findsNothing);
 
     // Back on the grid, all three changes are visible.
     await tester.tap(find.byType(BackButton));

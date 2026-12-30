@@ -45,9 +45,10 @@ part of 'load_to_slot_controller.dart';
 /// A call made while another is in flight is dropped, not queued
 /// (`_inFlight`); the sheet disables its button while `state.busy`. This
 /// notifier is autoDispose and lives under a sheet the user can dismiss, so
-/// every assignment to [state] after an `await` is guarded with `ref.mounted`
-/// (R25) — the device write still runs to completion, there is simply no
-/// longer anywhere to report it.
+/// a keep-alive link holds this notifier for the whole write, so the colour
+/// record and the live-ID refresh still happen when the sheet is dismissed;
+/// every assignment to [state] after an `await` stays guarded with
+/// `ref.mounted` (R25), because the container itself can still be disposed.
 
 @ProviderFor(SlotLoader)
 final slotLoaderProvider = SlotLoaderProvider._();
@@ -89,9 +90,10 @@ final slotLoaderProvider = SlotLoaderProvider._();
 /// A call made while another is in flight is dropped, not queued
 /// (`_inFlight`); the sheet disables its button while `state.busy`. This
 /// notifier is autoDispose and lives under a sheet the user can dismiss, so
-/// every assignment to [state] after an `await` is guarded with `ref.mounted`
-/// (R25) — the device write still runs to completion, there is simply no
-/// longer anywhere to report it.
+/// a keep-alive link holds this notifier for the whole write, so the colour
+/// record and the live-ID refresh still happen when the sheet is dismissed;
+/// every assignment to [state] after an `await` stays guarded with
+/// `ref.mounted` (R25), because the container itself can still be disposed.
 final class SlotLoaderProvider
     extends $NotifierProvider<SlotLoader, SlotLoadState> {
   /// Spec 7.7 step 5: load a dump into one of the eight slots.
@@ -131,9 +133,10 @@ final class SlotLoaderProvider
   /// A call made while another is in flight is dropped, not queued
   /// (`_inFlight`); the sheet disables its button while `state.busy`. This
   /// notifier is autoDispose and lives under a sheet the user can dismiss, so
-  /// every assignment to [state] after an `await` is guarded with `ref.mounted`
-  /// (R25) — the device write still runs to completion, there is simply no
-  /// longer anywhere to report it.
+  /// a keep-alive link holds this notifier for the whole write, so the colour
+  /// record and the live-ID refresh still happen when the sheet is dismissed;
+  /// every assignment to [state] after an `await` stays guarded with
+  /// `ref.mounted` (R25), because the container itself can still be disposed.
   SlotLoaderProvider._()
     : super(
         from: null,
@@ -161,7 +164,7 @@ final class SlotLoaderProvider
   }
 }
 
-String _$slotLoaderHash() => r'f75df6e2392b395b4b65722b2eb293a6adf5f6d5';
+String _$slotLoaderHash() => r'e698945c2723ce6c56929dd8838d558699e5b8e4';
 
 /// Spec 7.7 step 5: load a dump into one of the eight slots.
 ///
@@ -200,9 +203,10 @@ String _$slotLoaderHash() => r'f75df6e2392b395b4b65722b2eb293a6adf5f6d5';
 /// A call made while another is in flight is dropped, not queued
 /// (`_inFlight`); the sheet disables its button while `state.busy`. This
 /// notifier is autoDispose and lives under a sheet the user can dismiss, so
-/// every assignment to [state] after an `await` is guarded with `ref.mounted`
-/// (R25) — the device write still runs to completion, there is simply no
-/// longer anywhere to report it.
+/// a keep-alive link holds this notifier for the whole write, so the colour
+/// record and the live-ID refresh still happen when the sheet is dismissed;
+/// every assignment to [state] after an `await` stays guarded with
+/// `ref.mounted` (R25), because the container itself can still be disposed.
 
 abstract class _$SlotLoader extends $Notifier<SlotLoadState> {
   SlotLoadState build();

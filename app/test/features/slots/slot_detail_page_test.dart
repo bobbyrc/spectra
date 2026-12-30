@@ -42,8 +42,8 @@ void main() {
     await openSlots(tester);
     await openSlot(tester, 1);
 
-    expect(find.text('Active'), findsWidgets);
-    expect(find.text('Make active'), findsNothing);
+    expect(find.text('Live'), findsWidgets);
+    expect(find.text('Make live'), findsNothing);
   });
 
   testWidgetsApp('making slot 4 active moves the marker on the grid', (
@@ -56,9 +56,9 @@ void main() {
     await openSlots(tester);
     await openSlot(tester, 4);
 
-    await tester.tap(find.text('Make active'));
+    await tester.tap(find.text('Make live'));
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
-    expect(find.text('Make active'), findsNothing);
+    expect(find.text('Make live'), findsNothing);
 
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
@@ -287,7 +287,7 @@ void main() {
     Iterable<Switch> switches() =>
         tester.widgetList<Switch>(find.byType(Switch));
 
-    expect(buttons('Make active'), isNotEmpty);
+    expect(buttons('Make live'), isNotEmpty);
     expect(buttons('Clear').first.onPressed, isNotNull);
     final Offset restingSwitch = tester.getTopLeft(find.byType(Switch).first);
 
@@ -311,7 +311,7 @@ void main() {
       'Save name',
       'Change type',
       'Clear',
-      'Make active',
+      'Make live',
     ]) {
       final Iterable<SpectraButton> found = buttons(label);
       expect(found, isNotEmpty, reason: label);
@@ -329,7 +329,7 @@ void main() {
     }
     expect(buttons('Change type').first.onPressed, isNotNull);
     expect(buttons('Clear').first.onPressed, isNotNull);
-    expect(buttons('Make active').first.onPressed, isNotNull);
+    expect(buttons('Make live').first.onPressed, isNotNull);
     // "Save name" comes back with the field: it is disabled again only
     // because the name now matches the device.
     await tester.enterText(find.byType(SpectraTextField).first, 'Back door');

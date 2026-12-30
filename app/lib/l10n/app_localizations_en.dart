@@ -221,13 +221,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotNotFound => 'That slot does not exist.';
 
   @override
-  String get slotActive => 'Active';
+  String get slotActive => 'Live';
 
   @override
-  String get slotMakeActive => 'Make active';
+  String get slotMakeActive => 'Make live';
 
   @override
-  String get slotInactive => 'Not the active slot';
+  String get slotInactive => 'Not live';
 
   @override
   String get slotEnabled => 'Enabled';
@@ -364,7 +364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsSearch => 'Search';
 
   @override
-  String get cardsAllFolders => 'All folders';
+  String get cardsAllFolders => 'All';
 
   @override
   String get cardsSortRecent => 'Recent';
@@ -860,7 +860,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBleAddress => 'Bluetooth address';
 
   @override
-  String get dashboardActiveSlot => 'Active slot';
+  String get dashboardActiveSlot => 'Live slot';
 
   @override
   String get dashboardModeReader => 'Reader mode';
@@ -1233,4 +1233,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExportKeys => 'Export key lists';
+
+  @override
+  String slotsLiveIn(int number) {
+    return 'Live in slot $number';
+  }
+
+  @override
+  String get slotsNoneLive => 'No slot is live';
+
+  @override
+  String get slotStateLive => 'Live';
+
+  @override
+  String get slotStateOff => 'Off';
+
+  @override
+  String get slotStateHigh => 'High';
+
+  @override
+  String get slotStateLow => 'Low';
+
+  @override
+  String get slotStateBoth => 'High and low';
+
+  @override
+  String get slotChangeCard => 'Change card';
+
+  @override
+  String get slotEdit => 'Edit slot';
+
+  @override
+  String slotEditNumber(int number) {
+    return 'Edit slot $number';
+  }
+
+  @override
+  String get slotsOther => 'Other slots';
+
+  @override
+  String get slotsEmptyOnes => 'Empty slots';
+
+  @override
+  String slotsLights(int number) {
+    return 'Slot $number of 8 is live';
+  }
+
+  @override
+  String slotCardSemantics(int number, String name, String state) {
+    return 'Slot $number, $name, $state';
+  }
+
+  @override
+  String deviceStatusBattery(String connection, int percent) {
+    return '$connection, $percent% battery';
+  }
+
+  @override
+  String cardsCountRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards, most recent first',
+      one: '$count card, most recent first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cardsCountName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards, by name',
+      one: '$count card, by name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsSortHint => 'Change the order';
+
+  @override
+  String get cardsFieldType => 'Type';
+
+  @override
+  String get cardsFieldId => 'ID';
+
+  @override
+  String get cardsFieldFolder => 'Folder';
+
+  @override
+  String get cardsFieldSaved => 'Saved';
+
+  @override
+  String get cardsFieldData => 'Data';
+
+  @override
+  String get cardsDataEdit => 'Edit';
+
+  @override
+  String cardsSavedOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get cardsNoFolder => 'None';
+
+  @override
+  String get cardsSelectPrompt => 'Choose a card to see it here.';
+
+  @override
+  String get settingsGroupBluetooth => 'Bluetooth pairing';
+
+  @override
+  String get toolsUpdateSubtitle => 'Install a firmware package';
 }

@@ -457,19 +457,19 @@ abstract class AppLocalizations {
   /// Marks the slot the device is emulating.
   ///
   /// In en, this message translates to:
-  /// **'Active'**
+  /// **'Live'**
   String get slotActive;
 
   /// Button that switches the device to this slot.
   ///
   /// In en, this message translates to:
-  /// **'Make active'**
+  /// **'Make live'**
   String get slotMakeActive;
 
   /// Shown on a slot the device is not currently emulating.
   ///
   /// In en, this message translates to:
-  /// **'Not the active slot'**
+  /// **'Not live'**
   String get slotInactive;
 
   /// Label of the per-sense enable switch.
@@ -673,7 +673,7 @@ abstract class AppLocalizations {
   /// Folder filter entry that clears the filter.
   ///
   /// In en, this message translates to:
-  /// **'All folders'**
+  /// **'All'**
   String get cardsAllFolders;
 
   /// Sorts the library by last change.
@@ -1465,7 +1465,7 @@ abstract class AppLocalizations {
   /// Label for the slot the device is emulating.
   ///
   /// In en, this message translates to:
-  /// **'Active slot'**
+  /// **'Live slot'**
   String get dashboardActiveSlot;
 
   /// Chip label when the device is in reader mode.
@@ -2139,6 +2139,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export key lists'**
   String get settingsExportKeys;
+
+  /// Summary of the live slot in the slots screen header; the one-based slot number.
+  ///
+  /// In en, this message translates to:
+  /// **'Live in slot {number}'**
+  String slotsLiveIn(int number);
+
+  /// Summary when the device is not emulating any slot.
+  ///
+  /// In en, this message translates to:
+  /// **'No slot is live'**
+  String get slotsNoneLive;
+
+  /// State word for a slot that is emulating now.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get slotStateLive;
+
+  /// State word for a slot with no enabled side.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get slotStateOff;
+
+  /// Frequency word: a high-frequency (HF) side only.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get slotStateHigh;
+
+  /// Frequency word: a low-frequency (LF) side only.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get slotStateLow;
+
+  /// Frequency words: both sides are enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'High and low'**
+  String get slotStateBoth;
+
+  /// Button that loads a different card into the live slot.
+  ///
+  /// In en, this message translates to:
+  /// **'Change card'**
+  String get slotChangeCard;
+
+  /// Semantics label for the pencil that opens a slot's editor without making it live.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit slot'**
+  String get slotEdit;
+
+  /// Semantics label for the pencil on one slot; the one-based slot number.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit slot {number}'**
+  String slotEditNumber(int number);
+
+  /// Heading over the slots that are not live.
+  ///
+  /// In en, this message translates to:
+  /// **'Other slots'**
+  String get slotsOther;
+
+  /// Heading over the slots that hold nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty slots'**
+  String get slotsEmptyOnes;
+
+  /// Semantics label for the slot lights row; the one-based slot number that is live.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {number} of 8 is live'**
+  String slotsLights(int number);
+
+  /// Semantics label for one slot card: one-based number, its name and its state word.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {number}, {name}, {state}'**
+  String slotCardSemantics(int number, String name, String state);
+
+  /// Status line: how the device is connected and its battery percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'{connection}, {percent}% battery'**
+  String deviceStatusBattery(String connection, int percent);
+
+  /// Caption under the card library when sorted by most recent; the count of cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} card, most recent first} other {{count} cards, most recent first}}'**
+  String cardsCountRecent(int count);
+
+  /// Caption under the card library when sorted by name; the count of cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} card, by name} other {{count} cards, by name}}'**
+  String cardsCountName(int count);
+
+  /// Semantics hint on the library caption that switches the sort order.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the order'**
+  String get cardsSortHint;
+
+  /// Label of the card's tag type field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get cardsFieldType;
+
+  /// Label of the card's identifier field (UID or LF id).
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get cardsFieldId;
+
+  /// Label of the card's folder field.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get cardsFieldFolder;
+
+  /// Label of the card's saved-on date field.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get cardsFieldSaved;
+
+  /// Label of the card's data section; its Edit action opens the detail page.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get cardsFieldData;
+
+  /// Action on the card's data section that opens the detail page.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cardsDataEdit;
+
+  /// The saved-on date of a card.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String cardsSavedOn(DateTime date);
+
+  /// Folder value for a card that is in no folder.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cardsNoFolder;
+
+  /// Placeholder in the wide library's detail pane before a card is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a card to see it here.'**
+  String get cardsSelectPrompt;
+
+  /// Settings group heading for Bluetooth pairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth pairing'**
+  String get settingsGroupBluetooth;
+
+  /// Subtitle of the firmware update entry on the tools screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Install a firmware package'**
+  String get toolsUpdateSubtitle;
 }
 
 class _AppLocalizationsDelegate
