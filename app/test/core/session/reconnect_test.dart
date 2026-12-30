@@ -91,22 +91,16 @@ void main() {
         // `reconnectDiscoveryTimeout`'s own default).
         timeout: const Duration(milliseconds: 20),
       );
-      DiscoveredDevice? result;
       var completed = false;
-      unawaited(
-        future.then((d) {
-          result = d;
-          completed = true;
-        }),
-      );
+      unawaited(future.then((_) => completed = true));
 
       scanController.add(const <DiscoveredDevice>[]);
       await Future<void>.delayed(Duration.zero);
       expect(completed, isFalse);
 
-      await Future<void>.delayed(const Duration(milliseconds: 25));
-
-      expect(completed, isTrue);
+      // Await the future itself rather than sleeping a fixed real interval,
+      // so a slow CI runner cannot race the 20 ms timeout.
+      final result = await future.timeout(const Duration(seconds: 5));
       expect(result, isNull);
     });
 
