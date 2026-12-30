@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra_ui/spectra_ui.dart';
@@ -133,4 +134,127 @@ void main() {
     expect(find.byKey(const Key('back')).hitTestable(), findsOneWidget);
     expect(find.text('Frame log'), findsOneWidget);
   });
+
+  testWidgets(
+    'at 320 px the actions drop under a long title, which stays whole',
+    (tester) async {
+      _viewWidth(tester, 320);
+      await tester.pumpWidget(
+        spectraHarness(
+          width: 320,
+          height: 400,
+          child: const SpectraPage(
+            title: 'Key dictionaries',
+            actions: <Widget>[
+              SizedBox(key: Key('a1'), width: 100, height: 36),
+              SizedBox(key: Key('a2'), width: 100, height: 36),
+            ],
+            children: <Widget>[SizedBox(height: 20)],
+          ),
+        ),
+      );
+      final RenderParagraph title = tester.renderObject<RenderParagraph>(
+        find.text('Key dictionaries'),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('a1'))).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.text('Key dictionaries')).dy,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('at 1040 px the actions share the title row', (tester) async {
+    _viewWidth(tester, 1040);
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 1040,
+        height: 400,
+        child: const SpectraPage(
+          title: 'Cards',
+          actions: <Widget>[
+            SizedBox(key: Key('a1'), width: 100, height: 36),
+            SizedBox(key: Key('a2'), width: 100, height: 36),
+          ],
+          children: <Widget>[SizedBox(key: Key('child'), height: 20)],
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('a1'))).dy,
+      lessThan(tester.getBottomLeft(find.text('Cards')).dy),
+    );
+    // The header is capped at the content width, so the last action ends at
+    // the content's right edge.
+    expect(
+      tester.getTopRight(find.byKey(const Key('a2'))).dx,
+      tester.getTopRight(find.byKey(const Key('child'))).dx,
+    );
+  });
+
+  testWidgets('a back button puts its glyph on the content edge', (
+    tester,
+  ) async {
+    _viewWidth(tester, 600);
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 600,
+        height: 400,
+        child: SpectraPage(
+          title: 'Frame log',
+          leading: GestureDetector(
+            key: Key('back'),
+            onTap: () {},
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(width: 48, height: 48),
+          ),
+          children: <Widget>[SizedBox(key: Key('child'), height: 20)],
+        ),
+      ),
+    );
+    // The glyph is centred in the 48 px box: 15 px in from its left edge.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('back'))).dx + 15,
+      tester.getTopLeft(find.byKey(const Key('child'))).dx,
+    );
+  });
+
+  testWidgets('text at 2.0 scale in 320 px builds without errors', (
+    tester,
+  ) async {
+    _viewWidth(tester, 320);
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 320,
+        height: 640,
+        child: Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: const SpectraPage(
+              title: 'Key dictionaries',
+              subtitle: 'A subtitle that wraps onto more than one line',
+              actions: <Widget>[
+                SizedBox(width: 120, height: 44),
+                SizedBox(width: 120, height: 44),
+              ],
+              children: <Widget>[SizedBox(height: 20)],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// The harness's `width` does not bound the page (the route fills the test
+/// view), so set the view itself, as the other tests here do.
+void _viewWidth(WidgetTester tester, double width) {
+  tester.view.physicalSize = Size(width, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }

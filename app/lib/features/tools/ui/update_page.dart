@@ -186,7 +186,7 @@ class UpdatePage extends ConsumerWidget {
                       onCancel: controller.cancel,
                     ),
                     const SizedBox(height: SpectraSpacing.md),
-                    Text(l10n.updateDoNotDisconnect),
+                    WarningCallout(title: l10n.updateDoNotDisconnect),
                   ],
                 ),
               ),

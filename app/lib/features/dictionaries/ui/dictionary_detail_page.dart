@@ -10,6 +10,7 @@ import '../../../core/errors/problem_view.dart';
 import '../../../core/format/hex.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/routing/sub_page_scaffold.dart';
+import '../../../core/widgets/group_row.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/built_in_keys.dart';
@@ -41,7 +42,16 @@ class DictionaryDetailPage extends ConsumerWidget {
       // moment right after this screen's own Delete button lands.
       return SubPageScaffold(
         title: l10n.dictTitle,
-        children: <Widget>[SpectraCard(child: Text(l10n.dictNotFound))],
+        children: <Widget>[
+          SpectraCard(
+            child: Text(
+              l10n.dictNotFound,
+              style: SpectraTypography.body.copyWith(
+                color: SpectraTheme.of(context).colors.textPrimary,
+              ),
+            ),
+          ),
+        ],
       );
     }
 
@@ -210,7 +220,16 @@ class DictionaryDetailPage extends ConsumerWidget {
       ClipboardData(text: exportDictionaryDic(dictionary)),
     );
     if (!context.mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(l10n.dictExported)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.dictExported,
+          style: SpectraTypography.body.copyWith(
+            color: SpectraTheme.of(context).colors.textPrimary,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _delete(
@@ -223,17 +242,31 @@ class DictionaryDetailPage extends ConsumerWidget {
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.dictDeleteTitle,
-      content: Text(l10n.dictDeleteBody),
-      actions: (BuildContext context) => <Widget>[
-        SpectraButton(
-          label: l10n.commonCancel,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: () => Navigator.of(context).pop(false),
+      content: Text(
+        l10n.dictDeleteBody,
+        style: SpectraTypography.body.copyWith(
+          color: SpectraTheme.of(context).colors.textPrimary,
         ),
-        SpectraButton(
-          label: l10n.dictDelete,
-          variant: SpectraButtonVariant.danger,
-          onPressed: () => Navigator.of(context).pop(true),
+      ),
+      actions: (BuildContext context) => <Widget>[
+        Flexible(
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: SpectraSpacing.sm,
+            runSpacing: SpectraSpacing.sm,
+            children: <Widget>[
+              SpectraButton(
+                label: l10n.commonCancel,
+                variant: SpectraButtonVariant.secondary,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+              SpectraButton(
+                label: l10n.dictDelete,
+                variant: SpectraButtonVariant.danger,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -297,16 +330,28 @@ class _KeyFormState extends ConsumerState<_KeyForm> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    // The error sits under the row, not inside the field: inside, it made the
+    // field column taller and dropped the button below the input box.
     final SpectraTextField field = SpectraTextField(
       label: l10n.dictKeyLabel,
       hint: l10n.dictKeyHint,
       controller: _text,
-      errorText: _error,
     );
     final SpectraButton add = SpectraButton(
       label: l10n.dictAddKey,
       onPressed: widget.busy ? null : () => unawaited(_add()),
     );
+    final Widget error = _error == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: SpectraSpacing.xs),
+            child: Text(
+              _error!,
+              style: SpectraTypography.bodySmall.copyWith(
+                color: SpectraTheme.of(context).colors.danger,
+              ),
+            ),
+          );
     // Side by side when there is room; stacked on a narrow pane.
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -315,17 +360,24 @@ class _KeyFormState extends ConsumerState<_KeyForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               field,
+              error,
               const SizedBox(height: SpectraSpacing.md),
               add,
             ],
           );
         }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(child: field),
-            const SizedBox(width: SpectraSpacing.md),
-            add,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Expanded(child: field),
+                const SizedBox(width: SpectraSpacing.md),
+                add,
+              ],
+            ),
+            error,
           ],
         );
       },
@@ -333,14 +385,8 @@ class _KeyFormState extends ConsumerState<_KeyForm> {
   }
 }
 
-/// One key of a list, drawn as a row of the same group surface a
-/// `SpectraGroup` would give, so a long list can be built row by row.
-///
-/// Every row draws its own side edges and a bottom line (the last row's is
-/// the group's outline; the others are the hairlines between rows), and the
-/// first row also draws a top line. The first and last rows round their outer
-/// corners; the sides they use share one colour, which the decoration needs
-/// when it has a radius.
+/// One key of a list: mono text with a remove button, on a [GroupRow] so a
+/// long list is built one row at a time but reads as one group.
 class _KeyRow extends StatelessWidget {
   const _KeyRow({
     required this.hex,
@@ -364,26 +410,11 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final BorderSide side = BorderSide(color: theme.colors.border);
-    const double radius = SpectraMetrics.groupRadius;
-    return Container(
+    return GroupRow(
+      first: first,
+      last: last,
       height: 36,
       padding: const EdgeInsets.only(left: SpectraSpacing.lg, right: 4),
-      decoration: BoxDecoration(
-        color: theme.colors.surface,
-        // Every row ends in a line: the last one closes the group, the others
-        // are the hairlines between rows. Only the first row has a top line.
-        border: Border(
-          left: side,
-          right: side,
-          top: first ? side : BorderSide.none,
-          bottom: side,
-        ),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(first ? radius : 0),
-          bottom: Radius.circular(last ? radius : 0),
-        ),
-      ),
       child: Row(
         children: <Widget>[
           Expanded(

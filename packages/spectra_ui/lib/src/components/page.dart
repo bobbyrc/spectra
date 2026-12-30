@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/spectra_theme.dart';
@@ -29,50 +31,31 @@ class SpectraPage extends StatelessWidget {
   final List<Widget> actions;
   final double maxContentWidth;
 
+  /// How far the back button's glyph sits inside its 48 px box: (48 - 18) / 2.
+  /// The header moves left by this much so the glyph lines up with the
+  /// content's left edge, and gains the same amount on the right so the
+  /// actions still end at that edge.
+  static const double _backGlyphInset = 15;
+
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double horizontal = constraints.maxWidth < 480 ? 20 : 28;
-        final Widget titleRow = Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            if (leading != null) ...<Widget>[
-              leading!,
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Semantics(
-                    container: true,
-                    header: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: SpectraTypography.headline.copyWith(
-                        color: theme.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: SpectraTypography.bodySmall.copyWith(
-                        color: theme.colors.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            for (final Widget action in actions) ...<Widget>[
-              const SizedBox(width: 8),
-              action,
-            ],
-          ],
+        final double inset = leading == null ? 0 : _backGlyphInset;
+        // The same width the children get, plus the back button's inset.
+        final double headerWidth =
+            math.min(maxContentWidth, constraints.maxWidth - 2 * horizontal) +
+            inset;
+        // Align loosens the constraints the list gives, so the fixed width is
+        // not stretched to the list's full width.
+        final Widget titleRow = Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Transform.translate(
+            offset: Offset(-inset, 0),
+            child: SizedBox(width: headerWidth, child: _header(theme)),
+          ),
         );
 
         Widget content(Widget child) => Align(
@@ -84,8 +67,8 @@ class SpectraPage extends StatelessWidget {
         );
 
         if (leading != null) {
-          // Pinned header: only the content scrolls. ListView keeps the
-          // children lazy, as a Column inside a scroll view would not.
+          // Pinned header: only the content scrolls, so the way back is never
+          // scrolled out of reach. ListView keeps the children lazy.
           return SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,6 +101,63 @@ class SpectraPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _header(SpectraTheme theme) {
+    final Widget titleColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: SpectraTypography.headline.copyWith(
+              color: theme.colors.textPrimary,
+            ),
+          ),
+        ),
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: SpectraTypography.bodySmall.copyWith(
+              color: theme.colors.textMuted,
+            ),
+          ),
+      ],
+    );
+    // Actions sit beside the title when both fit at their natural width, and
+    // drop under it otherwise, so a long title is never cut by its buttons.
+    final Widget titleAndActions = actions.isEmpty
+        ? Expanded(child: titleColumn)
+        : Expanded(
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: 12,
+              overflowSpacing: 12,
+              overflowAlignment: OverflowBarAlignment.start,
+              children: <Widget>[
+                titleColumn,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (final (int i, Widget action)
+                        in actions.indexed) ...<Widget>[
+                      if (i > 0) const SizedBox(width: 8),
+                      action,
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[?leading, titleAndActions],
     );
   }
 }

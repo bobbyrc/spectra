@@ -6,6 +6,7 @@ import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../../core/routing/sub_page_scaffold.dart';
 import '../../../core/session/frame_log_provider.dart';
+import '../../../core/widgets/group_row.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Spec 9: the ring buffer is always on, and viewing and exporting it are in
@@ -42,9 +43,16 @@ class FrameLogPage extends ConsumerWidget {
                       ref.read(frameLogProvider)?.export() ?? '';
                   await Clipboard.setData(ClipboardData(text: text));
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        l10n.frameLogCopied,
+                        style: SpectraTypography.body.copyWith(
+                          color: SpectraTheme.of(context).colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  );
                 },
         ),
       ],
@@ -59,6 +67,7 @@ class FrameLogPage extends ConsumerWidget {
           _FrameLogRow(
             entry: entry,
             colors: colors,
+            first: i == 0,
             last: i == newestFirst.length - 1,
           ),
       ],
@@ -66,18 +75,19 @@ class FrameLogPage extends ConsumerWidget {
   }
 }
 
-/// One frame: the wire dump in mono, the local time on the right, a hairline
-/// under it. The row is one line, so the wire text ellipsises rather than
-/// wrapping.
+/// One frame: the wire dump in mono, the local time on the right, on the same
+/// group row as the key list. One line, so the wire text ellipsises.
 class _FrameLogRow extends StatelessWidget {
   const _FrameLogRow({
     required this.entry,
     required this.colors,
+    required this.first,
     required this.last,
   });
 
   final FrameLogEntry entry;
   final SpectraColorScheme colors;
+  final bool first;
   final bool last;
 
   @override
@@ -89,37 +99,30 @@ class _FrameLogRow extends StatelessWidget {
     return Semantics(
       label: '$line, ${entry.at.toIso8601String()}', // l10n-exempt
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(
-            height: 28,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    line,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: SpectraTypography.mono.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
+      child: GroupRow(
+        first: first,
+        last: last,
+        height: 28,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                line,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SpectraTypography.mono.copyWith(
+                  color: colors.textPrimary,
                 ),
-                const SizedBox(width: SpectraSpacing.md),
-                Text(
-                  _clock(entry.at),
-                  maxLines: 1,
-                  style: SpectraTypography.mono.copyWith(
-                    color: colors.textMuted,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          if (!last)
-            SizedBox(height: 1, child: ColoredBox(color: colors.border)),
-        ],
+            const SizedBox(width: SpectraSpacing.md),
+            Text(
+              _clock(entry.at),
+              maxLines: 1,
+              style: SpectraTypography.mono.copyWith(color: colors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }
