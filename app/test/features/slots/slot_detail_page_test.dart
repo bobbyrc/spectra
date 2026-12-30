@@ -379,10 +379,13 @@ void main() {
     await tester.enterText(find.byType(SpectraTextField).first, 'x' * 33);
     await pumpFrames(tester);
 
+    // The drawn outline, not the TextField: the border is what must line up.
     final Rect box = tester.getRect(
       find.descendant(
         of: find.byType(SpectraTextField).first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w.runtimeType.toString() == '_BorderContainer',
+        ),
       ),
     );
     final Rect save = tester.getRect(

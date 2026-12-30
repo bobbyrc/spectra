@@ -4,6 +4,16 @@ import 'package:spectra_ui/spectra_ui.dart';
 
 import '../support/golden_harness.dart';
 
+/// The drawn outline: the box the border paints, not the TextField around it.
+Rect outlineOf(WidgetTester tester) => tester.getRect(
+  find.descendant(
+    of: find.byType(TextField),
+    matching: find.byWidgetPredicate(
+      (Widget w) => w.runtimeType.toString() == '_BorderContainer',
+    ),
+  ),
+);
+
 void main() {
   testWidgets('reports typing through onChanged', (tester) async {
     final changes = <String>[];
@@ -28,24 +38,22 @@ void main() {
   });
 
   for (final (String name, Size size) in <(String, Size)>[
-    ('desktop', const Size(1000, 800)),
+    ('desktop', const Size(1040, 680)),
     ('phone', const Size(390, 844)),
   ]) {
-    testWidgets('a single line is exactly the control height on $name', (
-      tester,
-    ) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        spectraHarness(child: const SpectraTextField(label: 'Nickname')),
-      );
-      final BuildContext context = tester.element(find.byType(TextField));
-      expect(
-        tester.getSize(find.byType(TextField)).height,
-        SpectraMetrics.controlHeight(context),
-      );
-    });
+    testWidgets(
+      'a single-line outline is exactly the control height on $name',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          spectraHarness(child: const SpectraTextField(label: 'Nickname')),
+        );
+        final BuildContext context = tester.element(find.byType(TextField));
+        expect(outlineOf(tester).height, SpectraMetrics.controlHeight(context));
+      },
+    );
   }
 
   testWidgets('a field with maxLines null grows as lines are added', (
@@ -144,7 +152,7 @@ void main() {
           ),
         ),
       );
-      final Rect box = tester.getRect(find.byType(TextField));
+      final Rect box = outlineOf(tester);
       final Rect save = tester.getRect(find.byKey(const Key('save')));
       expect(save.top, box.top);
       expect(save.bottom, box.bottom);
@@ -168,7 +176,7 @@ void main() {
         ),
       ),
     );
-    final Rect box = tester.getRect(find.byType(TextField));
+    final Rect box = outlineOf(tester);
     final BuildContext context = tester.element(find.byType(TextField));
     expect(box.height, greaterThan(SpectraMetrics.controlHeight(context)));
     final Rect line = tester.getRect(find.byType(EditableText));

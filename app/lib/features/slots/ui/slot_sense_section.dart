@@ -125,8 +125,12 @@ class _SlotSenseSectionState extends ConsumerState<SlotSenseSection> {
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {
               // Under 340 px for the whole group, the button drops below
-              // the field rather than squeezing it.
-              final bool stacked = c.maxWidth < 340 - 2 * SpectraSpacing.lg;
+              // the field rather than squeezing it. The threshold grows with
+              // the text scale, so large text stacks the button too.
+              final double textScale =
+                  MediaQuery.textScalerOf(context).scale(14) / 14;
+              final bool stacked =
+                  c.maxWidth < (340 - 2 * SpectraSpacing.lg) * textScale;
               if (stacked) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

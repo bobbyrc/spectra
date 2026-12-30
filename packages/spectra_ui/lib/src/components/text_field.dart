@@ -87,6 +87,8 @@ class SpectraTextField extends StatelessWidget {
     // borderStrong, not border: the outline is what makes the box read as a
     // field. A danger outline marks the error without relying on colour alone,
     // because the error text sits under the field.
+    final double bodyLine =
+        SpectraTypography.body.fontSize! * SpectraTypography.body.height!;
     final Color outline = errorText == null
         ? colors.borderStrong
         : colors.danger;
@@ -116,8 +118,14 @@ class SpectraTextField extends StatelessWidget {
         constraints: BoxConstraints(
           minHeight: SpectraMetrics.controlHeight(context),
         ),
-        contentPadding: const EdgeInsets.symmetric(
+        // The outline wraps the text plus this padding, so one line of unscaled
+        // body text plus the padding is exactly the control height. Large text
+        // then grows the box by itself.
+        contentPadding: EdgeInsets.symmetric(
           horizontal: SpectraSpacing.md,
+          vertical: maxLines == 1
+              ? (SpectraMetrics.controlHeight(context) - bodyLine) / 2
+              : 10,
         ),
         border: OutlineInputBorder(
           borderRadius: radius,
