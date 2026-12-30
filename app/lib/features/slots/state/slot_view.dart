@@ -67,11 +67,11 @@ List<SlotView> buildSlotViews(
 
 int? _colourFor(Slot slot, Map<SlotSide, SlotCardRecord> records) {
   final SlotCardRecord? hf = records[(slot: slot.index, sense: Sense.hf)];
-  if (hf != null && hf.type == slot.hfType && hf.nick == slot.hfNick) {
+  if (hf != null && recordMatches(hf, slot.hfType, slot.hfNick)) {
     return hf.color;
   }
   final SlotCardRecord? lf = records[(slot: slot.index, sense: Sense.lf)];
-  if (lf != null && lf.type == slot.lfType && lf.nick == slot.lfNick) {
+  if (lf != null && recordMatches(lf, slot.lfType, slot.lfNick)) {
     return lf.color;
   }
   return null;
