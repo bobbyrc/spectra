@@ -15,6 +15,7 @@ Rect outlineOf(WidgetTester tester) => tester.getRect(
 );
 
 void main() {
+  _liveRegionTest();
   testWidgets('reports typing through onChanged', (tester) async {
     final changes = <String>[];
     await tester.pumpWidget(
@@ -184,5 +185,29 @@ void main() {
     expect(line.center.dy, closeTo(box.center.dy, 1));
     final Rect save = tester.getRect(find.byKey(const Key('save')));
     expect(save.center.dy, closeTo(box.center.dy, 1));
+  });
+}
+
+void _liveRegionTest() {
+  testWidgets('the error line is a live region so it is announced', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 320,
+        child: const SpectraTextField(label: 'Name', errorText: 'Too long'),
+      ),
+    );
+    expect(
+      tester
+          .widgetList<Semantics>(
+            find.ancestor(
+              of: find.text('Too long'),
+              matching: find.byType(Semantics),
+            ),
+          )
+          .map((Semantics s) => s.properties.liveRegion),
+      contains(true),
+    );
   });
 }

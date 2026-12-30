@@ -12,7 +12,7 @@ class SpectraIconButton extends StatelessWidget {
     required this.glyph,
     required this.label,
     required this.onPressed,
-    this.size = 32,
+    this.size,
     this.iconSize = 18,
     this.color,
     super.key,
@@ -22,8 +22,9 @@ class SpectraIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// The square hit area and focus ring.
-  final double size;
+  /// The square hit area and focus ring. Null means touch size: 44 below the
+  /// wide breakpoint, 32 from it up (spec, "Controls are 36 high").
+  final double? size;
   final double iconSize;
 
   /// Defaults to `textSecondary`, the quiet colour of every chrome control.
@@ -32,12 +33,17 @@ class SpectraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SpectraTheme theme = SpectraTheme.of(context);
+    final double dimension =
+        size ??
+        (MediaQuery.sizeOf(context).width >= SpectraMetrics.wideBreakpoint
+            ? 32
+            : 44);
     return SpectraTappable(
       onTap: onPressed,
       semanticsLabel: label,
       borderRadius: BorderRadius.circular(SpectraMetrics.controlRadius),
       child: SizedBox.square(
-        dimension: size,
+        dimension: dimension,
         child: Center(
           child: SpectraIcon(
             glyph,

@@ -454,18 +454,21 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
                   ),
                 ),
                 Positioned(
-                  top: _stripStep * i + 12,
-                  right: 12,
+                  top: _stripStep * i + 4,
+                  right: 4,
                   child: SpectraIconButton(
                     key: Key('editSlot-${others[i].number}'),
                     glyph: SpectraGlyph.edit,
                     label: l10n.slotEditNumber(others[i].number),
                     onPressed: () => _open(context, others[i].index),
-                    size: 28,
                     iconSize: 14,
                     // The card's own ink, so the pencil reads on the strip.
                     color: others[i].isEnabled
-                        ? SpectraCardFace.ink
+                        ? SpectraCardFace.inkOn(
+                            others[i].color == null
+                                ? SpectraCardFace.unknownColor
+                                : Color(others[i].color!),
+                          )
                         : colors.textSecondary,
                   ),
                 ),

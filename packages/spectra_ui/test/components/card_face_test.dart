@@ -9,6 +9,7 @@ Widget _card(SpectraCardFace face, {double width = 240}) =>
     SizedBox(width: width, child: face);
 
 void main() {
+  _inkTests();
   testWidgets(
     'a 32-character name at 144 px and text scale 1.3 does not throw',
     (tester) async {
@@ -170,5 +171,76 @@ void main() {
     );
     expect(find.bySemanticsLabel('Plain, AB, EM410x'), findsOneWidget);
     expect(find.byType(SpectraTappable), findsNothing);
+  });
+}
+
+void _inkTests() {
+  test('the seven app colours keep the dark ink', () {
+    for (final int argb in <int>[
+      0xFF4C8DFF,
+      0xFF35C08A,
+      0xFFF5A524,
+      0xFFE5484D,
+      0xFF9B6BFF,
+      0xFF19B3C4,
+      0xFF8C8C99,
+    ]) {
+      expect(
+        SpectraCardFace.inkOn(Color(argb)),
+        SpectraCardFace.ink,
+        reason: '#${argb.toRadixString(16)}',
+      );
+    }
+  });
+
+  test('a dark card gets white ink', () {
+    expect(
+      SpectraCardFace.inkOn(const Color(0xFF1A2333)),
+      const Color(0xFFFFFFFF),
+    );
+  });
+
+  testWidgets('a stack face ends its name 44 px from the right edge', (
+    tester,
+  ) async {
+    const String name =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz0123456789';
+    await tester.pumpWidget(
+      spectraHarness(
+        width: 400,
+        child: const SizedBox(
+          width: 350,
+          child: SpectraCardFace(name: name, size: SpectraCardSize.stack),
+        ),
+      ),
+    );
+    final double gap =
+        tester.getRect(find.byType(SpectraCardFace)).right -
+        tester.getRect(find.text(name)).right;
+    expect(gap, closeTo(44, 0.5));
+  });
+
+  testWidgets('other sizes keep their own right padding', (tester) async {
+    const String name =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz0123456789';
+    for (final (SpectraCardSize size, double padding)
+        in <(SpectraCardSize, double)>[
+          (SpectraCardSize.small, 11),
+          (SpectraCardSize.medium, 16),
+        ]) {
+      await tester.pumpWidget(
+        spectraHarness(
+          width: 400,
+          child: SizedBox(
+            width: 350,
+            child: SpectraCardFace(name: name, size: size),
+          ),
+        ),
+      );
+      final double gap =
+          tester.getRect(find.byType(SpectraCardFace)).right -
+          tester.getRect(find.text(name)).right;
+      expect(gap, closeTo(padding, 0.5), reason: size.name);
+    }
   });
 }

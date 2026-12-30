@@ -84,7 +84,9 @@ class _SpectraSearchFieldState extends State<SpectraSearchField> {
         label: widget.label,
         textField: true,
         child: Container(
-          height: SpectraMetrics.controlHeight(context),
+          constraints: BoxConstraints(
+            minHeight: SpectraMetrics.controlHeight(context),
+          ),
           padding: EdgeInsets.fromLTRB(
             SpectraSpacing.md - inset,
             inset,

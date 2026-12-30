@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -13,6 +14,7 @@ const List<(String, String)> _six = <(String, String)>[
 ];
 
 void main() {
+  _touchTests();
   testWidgets('six segments in a 200 px box do not overflow', (tester) async {
     await tester.pumpWidget(
       spectraHarness(
@@ -68,5 +70,45 @@ void main() {
         isEnabled: true,
       ),
     );
+  });
+}
+
+void _touchTests() {
+  testWidgets('track is 44 on a phone and 36 wide, segments fill it', (
+    tester,
+  ) async {
+    for (final (double width, double expected) in <(double, double)>[
+      (390, 44),
+      (1040, 36),
+    ]) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        spectraHarness(
+          child: SpectraSegmentedControl<String>(
+            segments: _six,
+            selected: 'a',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SpectraSegmentedControl<String>)).height,
+        expected,
+        reason: 'width $width',
+      );
+      expect(
+        tester.getSize(find.bySemanticsLabel('Archive')).height,
+        expected - 6,
+        reason: 'segment fills the track minus its 3 px inset',
+      );
+      expect(
+        tester.getCenter(find.text('Archive')).dy,
+        closeTo(tester.getCenter(find.bySemanticsLabel('Archive')).dy, 0.5),
+        reason: 'label is centred in its segment',
+      );
+    }
   });
 }
