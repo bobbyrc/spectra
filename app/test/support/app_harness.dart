@@ -292,20 +292,6 @@ Future<void> openDevice(WidgetTester tester) async {
   await pumpFrames(tester);
 }
 
-/// Scrolls the open sub-page back to its title row. The title row (and the
-/// back button in it) scrolls away with the content, so a test that scrolled
-/// a long page must come back up before it taps back.
-Future<void> scrollSubPageToTop(WidgetTester tester) async {
-  final Finder scroll = find
-      .descendant(
-        of: find.byType(SpectraPage),
-        matching: find.byType(Scrollable),
-      )
-      .first;
-  tester.state<ScrollableState>(scroll).position.jumpTo(0);
-  await pumpFrames(tester);
-}
-
 /// One slot in the open slot picker, by its one-based number.
 Finder pickerSlot(int number) => find.descendant(
   of: find.byType(SlotPicker),

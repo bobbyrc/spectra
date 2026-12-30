@@ -55,10 +55,17 @@ class DashboardPage extends ConsumerWidget {
       title: title,
       subtitle: subtitle,
       children: <Widget>[
-        if (status is! SessionReady)
-          const SpectraStatusChip.connection(
-            SpectraConnectionStatus.connecting,
+        if (status is! SessionReady) ...<Widget>[
+          // SpectraPage stretches its children, so the chip is aligned back
+          // to its own width.
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SpectraStatusChip.connection(
+              SpectraConnectionStatus.connecting,
+            ),
           ),
+          const SizedBox(height: SpectraSpacing.md),
+        ],
         const DeviceSlotLights(),
         const SizedBox(height: SpectraSpacing.xl),
         SpectraGroup(
@@ -81,7 +88,6 @@ class DashboardPage extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: SpectraSpacing.md),
         SpectraDisclosure(
           summary: Text(l10n.commonDetails),
           detail: SpectraFieldList(

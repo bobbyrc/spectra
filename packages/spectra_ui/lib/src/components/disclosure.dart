@@ -68,9 +68,16 @@ class _SpectraDisclosureState extends State<SpectraDisclosure> {
               SizedBox(
                 width: SpectraDisclosure.minTargetSize,
                 height: SpectraDisclosure.minTargetSize,
-                child: SpectraIcon(
-                  _expanded ? SpectraGlyph.chevronUp : SpectraGlyph.chevronDown,
-                  color: theme.colors.textSecondary,
+                // Right-aligned in the 48 box so the glyph's edge lines up
+                // with the row's edge; the box keeps the 48 tap target.
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SpectraIcon(
+                    _expanded
+                        ? SpectraGlyph.chevronUp
+                        : SpectraGlyph.chevronDown,
+                    color: theme.colors.textSecondary,
+                  ),
                 ),
               ),
             ],

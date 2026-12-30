@@ -50,6 +50,7 @@ class SpectraListTile extends StatelessWidget {
               const SizedBox(width: SpectraSpacing.md),
             ],
             Expanded(
+              flex: value == null ? 1 : 3,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +73,8 @@ class SpectraListTile extends StatelessWidget {
             ),
             if (value != null) ...<Widget>[
               const SizedBox(width: SpectraSpacing.md),
-              Flexible(
+              Expanded(
+                flex: 2,
                 child: Text(
                   value!,
                   maxLines: 1,
