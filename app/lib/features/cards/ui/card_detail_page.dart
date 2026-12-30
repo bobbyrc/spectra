@@ -88,7 +88,7 @@ class CardDetailPage extends ConsumerWidget {
         id: id,
         state: value,
         loading: value.busy,
-        onDelete: () => _confirmDelete(context, editor),
+        onDelete: () => _confirmDelete(context, ref, editor),
         onEditDetails: () => _editDetails(context, ref, editor),
         onLoadToSlot: () => loadCardToSlot(
           context,
@@ -108,7 +108,7 @@ class CardDetailPage extends ConsumerWidget {
         // bytes the user was throwing away.
         onRetry: () => unawaited(switch (value.failedOp) {
           CardEditOp.discard => editor.discard(),
-          CardEditOp.delete => editor.deleteCard(),
+          CardEditOp.delete => _deleteAndLeave(context, ref, editor),
           CardEditOp.refresh => editor.refreshDetails(),
           CardEditOp.save || null => editor.save(),
         }),
@@ -118,12 +118,19 @@ class CardDetailPage extends ConsumerWidget {
         variant: SpectraButtonVariant.secondary,
         onAction: () => unawaited(editor.discard()),
       ),
-      _ when async.hasValue => SpectraCard(
-        child: Text(
-          l10n.cardsDetailNotFound,
-          style: cardBodyStyle(context, secondary: true),
-        ),
-      ),
+      // A deleted card's page is already leaving (its route is no longer
+      // current), and its exit animation still builds this branch: an empty
+      // box there, not the notice, so "not found" never flashes after a
+      // delete.
+      _ when async.hasValue =>
+        (ModalRoute.of(context)?.isCurrent ?? true)
+            ? SpectraCard(
+                child: Text(
+                  l10n.cardsDetailNotFound,
+                  style: cardBodyStyle(context, secondary: true),
+                ),
+              )
+            : const SizedBox.shrink(),
       _ => const Center(child: CircularProgressIndicator()),
     };
 
@@ -192,9 +199,12 @@ class CardDetailPage extends ConsumerWidget {
     await editor.refreshDetails();
   }
 
-  Future<void> _confirmDelete(BuildContext context, CardEditor editor) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    CardEditor editor,
+  ) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final GoRouter router = GoRouter.of(context);
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.cardsDetailDeleteTitle,
@@ -213,11 +223,25 @@ class CardDetailPage extends ConsumerWidget {
       ],
     );
     if (confirmed != true) return;
-    // Navigate away first: `deleteCard` sets the working state to null,
-    // which this page renders as "not found" for a frame if it is still
-    // mounted to see it. Leaving first means nobody sees that flash.
-    router.go(AppRoutes.cards);
+    await _deleteAndLeave(context, ref, editor);
+  }
+
+  /// Deletes the card, then leaves for the library only if it is gone. A
+  /// failed delete keeps this page, so its ProblemView can offer Try again;
+  /// that action runs this same helper, so a retry that works leaves too.
+  ///
+  /// Leaving after the await cannot flash "not found": `deleteCard` and the
+  /// `go` run in one continuation, before the next frame is drawn.
+  Future<void> _deleteAndLeave(
+    BuildContext context,
+    WidgetRef ref,
+    CardEditor editor,
+  ) async {
+    final GoRouter router = GoRouter.of(context);
     await editor.deleteCard();
+    if (!context.mounted) return;
+    final AsyncValue<CardEditState?> after = ref.read(cardEditorProvider(id));
+    if (after.hasValue && after.value == null) router.go(AppRoutes.cards);
   }
 }
 
