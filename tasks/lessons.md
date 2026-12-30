@@ -481,3 +481,16 @@ dated entry per lesson; keep each one actionable.
   tasks landing in the same phase. Pin their installation explicitly in the
   workflow (`choco install innosetup`, `apt-get install libfuse2`) instead
   of assuming the image still carries them.
+
+## Picking v1 back up (2026-12-30)
+
+- **Launch the built macOS app with `open` before calling it working.** A
+  binary started from a terminal (all of CI, `flutter run`) borrows the
+  terminal's privacy permissions; started normally, a missing
+  `NSBluetoothAlwaysUsageDescription` killed the app on launch.
+- **A macOS integration test needs a visible window.** Behind another window
+  Flutter stops drawing frames and the test waits forever at `+0`. Bring the
+  window forward before suspecting the code.
+- **A failed macOS integration test can leave `flutter test` running.** The
+  cards and load-to-slot "hangs" were taps on a button below an 800x600
+  window. Read the log for the first failed tap instead of waiting.

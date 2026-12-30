@@ -85,6 +85,8 @@ void main() {
     expect(find.text('DEADBEEF'), findsOneWidget);
 
     // 2. Save.
+    await tester.ensureVisible(find.text('Save to library'));
+    await pumpFrames(tester);
     await tester.tap(find.text('Save to library'));
     await pumpFrames(tester);
     await tester.enterText(
@@ -141,7 +143,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(SpectraBottomSheet),
-        matching: find.text('Import'),
+        matching: find.widgetWithText(SpectraButton, 'Import cards'),
       ),
     );
     await pumpFrames(tester, count: 30);

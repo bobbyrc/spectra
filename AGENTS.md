@@ -203,10 +203,10 @@ for the user to run. The LICENSE choice and the twelve signing secrets in
 `docs/RELEASING.md` are the user's to make — no agent chooses a license or
 holds a signing credential. Open backlog, not blocking v1:
 
-- The Phase 7 integration twin `app/integration_test/
-  load_to_slot_flow_test.dart` is committed `skip: true` — it hung on the
-  real engine twice. The widget-test flow is the enforced gate; the twin
-  stays as a documented gap until someone can reproduce the hang.
+- Firmware update cannot load a downloaded package on macOS: the screen takes
+  a typed path, and the app sandbox lets the app see a file outside its
+  container but not read it. Needs a native file dialog (`file_selector`) or a
+  file entitlement; both reverse the "No `file_selector`" decision.
 - `DfuOrchestrator._find`'s reboot-wait deadline is wall-clock
   (`DateTime.now()`), not `package:clock`-injected, so it cannot be driven
   by a virtual clock in a test.
