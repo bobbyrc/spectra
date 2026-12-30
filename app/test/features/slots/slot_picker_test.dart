@@ -48,7 +48,11 @@ void main() {
     final BuildContext context = tester.element(find.byType(SlotsPage));
     final Future<int?> pending = showSlotPicker(context);
     await pumpFrames(tester);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     expect(await pending, isNull);
   });
@@ -80,7 +84,11 @@ void main() {
     expect(sheetTileWidgets.first.onTap, isNotNull);
     expect(sheetTileWidgets.elementAt(1).onTap, isNull);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     await pending;
   });
@@ -98,7 +106,11 @@ void main() {
 
       expect(find.text('Connect a device to see its slots.'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+        ),
+      );
       await pumpFrames(tester);
       await pending;
     },
@@ -137,7 +149,11 @@ void main() {
       reason: 'unselectable is this caller\'s restriction, not the slot\'s',
     );
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     await pending;
   });

@@ -26,6 +26,7 @@ class SpectraTappable extends StatefulWidget {
     this.behavior = HitTestBehavior.opaque,
     this.borderRadius,
     this.expanded,
+    this.selected,
     this.focusNode,
     this.autofocus = false,
     super.key,
@@ -54,6 +55,10 @@ class SpectraTappable extends StatefulWidget {
   /// Announces the target as expandable and says which way it currently
   /// sits. Null leaves the node without an expanded state.
   final bool? expanded;
+
+  /// Announces the target as selected (a segment or a chosen card). Null
+  /// leaves the node without a selected state.
+  final bool? selected;
 
   final FocusNode? focusNode;
   final bool autofocus;
@@ -107,6 +112,7 @@ class _SpectraTappableState extends State<SpectraTappable> {
         enabled: _active,
         label: widget.semanticsLabel,
         expanded: widget.expanded,
+        selected: widget.selected,
         onTap: _active ? _handleTap : null,
         child: FocusableActionDetector(
           enabled: _active,

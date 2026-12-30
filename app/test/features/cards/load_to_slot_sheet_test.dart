@@ -125,7 +125,11 @@ void main() {
     );
     await pumpFrames(tester);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     expect(await pending, isNull);
 
@@ -158,7 +162,11 @@ void main() {
       await pumpFrames(tester);
       expect(_inSheet(find.text('Load')), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+        ),
+      );
       await pumpFrames(tester);
       await pending;
     },
@@ -274,7 +282,13 @@ void main() {
     final List<SlotView> views = readProvider(tester, slotViewsProvider);
     expect(views[5].slot.hfType, TagType.undefined);
 
-    await tester.tap(_inSheet(find.byIcon(Icons.close)));
+    await tester.tap(
+      _inSheet(
+        find.byWidgetPredicate(
+          (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+        ),
+      ),
+    );
     await pumpFrames(tester);
     expect(await pending, isNull);
   });
@@ -312,7 +326,11 @@ void main() {
     expect(_inSheet(find.text('Loaded into slot 4.')), findsNothing);
     expect(_inSheet(find.text('Load')), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     expect(await second, isNull);
   });
@@ -371,7 +389,13 @@ void main() {
       // `PopScope(canPop: !state.busy)` refuses while busy — a slot caught
       // between `resetToDefault` and the data write is worse than a slot
       // the user waited two seconds for.
-      await tester.tap(_inSheet(find.byIcon(Icons.close)));
+      await tester.tap(
+        _inSheet(
+          find.byWidgetPredicate(
+            (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+          ),
+        ),
+      );
       await pumpFrames(tester);
       expect(find.byType(SpectraBottomSheet), findsOneWidget);
 
