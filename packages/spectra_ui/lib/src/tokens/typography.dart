@@ -50,6 +50,16 @@ abstract final class SpectraTypography {
     fontFeatures: _figures,
   );
 
+  /// The heaviest face in the app: card names and the brand. A getter of its
+  /// own because each bundled weight is a separate font family, so
+  /// `copyWith(fontWeight:)` on another style would keep that style's file.
+  static TextStyle get strong => GoogleFonts.geist(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w600,
+    fontFeatures: _figures,
+  );
+
   static TextStyle get bodySmall => GoogleFonts.geist(
     fontSize: 13,
     height: 20 / 13,

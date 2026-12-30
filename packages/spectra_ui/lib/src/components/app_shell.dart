@@ -91,9 +91,8 @@ class SpectraAppShell extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
                           child: Text(
                             brand,
-                            style: SpectraTypography.body.copyWith(
+                            style: SpectraTypography.strong.copyWith(
                               fontSize: 16,
-                              fontWeight: FontWeight.w600,
                               color: theme.colors.textPrimary,
                             ),
                           ),
@@ -151,10 +150,11 @@ class SpectraAppShell extends StatelessWidget {
                     destination.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SpectraTypography.body.copyWith(
-                      color: color,
-                      fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                    ),
+                    style:
+                        (selected
+                                ? SpectraTypography.label
+                                : SpectraTypography.body)
+                            .copyWith(color: color),
                   ),
                 ),
               ],
