@@ -46,10 +46,16 @@ class SpectraIcon extends StatelessWidget {
         color ??
         IconTheme.of(context).color ??
         SpectraTheme.of(context).colors.textPrimary;
+    // Center with factors of 1 keeps the glyph at its own size under tight
+    // constraints (a 44 px box), as Material's Icon does.
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: CustomPaint(painter: _GlyphPainter(glyph, ink)),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: _GlyphPainter(glyph, ink),
+        ),
       ),
     );
   }

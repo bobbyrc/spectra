@@ -64,4 +64,55 @@ void main() {
     await tester.pumpWidget(spectraHarness(child: c));
     expect(paintOf(c).painter!.shouldRepaint(first), isTrue);
   });
+
+  testWidgets('inside a tight 44 px box the glyph stays 18 px and centred', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        child: const SizedBox(
+          width: 44,
+          height: 44,
+          child: SpectraIcon(SpectraGlyph.close),
+        ),
+      ),
+    );
+    final Finder paint = find.descendant(
+      of: find.byType(SpectraIcon),
+      matching: find.byType(CustomPaint),
+    );
+    expect(tester.getSize(paint), const Size(18, 18));
+    expect(
+      tester.getCenter(paint),
+      tester.getCenter(
+        find.byWidgetPredicate(
+          (Widget w) => w is SizedBox && w.width == 44 && w.height == 44,
+        ),
+      ),
+    );
+  });
+
+  testWidgets('with loose constraints the icon measures 18 px', (tester) async {
+    await tester.pumpWidget(
+      spectraHarness(
+        child: const Align(
+          alignment: Alignment.topLeft,
+          child: SpectraIcon(SpectraGlyph.close),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(SpectraIcon)), const Size(18, 18));
+  });
+
+  testWidgets('an uncoloured icon takes textPrimary of the app theme', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      spectraHarness(child: const SpectraIcon(SpectraGlyph.check)),
+    );
+    final IconThemeData ambient = IconTheme.of(
+      tester.element(find.byType(SpectraIcon)),
+    );
+    expect(ambient.color, SpectraColors.light.textPrimary);
+  });
 }

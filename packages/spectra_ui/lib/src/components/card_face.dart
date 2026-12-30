@@ -405,21 +405,22 @@ class _HighlightPainter extends CustomPainter {
 
   final double radius;
 
+  // The card minus itself shifted down 1 px: only the top edge survives, and
+  // it thins out around the corners (CSS inset 0 1px 0 rgba(255,255,255,.28)).
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height / 2));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(0.5),
-        Radius.circular(radius),
+    final Path card = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+    canvas.drawPath(
+      Path.combine(
+        PathOperation.difference,
+        card,
+        card.shift(const Offset(0, 1)),
       ),
-      Paint()
-        ..color = const Color(0x47FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
+      Paint()..color = const Color(0x47FFFFFF),
     );
-    canvas.restore();
   }
 
   @override
