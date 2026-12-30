@@ -51,6 +51,15 @@ void main() {
     expect(plist, contains('NSBluetoothPeripheralUsageDescription'));
   });
 
+  // Without it macOS kills the app on launch, but only when started from
+  // Finder or `open`: a terminal-launched binary (all of CI) survives.
+  test('macOS declares the Bluetooth usage string', () {
+    expect(
+      read('app/macos/Runner/Info.plist'),
+      contains('NSBluetoothAlwaysUsageDescription'),
+    );
+  });
+
   test('macOS entitles Bluetooth and serial in both configurations', () {
     for (final name in const ['DebugProfile', 'Release']) {
       final ents = read('app/macos/Runner/$name.entitlements');
