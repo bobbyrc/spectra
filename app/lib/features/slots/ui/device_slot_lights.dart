@@ -6,9 +6,10 @@ import '../../../l10n/app_localizations.dart';
 import '../state/slot_view.dart';
 import '../state/slot_views_provider.dart';
 
-/// The eight slot colours as one row of lights, with the live slot full
-/// strength. Empty and off slots are dark; a filled slot whose colour the
-/// app does not know is grey (spec 7.4).
+/// The eight slot colours as one row of lights, with the live slot at full
+/// strength. Only an EMPTY slot is dark. A filled slot keeps its colour when
+/// it is switched off (the light shows it dimmed), and a filled slot whose
+/// colour the app does not know is grey.
 class DeviceSlotLights extends ConsumerWidget {
   const DeviceSlotLights({super.key});
 
@@ -19,7 +20,7 @@ class DeviceSlotLights extends ConsumerWidget {
 
     final List<Color?> colors = <Color?>[
       for (final view in views)
-        view.isEmpty || !view.isEnabled
+        view.isEmpty
             ? null
             : view.color == null
             ? SpectraCardFace.unknownColor

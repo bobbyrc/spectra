@@ -40,7 +40,7 @@ class DeviceFooter extends ConsumerWidget {
             color: theme.colors.textMuted,
           ),
         ),
-        const SizedBox(height: SpectraSpacing.md),
+        const SizedBox(height: 10),
         const DeviceSlotLights(),
       ],
     );

@@ -72,14 +72,16 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     final bool connecting = _attemptStarted && connect.isLoading;
 
     final SpectraTheme theme = SpectraTheme.of(context);
-    final bool wide = MediaQuery.sizeOf(context).width >= 760;
+    final double width = MediaQuery.sizeOf(context).width;
+    final bool wide = width >= SpectraMetrics.wideBreakpoint;
+    final double side = width < 480 ? 20 : 24;
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            SpectraSpacing.xl,
+            side,
             wide ? 72 : SpectraSpacing.xl,
-            SpectraSpacing.xl,
+            side,
             SpectraSpacing.xl,
           ),
           children: <Widget>[
@@ -115,8 +117,10 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                       ),
                     ),
                     const SizedBox(height: SpectraSpacing.xl),
-                    if (connecting)
+                    if (connecting) ...<Widget>[
                       SpectraProgressIndicator(label: l10n.connectConnecting),
+                      const SizedBox(height: SpectraSpacing.lg),
+                    ],
                     if (problem != null)
                       Padding(
                         padding: const EdgeInsets.only(
@@ -172,7 +176,6 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: SpectraSpacing.lg),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: SpectraButton(

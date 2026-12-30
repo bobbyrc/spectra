@@ -118,7 +118,6 @@ void main() {
     await pumpFrames(tester);
 
     // Quick emulate: a fresh read, straight into a slot, no save first.
-    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     await tester.tap(find.text('Read a card'));

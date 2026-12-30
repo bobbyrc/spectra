@@ -108,7 +108,6 @@ void main() {
     ]);
 
     // 4. Import the reference-app fixture: back to the library, then Import.
-    await scrollSubPageToTop(tester);
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
     await tester.tap(find.text('Import'));
