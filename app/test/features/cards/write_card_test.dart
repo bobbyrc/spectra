@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
@@ -636,6 +637,39 @@ void main() {
   });
 
   group('the sheet', () {
+    testWidgetsApp(
+      'has no card inside it and keeps its sector-key row in a group',
+      (tester) async {
+        await openWriter(tester);
+        final BuildContext context = tester.element(
+          find.byType(SpectraAppShell),
+        );
+        unawaited(
+          showWriteToCardSheet(
+            context,
+            type: TagType.mifare1k,
+            bytes: _withDataFill(classic1kFilled(), 0x66),
+            name: 'Office badge',
+          ),
+        );
+        await pumpFrames(tester);
+        expect(
+          find.descendant(
+            of: find.byType(SpectraBottomSheet),
+            matching: find.byType(SpectraCard),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.ancestor(
+            of: find.text('Also write sector keys and access bits'),
+            matching: find.byType(SpectraGroup),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgetsApp('warns, writes and summarises', (tester) async {
       await openWriter(tester);
       final BuildContext context = tester.element(find.byType(SpectraAppShell));

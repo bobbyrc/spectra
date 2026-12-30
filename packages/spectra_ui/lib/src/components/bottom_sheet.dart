@@ -81,13 +81,16 @@ class SpectraBottomSheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(SpectraSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // The 48 px tap box puts the title's centre 36 px down, and the
+            // painted glyph (15 px in from the box) lines up with the content's
+            // right edge, 24 px in: the header's right padding is 24 - 15 = 9.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(SpectraSpacing.xl, 12, 9, 0),
+              child: Row(
                 children: <Widget>[
                   Expanded(
                     child: Text(
@@ -112,11 +115,21 @@ class SpectraBottomSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: SpectraSpacing.lg),
-              // Taller content scrolls inside the sheet instead of overflowing.
-              Flexible(child: SingleChildScrollView(child: child)),
-            ],
-          ),
+            ),
+            const SizedBox(height: SpectraSpacing.sm),
+            // Taller content scrolls inside the sheet instead of overflowing.
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  SpectraSpacing.xl,
+                  0,
+                  SpectraSpacing.xl,
+                  SpectraSpacing.xl,
+                ),
+                child: SingleChildScrollView(child: child),
+              ),
+            ),
+          ],
         ),
       ),
     );

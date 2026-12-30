@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/features/cards/cards.dart';
+import 'package:spectra/features/cards/ui/card_face_frame.dart';
 import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -35,8 +36,12 @@ FakeDevice deviceWithPartlyLockedCard() {
   return FakeDevice(firmware: firmware);
 }
 
-Future<void> openRead(WidgetTester tester, FakeDevice device) async {
-  useDesktopSurface(tester);
+Future<void> openRead(
+  WidgetTester tester,
+  FakeDevice device, {
+  Size size = const Size(1200, 1600),
+}) async {
+  useDesktopSurface(tester, size: size);
   await pumpTestApp(tester, transport: (_) => device);
   await connectToEmulator(tester);
   await tester.tap(find.text('Cards').last);
@@ -71,6 +76,54 @@ void main() {
       find.byType(SpectraProgressIndicator),
       findsNothing,
       reason: 'the read is over',
+    );
+  });
+
+  testWidgetsApp(
+    'the result face fills a phone and is 304 px on a wide window',
+    (tester) async {
+      await openRead(tester, deviceWithCard(), size: const Size(390, 844));
+      await tester.tap(find.text('Scan high frequency'));
+      await pumpFrames(tester, count: 40);
+      final Finder face = find.descendant(
+        of: find.byType(CardFaceFrame),
+        matching: find.byType(SpectraCardFace),
+      );
+      expect(
+        tester.getSize(face).width,
+        tester.getSize(find.byType(CardFaceFrame)).width,
+      );
+      expect(tester.getSize(face).width, greaterThan(304));
+    },
+  );
+
+  testWidgetsApp('the result face is 304 px on an 800 px window', (
+    tester,
+  ) async {
+    await openRead(tester, deviceWithCard(), size: const Size(800, 600));
+    await tester.tap(find.text('Scan high frequency'));
+    await pumpFrames(tester, count: 40);
+    final Finder face = find.descendant(
+      of: find.byType(CardFaceFrame),
+      matching: find.byType(SpectraCardFace),
+    );
+    expect(tester.getSize(face).width, 304);
+  });
+
+  testWidgetsApp('the key row keeps its Change button 6 px inside the row', (
+    tester,
+  ) async {
+    await openRead(tester, deviceWithCard());
+    expect(
+      find.ancestor(
+        of: find.widgetWithText(SpectraButton, 'Change'),
+        matching: find.byWidgetPredicate(
+          (Widget w) =>
+              w is Padding &&
+              w.padding == const EdgeInsets.symmetric(vertical: 6),
+        ),
+      ),
+      findsOneWidget,
     );
   });
 

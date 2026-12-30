@@ -196,6 +196,94 @@ void main() {
     );
   });
 
+  /// Taps the detail page's Delete and confirms it in the dialog.
+  const String l10nNotFound = 'That card is not in the library.';
+
+  Future<void> confirmDeleteOnDetail(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Delete'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Delete'));
+    await pumpFrames(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SpectraDialog),
+        matching: find.text('Delete'),
+      ),
+    );
+  }
+
+  testWidgetsApp('a failed delete from the detail page stays on the card', (
+    tester,
+  ) async {
+    final _FlakySavedCardsRepository repo = _FlakySavedCardsRepository(
+      InMemorySavedCardsRepository(),
+    );
+    final String id = await seedAndOpen(
+      tester,
+      extraOverrides: <Override>[
+        savedCardsRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.failNextDelete = true;
+    await confirmDeleteOnDetail(tester);
+    await pumpFrames(tester, count: 20);
+
+    expect(find.byType(CardsPage), findsNothing);
+    expect(find.byType(CardDetailPage), findsOneWidget);
+    expect(find.byType(ProblemView), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(await repo.byId(id), isNotNull);
+  });
+
+  testWidgetsApp('Try again after a failed delete leaves for the cards page', (
+    tester,
+  ) async {
+    final _FlakySavedCardsRepository repo = _FlakySavedCardsRepository(
+      InMemorySavedCardsRepository(),
+    );
+    final String id = await seedAndOpen(
+      tester,
+      extraOverrides: <Override>[
+        savedCardsRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    repo.failNextDelete = true;
+    await confirmDeleteOnDetail(tester);
+    await pumpFrames(tester, count: 20);
+
+    await tester.ensureVisible(find.text('Try again'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Try again'));
+    await pumpFrames(tester, count: 20);
+
+    expect(find.byType(CardsPage), findsOneWidget);
+    expect(await repo.byId(id), isNull);
+  });
+
+  testWidgetsApp('no frame after a confirmed delete shows not-found', (
+    tester,
+  ) async {
+    await seedAndOpen(tester);
+    await tester.ensureVisible(find.text('Delete'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Delete'));
+    await pumpFrames(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SpectraDialog),
+        matching: find.text('Delete'),
+      ),
+    );
+
+    // One frame at a time, from the confirm tap until the cards page is up.
+    for (var frame = 0; frame < 60; frame++) {
+      await tester.pump();
+      expect(find.text(l10nNotFound), findsNothing, reason: 'frame $frame');
+      if (find.byType(CardsPage).evaluate().isNotEmpty) break;
+    }
+    expect(find.byType(CardsPage), findsOneWidget);
+  });
+
   testWidgetsApp('an unknown id renders the not-found state', (tester) async {
     useDesktopSurface(tester);
     await pumpTestApp(tester, transport: (_) => FakeDevice());
