@@ -59,7 +59,7 @@
 
 ### Task 2: New components (`spectra_ui`)
 
-**Files:** Create `packages/spectra_ui/lib/src/components/{icon,icon_button,card_face,slot_lights,segmented_control,page,group,field_list,search_field}.dart` with a behaviour test each and one golden file per: card_face, slot_lights, controls (segmented, search, icon button), page and group. Rewrite `app_shell.dart`, `destination.dart`; extend `hex_viewer.dart`. Export all from `lib/spectra_ui.dart`. Replace every `Icon(Icons.…)` in `packages/spectra_ui/lib`. Minimal call-site fixes in `app/lib/core/routing/{app_sections,shell_scaffold}.dart` and the gallery so everything compiles. `slot_tile.dart` stays until Task 9.
+**Files:** Create `packages/spectra_ui/lib/src/components/{icon,icon_button,card_face,slot_lights,segmented_control,page,group,field_list,search_field}.dart` with a behaviour test each and one golden file per: card_face, slot_lights, controls (segmented, search, icon button), page and group. Rewrite `app_shell.dart`, `destination.dart`; extend `hex_viewer.dart`. Export all from `lib/spectra_ui.dart`. Replace every `Icon(Icons.…)` in `packages/spectra_ui/lib`. Minimal call-site fixes in `app/lib/core/routing/{app_sections,shell_scaffold}.dart` and the gallery so everything compiles. `slot_tile.dart` stays until Task 8.
 
 **Consumes:** Task 1.
 
