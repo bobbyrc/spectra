@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../features/cards/cards.dart';
 import '../../features/dashboard/dashboard.dart';
@@ -19,14 +20,12 @@ final class AppSection {
     required this.label,
     required this.icon,
     required this.builder,
-    this.selectedIcon,
     this.subRoutes = const <RouteBase>[],
   });
 
   final String path;
   final String Function(AppLocalizations l10n) label;
-  final IconData icon;
-  final IconData? selectedIcon;
+  final SpectraGlyph icon;
   final Widget Function(BuildContext context, GoRouterState state) builder;
 
   /// Deep routes that push on top of this tab (spec 7.2).
@@ -37,15 +36,13 @@ final List<AppSection> appSections = <AppSection>[
   AppSection(
     path: AppRoutes.device,
     label: (l10n) => l10n.navDevice,
-    icon: Icons.memory_outlined,
-    selectedIcon: Icons.memory,
+    icon: SpectraGlyph.device,
     builder: (context, state) => const DashboardPage(),
   ),
   AppSection(
     path: AppRoutes.slots,
     label: (l10n) => l10n.navSlots,
-    icon: Icons.dashboard_outlined,
-    selectedIcon: Icons.dashboard,
+    icon: SpectraGlyph.slots,
     builder: (context, state) => const SlotsPage(),
     subRoutes: <RouteBase>[
       GoRoute(
@@ -61,8 +58,7 @@ final List<AppSection> appSections = <AppSection>[
   AppSection(
     path: AppRoutes.cards,
     label: (l10n) => l10n.navCards,
-    icon: Icons.style_outlined,
-    selectedIcon: Icons.style,
+    icon: SpectraGlyph.cards,
     builder: (context, state) => const CardsPage(),
     subRoutes: <RouteBase>[
       // `read` is listed before `:id`: go_router matches sub-routes in list
@@ -80,8 +76,7 @@ final List<AppSection> appSections = <AppSection>[
   AppSection(
     path: AppRoutes.tools,
     label: (l10n) => l10n.navTools,
-    icon: Icons.build_outlined,
-    selectedIcon: Icons.build,
+    icon: SpectraGlyph.tools,
     builder: (context, state) => const ToolsPage(),
     subRoutes: <RouteBase>[
       GoRoute(
@@ -110,8 +105,7 @@ final List<AppSection> appSections = <AppSection>[
   AppSection(
     path: AppRoutes.settings,
     label: (l10n) => l10n.navSettings,
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings,
+    icon: SpectraGlyph.settings,
     builder: (context, state) => const SettingsPage(),
   ),
 ];

@@ -20,19 +20,14 @@ GoRouter buildGalleryRouter() {
             (GalleryEntry e) => e.path == state.uri.path,
           );
           return SpectraAppShell(
+            brand: 'Spectra UI', // l10n-exempt: gallery only, not shipped
             destinations: <SpectraDestination>[
               for (final GalleryEntry e in galleryEntries)
-                SpectraDestination(
-                  label: e.title,
-                  icon: Icons.widgets_outlined,
-                ),
+                SpectraDestination(label: e.title, icon: SpectraGlyph.document),
             ],
             selectedIndex: index < 0 ? 0 : index,
             onDestinationSelected: (int i) =>
                 GoRouter.of(context).go(galleryEntries[i].path),
-            title: index < 0
-                ? galleryEntries.first.title
-                : galleryEntries[index].title,
             child: child,
           );
         },

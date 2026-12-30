@@ -17,18 +17,14 @@ class ShellScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return SpectraAppShell(
+      brand: l10n.appTitle,
       destinations: <SpectraDestination>[
         for (final AppSection section in appSections)
-          SpectraDestination(
-            label: section.label(l10n),
-            icon: section.icon,
-            selectedIcon: section.selectedIcon,
-          ),
+          SpectraDestination(label: section.label(l10n), icon: section.icon),
       ],
       selectedIndex: navigationShell.currentIndex,
       onDestinationSelected: (int index) =>
           navigationShell.goBranch(index, initialLocation: false),
-      title: appSections[navigationShell.currentIndex].label(l10n),
       child: navigationShell,
     );
   }
