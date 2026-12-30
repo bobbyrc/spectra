@@ -6,6 +6,7 @@ import '../tokens/color_scheme.dart';
 import '../tokens/metrics.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
+import 'icon.dart';
 import 'tappable.dart';
 
 /// A titled modal sheet. [show] presents it and returns the popped value.
@@ -103,8 +104,8 @@ class SpectraBottomSheet extends StatelessWidget {
                     child: SizedBox(
                       width: minTargetSize,
                       height: minTargetSize,
-                      child: Icon(
-                        Icons.close,
+                      child: SpectraIcon(
+                        SpectraGlyph.close,
                         color: theme.colors.textSecondary,
                       ),
                     ),

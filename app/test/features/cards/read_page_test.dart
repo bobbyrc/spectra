@@ -100,7 +100,11 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
   });
 
@@ -114,7 +118,11 @@ void main() {
     await pumpFrames(tester);
 
     expect(find.textContaining('could not be read'), findsNothing);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
   });
 

@@ -103,7 +103,11 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     expect(await pending, isNull);
   });
@@ -141,7 +145,11 @@ void main() {
     final BuildContext context = tester.element(find.byType(CardsPage));
     final Future<SavedCard?> pending = showCardPicker(context);
     await pumpFrames(tester);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     expect(await pending, isNull);
   });
@@ -176,7 +184,11 @@ void main() {
       isNull,
     );
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     await pending;
   });
@@ -195,7 +207,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+      ),
+    );
     await pumpFrames(tester);
     await pending;
   });

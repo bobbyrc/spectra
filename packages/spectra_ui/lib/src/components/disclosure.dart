@@ -5,6 +5,7 @@ import '../../l10n/spectra_ui_localizations.dart';
 import '../theme/spectra_theme.dart';
 import '../tokens/motion.dart';
 import '../tokens/spacing.dart';
+import 'icon.dart';
 import 'tappable.dart';
 
 /// A summary row that expands to expert detail: the progressive-disclosure
@@ -67,8 +68,8 @@ class _SpectraDisclosureState extends State<SpectraDisclosure> {
               SizedBox(
                 width: SpectraDisclosure.minTargetSize,
                 height: SpectraDisclosure.minTargetSize,
-                child: Icon(
-                  _expanded ? Icons.expand_less : Icons.expand_more,
+                child: SpectraIcon(
+                  _expanded ? SpectraGlyph.chevronUp : SpectraGlyph.chevronDown,
                   color: theme.colors.textSecondary,
                 ),
               ),

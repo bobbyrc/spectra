@@ -733,7 +733,9 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(SpectraBottomSheet),
-          matching: find.byIcon(Icons.close),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+          ),
         ),
       );
       await pumpFrames(tester);
@@ -981,7 +983,13 @@ void main() {
       expect(_inSheet(find.byType(Switch)), findsNothing);
       expect(_inSheet(find.text('Write')), findsOneWidget);
 
-      await tester.tap(_inSheet(find.byIcon(Icons.close)));
+      await tester.tap(
+        _inSheet(
+          find.byWidgetPredicate(
+            (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+          ),
+        ),
+      );
       await pumpFrames(tester);
       expect(await pending, isNull);
     });
@@ -1011,7 +1019,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(_inSheet(find.byIcon(Icons.close)));
+      await tester.tap(
+        _inSheet(
+          find.byWidgetPredicate(
+            (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+          ),
+        ),
+      );
       await pumpFrames(tester);
       expect(await pending, isNull);
     });
@@ -1038,7 +1052,13 @@ void main() {
         ),
         findsNothing,
       );
-      await tester.tap(_inSheet(find.byIcon(Icons.close)));
+      await tester.tap(
+        _inSheet(
+          find.byWidgetPredicate(
+            (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+          ),
+        ),
+      );
       await pumpFrames(tester);
       expect(await pending, isNull);
     });
@@ -1082,7 +1102,13 @@ void main() {
         );
         expect(card.blocks, original);
 
-        await tester.tap(_inSheet(find.byIcon(Icons.close)));
+        await tester.tap(
+          _inSheet(
+            find.byWidgetPredicate(
+              (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+            ),
+          ),
+        );
         await pumpFrames(tester);
         expect(await pending, isNull);
       },
@@ -1146,7 +1172,9 @@ void main() {
         await tester.tap(
           find.descendant(
             of: find.byType(SpectraBottomSheet),
-            matching: find.byIcon(Icons.close),
+            matching: find.byWidgetPredicate(
+              (Widget w) => w is SpectraIcon && w.glyph == SpectraGlyph.close,
+            ),
           ),
         );
         await pumpFrames(tester);

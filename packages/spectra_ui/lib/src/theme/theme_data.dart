@@ -67,6 +67,7 @@ ThemeData spectraThemeData(SpectraColorScheme colors, Brightness brightness) {
     side: BorderSide(color: colors.border),
   );
   return ThemeData(
+    iconTheme: IconThemeData(color: colors.textPrimary),
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: colors.background,
