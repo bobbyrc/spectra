@@ -22,7 +22,7 @@ Plan: `docs/superpowers/plans/2026-12-30-wallet-redesign.md`. Workers use scratc
 clones under `/tmp/spectra-w`; the controller merges and verifies.
 
 - [x] Task 1: tokens, theme, restyled basics
-- [ ] Task 2: card face, lights, page, shell components
+- [x] Task 2: card face, lights, page, shell components
 - [x] Task 3: slot colours and live IDs
 - [ ] Task 4: shell, routing, connect, device
 - [ ] Task 5: slots screens
