@@ -43,7 +43,8 @@ final List<AppSection> appSections = <AppSection>[
     path: AppRoutes.slots,
     label: (l10n) => l10n.navSlots,
     icon: SpectraGlyph.slots,
-    builder: (context, state) => const SlotsPage(),
+    builder: (context, state) =>
+        const SlotsPage(onChangeCard: loadCardIntoSlot),
     subRoutes: <RouteBase>[
       GoRoute(
         path: ':index',
@@ -51,6 +52,7 @@ final List<AppSection> appSections = <AppSection>[
           // A path that is not a slot index renders the not-found state
           // rather than throwing in a route builder.
           index: int.tryParse(state.pathParameters['index'] ?? '') ?? -1,
+          onChangeCard: loadCardIntoSlot,
         ),
       ),
     ],
