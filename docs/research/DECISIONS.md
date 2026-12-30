@@ -858,3 +858,20 @@ Supersedes "No `file_selector`" for the firmware update screen only. The macOS
 sandbox lets the app read a file only if the user picked it, so the typed path
 could never load a downloaded package. Card and dictionary import stay
 paste-in: they already work.
+
+### Wallet redesign (2026-12-30, user-approved mockup)
+
+The user chose direction A of three mockups. Spec, mockup and plan are the
+`2026-12-30-wallet-redesign*` files under `docs/superpowers/`. Not obvious from
+the code:
+
+- **Slot colours live in the app, not on the device.** The firmware has no
+  field for one. A colour is recorded per device, slot and frequency when
+  Spectra loads a card, and shown only while the device still reports the same
+  type and nickname. Anything else is grey, so a slot changed by another app
+  never shows a stale colour.
+- **The live slot's ID is read from the device every time**, never remembered.
+- **No schema change.** The record is one JSON value per device in the
+  preferences table.
+- **`SlotsPage` takes `onChangeCard` as a callback** because `cards` already
+  depends on `slots`; `core/routing/app_sections.dart` joins the two.

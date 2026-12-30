@@ -217,6 +217,13 @@ holds a signing credential. Open backlog, not blocking v1:
   documented shapes, never a real export; both are H3 checklist items,
   unverified until the user's report.
 
+Wallet redesign (2026-12-30): every screen follows
+`docs/superpowers/specs/2026-12-30-wallet-redesign-design.md` and its mockup.
+Screens are composed from `SpectraPage`, `SpectraGroup` and `SpectraCardFace`;
+use `SpectraIcon` (never `Icons`), and pick a text style that already has the
+weight, because `copyWith(fontWeight:)` does nothing with the bundled fonts.
+Descriptions of screens in the phase notes above predate it.
+
 Next: v1 is complete; next is the user's morning: run
 `docs/hardware-checklist.md` H1–H3, choose a license, add signing secrets,
 then publish the draft release.

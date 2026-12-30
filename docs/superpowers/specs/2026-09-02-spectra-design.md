@@ -394,13 +394,20 @@ enforced rule is a lint against `package:flutter/material.dart` imports under
 `app/lib/features`. Spike B confirmed material_ui 1.1.1 coexists with go_router
 and alchemist before the kit is built out.
 
+The look is the "wallet" design of 2026-12-30:
+`docs/superpowers/specs/2026-12-30-wallet-redesign-design.md` holds every value,
+and it wins over this section where they differ.
+
 ### 6.1 Tokens
 
 Four const token groups:
 
-- Color: one brand accent, neutral scales, semantic roles (success, warning,
-  danger, connected). Light and dark schemes derive from the same tokens.
-- Type: one variable sans via google_fonts, six-step scale.
+- Color: neutral scales, one accent used for focus, switches and progress only,
+  semantic roles (success, warning, danger, connected). Colour otherwise comes
+  from the user's own cards. Light and dark schemes derive from the same tokens.
+- Type: Geist and Geist Mono, bundled through google_fonts. Each bundled weight
+  is its own family, so a style picks its weight; `copyWith(fontWeight:)` does
+  nothing.
 - Spacing: 4 point scale.
 - Motion: three durations, two curves, applied through flutter_animate.
 
@@ -408,11 +415,14 @@ Four const token groups:
 
 Each has light and dark goldens.
 
-- App shell with adaptive navigation: bottom bar under 600 logical pixels,
-  navigation rail above. Native window chrome on desktop.
-- Cards, list tiles, section headers, status chip (connection, battery).
-- Hex viewer: monospaced, byte grouping, highlight ranges.
-- Slot tile: number, nickname, tag types, enabled state.
+- App shell with adaptive navigation: tab bar under 760 logical pixels, a
+  216 px sidebar above. Native window chrome on desktop.
+- Page (title, actions, content) and group (titled rows on one surface), list
+  tiles, field lists, status chip (connection, battery).
+- Card face: name, colour, frequency coil, type and ID, in four sizes, with
+  off and empty states. Slot lights: the eight slots as one row.
+- Hex viewer: monospaced, byte grouping, highlight ranges, selectable rows.
+- One icon set (`SpectraIcon`), segmented control, search field.
 - Progress and step indicators for long operations.
 - Disclosure: summary row that expands to expert detail.
 - Buttons, inputs, dialogs, sheets.
@@ -442,8 +452,8 @@ emulator mode and tests.
 go_router with the adaptive shell. Top-level destinations: Device, Slots,
 Cards, Tools (firmware update, dictionaries, frame log), Settings. Routing
 is driven by `connectionState`: no session or `disconnected` shows the
-full-screen connect route; `limited` shows a reduced dashboard whose only
-action is update; `updating` locks navigation on the update screen. Deep
+full-screen connect route; a ready session leaves it for Slots; `limited`
+shows a reduced dashboard whose only action is update; `updating` locks navigation on the update screen. Deep
 routes (slot editor, dump editor) push on top of their tab.
 
 ### 7.3 Storage

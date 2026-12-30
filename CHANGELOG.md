@@ -10,6 +10,19 @@ candidates for the entry below them.
 
 ## [Unreleased]
 
+### Changed
+
+- New look for every screen, in light and dark. Slots and saved cards are drawn
+  as cards in their own colours, and the app opens on Slots after connecting.
+- Tapping a slot makes it live; the pencil opens its editor. "Active" is now
+  called "Live".
+- The live slot shows the ID it is presenting, read from the device.
+- Slots remember the colour of the card Spectra loaded into them. Slots filled
+  by another app are grey.
+- Cards: on wide windows a side panel shows the selected card. Tapping a block
+  in the card editor selects it for editing.
+- Desktop windows open at 1040 by 680.
+
 ### Fixed
 
 - macOS: the app no longer crashes on launch when started from Finder.
