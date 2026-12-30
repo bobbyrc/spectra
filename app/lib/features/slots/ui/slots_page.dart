@@ -454,7 +454,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
                   ),
                 ),
                 Positioned(
-                  top: _stripStep * i + 4,
+                  top: _stripStep * i + 2,
                   right: 4,
                   child: SpectraIconButton(
                     key: Key('editSlot-${others[i].number}'),
