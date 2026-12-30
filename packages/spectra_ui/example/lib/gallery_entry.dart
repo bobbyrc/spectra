@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/buttons_page.dart';
+import 'pages/controls_page.dart';
 import 'pages/disclosure_page.dart';
+import 'pages/groups_page.dart';
 import 'pages/hex_viewer_page.dart';
 import 'pages/inputs_page.dart';
 import 'pages/progress_page.dart';
@@ -46,7 +48,13 @@ const List<GalleryEntry> galleryEntries = <GalleryEntry>[
     builder: buildProgressPage,
   ),
   GalleryEntry(path: '/hex', title: 'Hex viewer', builder: buildHexViewerPage),
-  GalleryEntry(path: '/slots', title: 'Slot tiles', builder: buildSlotsPage),
+  GalleryEntry(path: '/cards', title: 'Cards', builder: buildSlotsPage),
+  GalleryEntry(
+    path: '/controls',
+    title: 'Controls',
+    builder: buildControlsPage,
+  ),
+  GalleryEntry(path: '/groups', title: 'Groups', builder: buildGroupsPage),
   GalleryEntry(
     path: '/disclosure',
     title: 'Disclosure',
