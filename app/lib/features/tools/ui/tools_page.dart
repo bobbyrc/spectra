@@ -15,22 +15,30 @@ class ToolsPage extends StatelessWidget {
     return SpectraPage(
       title: l10n.navTools,
       children: <Widget>[
-        SpectraListTile(
-          title: l10n.toolsFrameLog,
-          subtitle: l10n.toolsFrameLogSubtitle,
-          leading: const Icon(Icons.receipt_long_outlined),
-          onTap: () => GoRouter.of(context).go(AppRoutes.frameLog),
-        ),
-        SpectraListTile(
-          title: l10n.toolsDictionaries,
-          subtitle: l10n.toolsDictionariesSubtitle,
-          leading: const Icon(Icons.key_outlined),
-          onTap: () => GoRouter.of(context).go(AppRoutes.dictionaries),
-        ),
-        SpectraListTile(
-          title: l10n.toolsUpdate,
-          leading: const Icon(Icons.system_update_alt),
-          onTap: () => GoRouter.of(context).go(AppRoutes.update),
+        SpectraGroup(
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.toolsDictionaries,
+              subtitle: l10n.toolsDictionariesSubtitle,
+              leading: const SpectraIcon(SpectraGlyph.key),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: () => GoRouter.of(context).go(AppRoutes.dictionaries),
+            ),
+            SpectraListTile(
+              title: l10n.toolsFrameLog,
+              subtitle: l10n.toolsFrameLogSubtitle,
+              leading: const SpectraIcon(SpectraGlyph.log),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: () => GoRouter.of(context).go(AppRoutes.frameLog),
+            ),
+            SpectraListTile(
+              title: l10n.toolsUpdate,
+              subtitle: l10n.toolsUpdateSubtitle,
+              leading: const SpectraIcon(SpectraGlyph.update),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: () => GoRouter.of(context).go(AppRoutes.update),
+            ),
+          ],
         ),
       ],
     );

@@ -21,11 +21,37 @@ Future<T?> showOptionSheet<T>({
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
       for (final T option in options)
-        SpectraListTile(
-          title: labelOf(option),
-          trailing: option == selected ? const Icon(Icons.check) : null,
+        _OptionRow(
+          label: labelOf(option),
+          selected: option == selected,
           onTap: () => Navigator.of(context).pop(option),
         ),
     ],
   ),
 );
+
+/// A choice row. The chosen one carries a check glyph and reports itself as
+/// selected to screen readers; the glyph alone never carries that meaning.
+class _OptionRow extends StatelessWidget {
+  const _OptionRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      child: SpectraListTile(
+        title: label,
+        trailing: selected ? const SpectraIcon(SpectraGlyph.check) : null,
+        onTap: onTap,
+      ),
+    );
+  }
+}

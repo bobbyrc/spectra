@@ -706,6 +706,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatePackageSection => 'Firmware package';
 
   @override
+  String get updatePackageLabel => 'Package';
+
+  @override
+  String get updateModelLabel => 'Model';
+
+  @override
   String get updateLoadPackage => 'Load package';
 
   @override
@@ -963,6 +969,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictInUse => 'Used for reading and writing';
+
+  @override
+  String get dictInUseBadge => 'In use';
 
   @override
   String get dictUse => 'Use these keys';

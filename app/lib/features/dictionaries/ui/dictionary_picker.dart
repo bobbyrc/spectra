@@ -5,6 +5,7 @@ import 'package:spectra_ui/spectra_ui.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/dictionaries_provider.dart';
+import '../state/selected_dictionary.dart';
 import 'dictionaries_page.dart';
 
 /// **The Dictionaries feature's public API** (spec 8.3). Asks the user which
@@ -51,28 +52,23 @@ class DictionaryPicker extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<KeyDictionary> all =
         ref.watch(dictionariesProvider).value ?? const <KeyDictionary>[];
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-      ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        itemCount: all.length,
-        separatorBuilder: (BuildContext context, int i) =>
-            const SizedBox(height: SpectraSpacing.sm),
-        itemBuilder: (BuildContext context, int i) {
-          final KeyDictionary dictionary = all[i];
-          final bool selectable = isSelectable?.call(dictionary) ?? true;
-          return SpectraListTile(
+    final String? selectedId = ref.watch(selectedDictionaryProvider).value?.id;
+    return SpectraGroup(
+      children: <Widget>[
+        for (final KeyDictionary dictionary in all)
+          SpectraListTile(
             title: dictionaryDisplayName(dictionary, l10n),
             subtitle: l10n.dictKeyCount(dictionary.keys.length),
-            leading: const Icon(Icons.key),
-            onTap: selectable
+            leading: const SpectraIcon(SpectraGlyph.key),
+            // The list the reads and writes use now is marked with a check.
+            trailing: dictionary.id == selectedId
+                ? const SpectraIcon(SpectraGlyph.check)
+                : null,
+            onTap: (isSelectable?.call(dictionary) ?? true)
                 ? () => Navigator.of(context).pop(dictionary)
                 : null,
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }

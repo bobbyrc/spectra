@@ -32,60 +32,68 @@ class DictionariesPage extends ConsumerWidget {
     final AsyncValue<void> write = ref.watch(dictionaryLibraryProvider);
     final bool busy = write.isLoading;
 
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
+
     return SubPageScaffold(
       title: l10n.dictTitle,
+      actions: <Widget>[
+        SpectraButton(
+          label: l10n.dictImport,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: busy
+              ? null
+              : () => unawaited(showDictionaryImportSheet(context)),
+        ),
+        SpectraButton(
+          label: l10n.dictNew,
+          onPressed: busy ? null : () => unawaited(_create(context, ref)),
+        ),
+      ],
       children: <Widget>[
-        SpectraSectionHeader(
-          title: l10n.dictTitle,
-          actionLabel: l10n.dictNew,
-          onAction: busy ? null : () => unawaited(_create(context, ref)),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
-          child: SpectraButton(
-            label: l10n.dictImport,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: busy
-                ? null
-                : () => unawaited(showDictionaryImportSheet(context)),
-          ),
-        ),
         if (write.hasError)
           Padding(
-            padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.xl),
             child: ProblemView(
               error: write.error!,
               variant: SpectraButtonVariant.secondary,
               onAction: ref.read(dictionaryLibraryProvider.notifier).reset,
             ),
           ),
-        for (final KeyDictionary dictionary in all)
-          Padding(
-            padding: const EdgeInsets.only(bottom: SpectraSpacing.sm),
-            child: SpectraListTile(
-              title: dictionaryDisplayName(dictionary, l10n),
-              subtitle: l10n.dictKeyCount(dictionary.keys.length),
-              leading: Icon(
-                isBuiltIn(dictionary) ? Icons.lock_outline : Icons.key,
+        SpectraGroup(
+          // Empty means only the built-in list, so the hint sits under it.
+          footnote: all.length == 1 ? l10n.dictEmpty : null,
+          children: <Widget>[
+            for (final KeyDictionary dictionary in all)
+              SpectraListTile(
+                title: dictionaryDisplayName(dictionary, l10n),
+                subtitle: l10n.dictKeyCount(dictionary.keys.length),
+                leading: SpectraIcon(
+                  isBuiltIn(dictionary) ? SpectraGlyph.lock : SpectraGlyph.key,
+                ),
+                onTap: () => context.go(AppRoutes.dictionary(dictionary.id)),
+                // M1: the "in use" marker is its own widget, not folded
+                // into the subtitle string.
+                trailing: dictionary.id == selectedId
+                    ? Text(
+                        l10n.dictInUseBadge,
+                        style: SpectraTypography.bodySmall.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      )
+                    : SpectraButton(
+                        label: l10n.dictUse,
+                        variant: SpectraButtonVariant.secondary,
+                        onPressed: busy
+                            ? null
+                            : () => unawaited(
+                                ref
+                                    .read(selectedDictionaryIdProvider.notifier)
+                                    .select(dictionary.id),
+                              ),
+                      ),
               ),
-              onTap: () => context.go(AppRoutes.dictionary(dictionary.id)),
-              // M1: the "in use" marker is its own widget, not folded
-              // into the subtitle string.
-              trailing: dictionary.id == selectedId
-                  ? Text(l10n.dictInUse)
-                  : TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(
-                              ref
-                                  .read(selectedDictionaryIdProvider.notifier)
-                                  .select(dictionary.id),
-                            ),
-                      child: Text(l10n.dictUse),
-                    ),
-            ),
-          ),
-        if (all.length == 1) SpectraCard(child: Text(l10n.dictEmpty)),
+          ],
+        ),
       ],
     );
   }

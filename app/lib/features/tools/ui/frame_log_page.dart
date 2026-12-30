@@ -17,6 +17,7 @@ class FrameLogPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
     // The 1 Hz poll (frame_log_provider.dart) emits a fresh List instance
     // every tick even when nothing was sent or received, so watching the
     // whole AsyncValue would rebuild this page once a second regardless.
@@ -26,31 +27,100 @@ class FrameLogPage extends ConsumerWidget {
     ref.watch(frameLogEntriesProvider.select(frameLogEntriesKey));
     final List<FrameLogEntry> entries =
         ref.read(frameLogEntriesProvider).value ?? const <FrameLogEntry>[];
+    final List<FrameLogEntry> newestFirst = entries.reversed.toList();
 
     return SubPageScaffold(
       title: l10n.frameLogTitle,
-      children: <Widget>[
-        SpectraSectionHeader(
-          title: l10n.frameLogTitle,
-          actionLabel: l10n.frameLogCopy,
-          onAction: () async {
-            final String text = ref.read(frameLogProvider)?.export() ?? '';
-            await Clipboard.setData(ClipboardData(text: text));
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
-          },
+      actions: <Widget>[
+        SpectraButton(
+          label: l10n.frameLogCopy,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: entries.isEmpty
+              ? null
+              : () async {
+                  final String text =
+                      ref.read(frameLogProvider)?.export() ?? '';
+                  await Clipboard.setData(ClipboardData(text: text));
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n.frameLogCopied)));
+                },
         ),
-        if (entries.isEmpty) SpectraCard(child: Text(l10n.frameLogEmpty)),
-        for (final FrameLogEntry entry in entries.reversed)
-          SpectraListTile(
-            // The wire dump, not user-facing copy: it must match what
-            // FrameLog.export() writes so what is on screen and what is
-            // pasted into a bug report are the same shape.
-            title: _line(entry), // l10n-exempt
-            subtitle: entry.at.toIso8601String(),
+      ],
+      children: <Widget>[
+        if (entries.isEmpty)
+          Text(
+            l10n.frameLogEmpty,
+            style: SpectraTypography.body.copyWith(color: colors.textMuted),
+          ),
+        // One row per child so the page builds only the rows on screen.
+        for (final (int i, FrameLogEntry entry) in newestFirst.indexed)
+          _FrameLogRow(
+            entry: entry,
+            colors: colors,
+            last: i == newestFirst.length - 1,
           ),
       ],
+    );
+  }
+}
+
+/// One frame: the wire dump in mono, the local time on the right, a hairline
+/// under it. The row is one line, so the wire text ellipsises rather than
+/// wrapping.
+class _FrameLogRow extends StatelessWidget {
+  const _FrameLogRow({
+    required this.entry,
+    required this.colors,
+    required this.last,
+  });
+
+  final FrameLogEntry entry;
+  final SpectraColorScheme colors;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    // The wire dump, not user-facing copy: it must match what
+    // FrameLog.export() writes so what is on screen and what is pasted into
+    // a bug report are the same shape.
+    final String line = _line(entry); // l10n-exempt
+    return Semantics(
+      label: '$line, ${entry.at.toIso8601String()}', // l10n-exempt
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SizedBox(
+            height: 28,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    line,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SpectraTypography.mono.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SpectraSpacing.md),
+                Text(
+                  _clock(entry.at),
+                  maxLines: 1,
+                  style: SpectraTypography.mono.copyWith(
+                    color: colors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!last)
+            SizedBox(height: 1, child: ColoredBox(color: colors.border)),
+        ],
+      ),
     );
   }
 
@@ -59,6 +129,15 @@ class FrameLogPage extends ConsumerWidget {
     return '$arrow cmd=${entry.frame.command} '
         'status=0x${entry.frame.status.toRadixString(16)} '
         'len=${entry.frame.data.length}';
+  }
+
+  /// Local `HH:mm:ss.mmm`, the time a person reads against the device's
+  /// behaviour. The full ISO timestamp is kept in the semantics label.
+  static String _clock(DateTime at) {
+    final DateTime t = at.toLocal();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)}:${two(t.second)}.'
+        '${t.millisecond.toString().padLeft(3, '0')}';
   }
 }
 

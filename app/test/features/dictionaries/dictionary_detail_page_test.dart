@@ -1,4 +1,5 @@
 import 'package:chameleon/chameleon.dart' show SessionNotReady;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -114,11 +115,46 @@ void main() {
     expect(find.text('A0A1A2A3A4A5'), findsOneWidget);
   });
 
+  testWidgetsApp('a long list builds only the rows on screen', (tester) async {
+    final InMemoryDictionariesRepository repo =
+        InMemoryDictionariesRepository();
+    await repo.save(
+      KeyDictionary(
+        id: 'big',
+        name: 'Big',
+        keys: <Uint8List>[
+          for (int i = 0; i < 2000; i++)
+            Uint8List.fromList(<int>[i >> 8, i & 0xFF, 0, 0, 0, 0]),
+        ],
+        updatedAt: DateTime.utc(2026, 12, 30),
+      ),
+    );
+    useDesktopSurface(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          ...appOverrides(),
+          dictionariesRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const SpectraRoot(),
+      ),
+    );
+    await connectToEmulator(tester);
+    await openDictionaries(tester);
+    await tester.tap(find.text('Big'));
+    await pumpFrames(tester);
+
+    // Each key row carries one remove button; the rest are not built yet.
+    final int built = find.bySemanticsLabel('Remove key').evaluate().length;
+    expect(built, greaterThan(0));
+    expect(built, lessThan(60));
+  });
+
   testWidgetsApp('removes a key', (tester) async {
     await _openHotel(tester);
     await _addKey(tester, 'A0A1A2A3A4A5');
 
-    await tester.tap(find.byTooltip('Remove key'));
+    await tester.tap(find.bySemanticsLabel('Remove key'));
     await pumpFrames(tester, count: 20, step: const Duration(milliseconds: 50));
 
     expect(find.text('A0A1A2A3A4A5'), findsNothing);

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../../core/errors/problem_view.dart';
+import '../../../core/errors/warning_callout.dart';
 import '../../../core/session/session_streams.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/device_settings_controller.dart';
@@ -36,144 +37,162 @@ class DeviceSettingsSection extends ConsumerWidget {
     );
 
     if (settings == null) {
-      return SpectraCard(child: Text(l10n.settingsNoDevice));
+      return SpectraGroup(
+        title: l10n.settingsDeviceTitle,
+        children: <Widget>[SpectraListTile(title: l10n.settingsNoDevice)],
+      );
     }
     final bool busy = edit.busy;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SpectraSectionHeader(title: l10n.settingsDeviceTitle),
         if (edit.error != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: SpectraSpacing.md),
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.xl),
             child: ProblemView(
               error: edit.error!,
               variant: SpectraButtonVariant.secondary,
               onAction: controller.clearError,
             ),
           ),
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+        SpectraGroup(
+          title: l10n.settingsDeviceTitle,
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.settingsAnimation,
+              value: animationLabel(settings.animation, l10n),
+              trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+              onTap: busy
+                  ? null
+                  : () => unawaited(
+                      _pickAnimation(context, controller, settings, l10n),
+                    ),
+            ),
+            for (final (
+                  String label,
+                  ButtonFunction current,
+                  DeviceButton button,
+                  bool long,
+                )
+                row
+                in <(String, ButtonFunction, DeviceButton, bool)>[
+                  (
+                    l10n.settingsButtonA,
+                    settings.buttonA,
+                    DeviceButton.a,
+                    false,
+                  ),
+                  (
+                    l10n.settingsButtonB,
+                    settings.buttonB,
+                    DeviceButton.b,
+                    false,
+                  ),
+                  (
+                    l10n.settingsLongButtonA,
+                    settings.longButtonA,
+                    DeviceButton.a,
+                    true,
+                  ),
+                  (
+                    l10n.settingsLongButtonB,
+                    settings.longButtonB,
+                    DeviceButton.b,
+                    true,
+                  ),
+                ])
               SpectraListTile(
-                title: l10n.settingsAnimation,
-                subtitle: animationLabel(settings.animation, l10n),
+                title: row.$1,
+                value: buttonFunctionLabel(row.$2, l10n),
+                trailing: const SpectraIcon(SpectraGlyph.chevronRight),
                 onTap: busy
                     ? null
                     : () => unawaited(
-                        _pickAnimation(context, controller, settings, l10n),
+                        _pickButton(context, controller, row, l10n),
                       ),
               ),
-              for (final (
-                    String label,
-                    ButtonFunction current,
-                    DeviceButton button,
-                    bool long,
-                  )
-                  row
-                  in <(String, ButtonFunction, DeviceButton, bool)>[
-                    (
-                      l10n.settingsButtonA,
-                      settings.buttonA,
-                      DeviceButton.a,
-                      false,
-                    ),
-                    (
-                      l10n.settingsButtonB,
-                      settings.buttonB,
-                      DeviceButton.b,
-                      false,
-                    ),
-                    (
-                      l10n.settingsLongButtonA,
-                      settings.longButtonA,
-                      DeviceButton.a,
-                      true,
-                    ),
-                    (
-                      l10n.settingsLongButtonB,
-                      settings.longButtonB,
-                      DeviceButton.b,
-                      true,
-                    ),
-                  ])
-                SpectraListTile(
-                  title: row.$1,
-                  subtitle: buttonFunctionLabel(row.$2, l10n),
-                  onTap: busy
-                      ? null
-                      : () => unawaited(
-                          _pickButton(context, controller, row, l10n),
-                        ),
-                ),
-              if (settings.sleepTimeoutSeconds case final int seconds)
-                SpectraListTile(
-                  title: l10n.settingsSleep,
-                  subtitle: l10n.settingsSleepSeconds(seconds),
-                  onTap: busy
-                      ? null
-                      : () => unawaited(
-                          _pickSleep(context, controller, seconds, l10n),
-                        ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: SpectraSpacing.md),
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+            if (settings.sleepTimeoutSeconds case final int seconds)
               SpectraListTile(
-                title: l10n.settingsBlePairing,
-                subtitle: l10n.settingsBlePairingWarning,
-                trailing: Switch(
-                  value: settings.blePairingEnabled,
-                  onChanged: busy
-                      ? null
-                      : (bool v) =>
-                            unawaited(controller.setBlePairingEnabled(v)),
-                ),
+                title: l10n.settingsSleep,
+                value: l10n.settingsSleepSeconds(seconds),
+                trailing: const SpectraIcon(SpectraGlyph.chevronRight),
+                onTap: busy
+                    ? null
+                    : () => unawaited(
+                        _pickSleep(context, controller, seconds, l10n),
+                      ),
               ),
-              const SizedBox(height: SpectraSpacing.md),
-              _PairingKeyField(
-                initialValue: settings.blePairingKey,
-                enabled: !busy,
+          ],
+        ),
+        SpectraGroup(
+          title: l10n.settingsGroupBluetooth,
+          children: <Widget>[
+            SpectraListTile(
+              title: l10n.settingsBlePairing,
+              subtitle: l10n.settingsBlePairingWarning,
+              trailing: Switch(
+                value: settings.blePairingEnabled,
+                onChanged: busy
+                    ? null
+                    : (bool v) => unawaited(controller.setBlePairingEnabled(v)),
               ),
-              const SizedBox(height: SpectraSpacing.md),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(SpectraSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _PairingKeyField(
+                    initialValue: settings.blePairingKey,
+                    enabled: !busy,
+                  ),
+                  const SizedBox(height: SpectraSpacing.md),
+                  Wrap(
+                    children: <Widget>[
+                      SpectraButton(
+                        label: l10n.settingsDeleteBonds,
+                        variant: SpectraButtonVariant.secondary,
+                        onPressed: busy
+                            ? null
+                            : () => unawaited(
+                                _deleteBonds(context, ref, controller, l10n),
+                              ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (edit.dirty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpectraSpacing.lg),
+            child: WarningCallout(title: l10n.settingsUnsaved),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: SpectraSpacing.xl),
+          child: Wrap(
+            spacing: SpectraSpacing.sm,
+            runSpacing: SpectraSpacing.sm,
+            children: <Widget>[
               SpectraButton(
-                label: l10n.settingsDeleteBonds,
+                label: l10n.settingsSave,
+                busy: busy,
+                onPressed: busy
+                    ? null
+                    : () => unawaited(_save(context, ref, controller, l10n)),
+              ),
+              SpectraButton(
+                label: l10n.settingsResetDevice,
                 variant: SpectraButtonVariant.secondary,
                 onPressed: busy
                     ? null
-                    : () => unawaited(
-                        _deleteBonds(context, ref, controller, l10n),
-                      ),
+                    : () => unawaited(_reset(context, controller, l10n)),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: SpectraSpacing.md),
-        if (edit.dirty) ...<Widget>[
-          SpectraCard(child: Text(l10n.settingsUnsaved)),
-          const SizedBox(height: SpectraSpacing.sm),
-        ],
-        SpectraButton(
-          label: l10n.settingsSave,
-          busy: busy,
-          onPressed: busy
-              ? null
-              : () => unawaited(_save(context, ref, controller, l10n)),
-        ),
-        const SizedBox(height: SpectraSpacing.sm),
-        SpectraButton(
-          label: l10n.settingsResetDevice,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: busy
-              ? null
-              : () => unawaited(_reset(context, controller, l10n)),
         ),
       ],
     );
@@ -255,13 +274,15 @@ Future<void> _deleteBonds(
     title: l10n.settingsDeleteBondsTitle,
     content: Text(l10n.settingsDeleteBondsBody),
     actions: (BuildContext context) => <Widget>[
-      TextButton(
+      SpectraButton(
+        label: l10n.commonCancel,
+        variant: SpectraButtonVariant.secondary,
         onPressed: () => Navigator.of(context).pop(false),
-        child: Text(l10n.commonCancel),
       ),
-      TextButton(
+      SpectraButton(
+        label: l10n.settingsDeleteBonds,
+        variant: SpectraButtonVariant.danger,
         onPressed: () => Navigator.of(context).pop(true),
-        child: Text(l10n.settingsDeleteBonds),
       ),
     ],
   );
@@ -284,13 +305,15 @@ Future<void> _reset(
     title: l10n.settingsResetTitle,
     content: Text(l10n.settingsResetBody),
     actions: (BuildContext context) => <Widget>[
-      TextButton(
+      SpectraButton(
+        label: l10n.commonCancel,
+        variant: SpectraButtonVariant.secondary,
         onPressed: () => Navigator.of(context).pop(false),
-        child: Text(l10n.commonCancel),
       ),
-      TextButton(
+      SpectraButton(
+        label: l10n.settingsResetDevice,
+        variant: SpectraButtonVariant.danger,
         onPressed: () => Navigator.of(context).pop(true),
-        child: Text(l10n.settingsResetDevice),
       ),
     ],
   );

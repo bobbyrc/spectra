@@ -1192,6 +1192,18 @@ abstract class AppLocalizations {
   /// **'Firmware package'**
   String get updatePackageSection;
 
+  /// Label for the loaded firmware package summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get updatePackageLabel;
+
+  /// Label for the device model a loaded firmware package is built for.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get updateModelLabel;
+
   /// Opens a file dialog, then reads and validates the chosen package.
   ///
   /// In en, this message translates to:
@@ -1647,6 +1659,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Used for reading and writing'**
   String get dictInUse;
+
+  /// Short mark on the key list a read or write uses, shown in its row.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get dictInUseBadge;
 
   /// Selects a list as the one reads and writes use.
   ///
