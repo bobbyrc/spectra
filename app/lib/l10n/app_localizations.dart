@@ -1192,19 +1192,7 @@ abstract class AppLocalizations {
   /// **'Firmware package'**
   String get updatePackageSection;
 
-  /// Label of the field taking a path to a DFU zip.
-  ///
-  /// In en, this message translates to:
-  /// **'Package file'**
-  String get updatePackagePathLabel;
-
-  /// Placeholder in the package path field.
-  ///
-  /// In en, this message translates to:
-  /// **'/path/to/ultra-dfu-app.zip'**
-  String get updatePackagePathHint;
-
-  /// Reads and validates the package at the typed path.
+  /// Opens a file dialog, then reads and validates the chosen package.
   ///
   /// In en, this message translates to:
   /// **'Load package'**

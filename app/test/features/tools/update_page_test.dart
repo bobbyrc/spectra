@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,24 +31,58 @@ void main() {
     expect(find.text('Firmware package'), findsOneWidget);
     expect(find.text('Install firmware'), findsOneWidget);
 
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 
-    // Not `find.textContaining('ultra-dfu-app.zip')`: the field's own hint
-    // text (`updatePackagePathHint`) names the same file as an example, and
-    // `InputDecorator` keeps a hint's `Text` mounted (just invisible) once
-    // the field has a value, so a substring match sees three widgets, not
-    // one. The full summary line is unambiguous.
     expect(
       find.text('ultra-dfu-app.zip · 1 image · 4096 bytes'),
       findsOneWidget,
     );
     expect(find.text('Built for the Chameleon Ultra.'), findsOneWidget);
+  });
+
+  testWidgetsApp('cancelling the file dialog keeps the loaded package', (
+    tester,
+  ) async {
+    useDesktopSurface(tester);
+    final source = MemoryFirmwarePackageSource(buildDfuZip(size: 4096));
+    await tester.pumpWidget(buildDfuTestApp(source: source));
+    await tester.pump();
+    await connectToEmulator(tester);
+    await openUpdate(tester);
+    await tester.tap(find.text('Load package'));
+    await pumpFrames(tester);
+
+    source.picked = null;
+    await tester.tap(find.text('Load package'));
+    await pumpFrames(tester);
+
+    expect(
+      find.text('ultra-dfu-app.zip · 1 image · 4096 bytes'),
+      findsOneWidget,
+    );
+    expect(find.byType(ProblemView), findsNothing);
+  });
+
+  testWidgetsApp('a file dialog that will not open shows the problem', (
+    tester,
+  ) async {
+    useDesktopSurface(tester);
+    await tester.pumpWidget(
+      buildDfuTestApp(
+        source: MemoryFirmwarePackageSource(
+          buildDfuZip(),
+          pickError: PlatformException(code: 'no-dialog'),
+        ),
+      ),
+    );
+    await tester.pump();
+    await connectToEmulator(tester);
+    await openUpdate(tester);
+    await tester.tap(find.text('Load package'));
+    await pumpFrames(tester);
+
+    expect(find.byType(ProblemView), findsOneWidget);
   });
 
   testWidgetsApp('a package that will not parse shows the problem', (
@@ -63,8 +98,6 @@ void main() {
     await connectToEmulator(tester);
     await openUpdate(tester);
 
-    await tester.enterText(find.byType(SpectraTextField).first, 'broken.zip');
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 
@@ -121,11 +154,6 @@ void main() {
     await connectToEmulator(tester);
     await openUpdate(tester);
 
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 

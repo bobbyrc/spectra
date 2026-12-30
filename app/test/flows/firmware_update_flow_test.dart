@@ -40,11 +40,6 @@ Future<void> _loadAndStart(
   WidgetTester tester, {
   int? expectFirstStepIndex,
 }) async {
-  await tester.enterText(
-    find.byType(SpectraTextField).first,
-    '/tmp/ultra-dfu-app.zip',
-  );
-  await tester.pump();
   await tester.tap(find.text('Load package'));
   await pumpFrames(tester);
 

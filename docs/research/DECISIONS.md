@@ -851,3 +851,10 @@ it instead of launching a new one; `ci.yml` now runs one `flutter test` per
 file and kills stray `spectra` processes, but the cards twin still hangs on
 the real engine and is a morning item. Cost if wrong: an integration-only
 regression reaches an RC; the widget flows remain the enforced gates.
+
+### `file_selector` for firmware packages (2026-12-30, user-approved)
+
+Supersedes "No `file_selector`" for the firmware update screen only. The macOS
+sandbox lets the app read a file only if the user picked it, so the typed path
+could never load a downloaded package. Card and dictionary import stay
+paste-in: they already work.

@@ -10,6 +10,12 @@ candidates for the entry below them.
 
 ## [Unreleased]
 
+### Fixed
+
+- macOS: the app no longer crashes on launch when started from Finder.
+- Firmware update: choose the package in a file dialog. The macOS sandbox
+  refused to read a package from a typed path.
+
 ## [1.0.0-rc.1] - 2026-09-03
 
 The first release of Spectra, a cross-platform companion app for the

@@ -15,8 +15,21 @@ import 'app_harness.dart';
 /// of the path asked for. Lets DFU tests skip the file system entirely
 /// (spec 8.6).
 final class MemoryFirmwarePackageSource implements FirmwarePackageSource {
-  MemoryFirmwarePackageSource(this.bytes);
+  MemoryFirmwarePackageSource(this.bytes, {this.pickError});
   final Uint8List bytes;
+
+  /// What the file dialog returns; null is a cancelled dialog.
+  String? picked = '/tmp/ultra-dfu-app.zip';
+
+  /// Thrown by the file dialog when set.
+  final Object? pickError;
+
+  @override
+  Future<String?> pick() async {
+    if (pickError case final error?) throw error;
+    return picked;
+  }
+
   @override
   Future<Uint8List> read(String path) async => bytes;
 }

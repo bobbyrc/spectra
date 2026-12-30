@@ -110,12 +110,26 @@ class UpdateController extends _$UpdateController {
     return const UpdateState();
   }
 
+  /// Asks for a package file, then loads it. Cancelling the dialog puts the
+  /// screen back exactly as it was.
+  Future<void> pickPackage() =>
+      _load(ref.read(firmwarePackageSourceProvider).pick);
+
   /// Reads and parses the package at [path]. A failure leaves the previous
-  /// package in place: a mistyped path should not clear a good one.
-  Future<void> loadPackage(String path) async {
+  /// package in place: a wrong file should not clear a good one.
+  Future<void> loadPackage(String path) => _load(() async => path);
+
+  Future<void> _load(Future<String?> Function() choosePath) async {
     if (state.running || state.loading) return;
+    final before = state;
     state = state.copyWith(loading: true, error: null, completed: false);
     try {
+      final path = await choosePath();
+      if (!ref.mounted) return;
+      if (path == null) {
+        state = before;
+        return;
+      }
       final loaded = await loadFirmwarePackage(
         ref.read(firmwarePackageSourceProvider),
         path,

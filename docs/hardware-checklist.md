@@ -294,7 +294,7 @@ Written in Phase 8.
 
 - [ ] pending: **USB first.** Flash a real Ultra over USB from macOS with a
       release zip downloaded by hand (`ultra-dfu-app.zip`): Tools → Firmware
-      update, paste the path, Load package, Install firmware. Expect the model
+      update, Load package, choose the zip, Install firmware. Expect the model
       line to say "Built for the Chameleon Ultra", the six steps to advance in
       order, and the app to reconnect on its own afterwards. Report the app
       version shown on the dashboard before and after.

@@ -70,11 +70,6 @@ void main() {
     await pumpFrames(tester);
     expect(find.text('Firmware package'), findsOneWidget);
 
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 
@@ -108,11 +103,6 @@ void main() {
 
       await tester.tap(find.text('Recover'));
       await pumpFrames(tester);
-      await tester.enterText(
-        find.byType(SpectraTextField).first,
-        '/tmp/ultra-dfu-app.zip',
-      );
-      await tester.pump();
       await tester.tap(find.text('Load package'));
       await pumpFrames(tester);
 
@@ -166,11 +156,6 @@ void main() {
     // unresolved target, not a missing package — otherwise this test
     // would pass even if the fix regressed back to falling through to
     // the connected device.
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 
@@ -240,11 +225,6 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await pumpFrames(tester);
 

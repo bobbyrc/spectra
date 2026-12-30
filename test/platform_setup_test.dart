@@ -60,21 +60,30 @@ void main() {
     );
   });
 
-  test('macOS entitles Bluetooth and serial in both configurations', () {
-    for (final name in const ['DebugProfile', 'Release']) {
-      final ents = read('app/macos/Runner/$name.entitlements');
-      expect(
-        ents,
-        contains('com.apple.security.device.bluetooth'),
-        reason: '$name is missing the Bluetooth entitlement',
-      );
-      expect(
-        ents,
-        contains('com.apple.security.device.serial'),
-        reason: '$name is missing the serial entitlement',
-      );
-    }
-  });
+  test(
+    'macOS entitles Bluetooth, serial and picked files in both configurations',
+    () {
+      for (final name in const ['DebugProfile', 'Release']) {
+        final ents = read('app/macos/Runner/$name.entitlements');
+        expect(
+          ents,
+          contains('com.apple.security.device.bluetooth'),
+          reason: '$name is missing the Bluetooth entitlement',
+        );
+        expect(
+          ents,
+          contains('com.apple.security.device.serial'),
+          reason: '$name is missing the serial entitlement',
+        );
+        // The sandbox refuses to read a file the user did not pick.
+        expect(
+          ents,
+          contains('com.apple.security.files.user-selected.read-only'),
+          reason: '$name cannot open a firmware package',
+        );
+      }
+    },
+  );
 
   test('the transport example matches the app', () {
     final base = 'packages/chameleon_flutter/example/macos/Runner';

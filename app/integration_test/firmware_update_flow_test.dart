@@ -17,6 +17,8 @@ final class _MemorySource implements FirmwarePackageSource {
   _MemorySource(this.bytes);
   final Uint8List bytes;
   @override
+  Future<String?> pick() async => '/tmp/ultra-dfu-app.zip';
+  @override
   Future<Uint8List> read(String path) async => bytes;
 }
 
@@ -50,11 +52,6 @@ void main() {
     await tester.tap(find.text('Firmware update'));
     await settle();
 
-    await tester.enterText(
-      find.byType(SpectraTextField).first,
-      '/tmp/ultra-dfu-app.zip',
-    );
-    await tester.pump();
     await tester.tap(find.text('Load package'));
     await settle();
     await tester.tap(find.text('Install firmware'));

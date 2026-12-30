@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'firmware_package_source.g.dart';
@@ -11,14 +12,36 @@ part 'firmware_package_source.g.dart';
 const String firmwareReleasesUrl =
     'https://github.com/RfidResearchGroup/ChameleonUltra/releases';
 
-/// Reads the bytes of a DFU package. A seam (spec 8.6) so tests never touch
-/// the file system.
+/// Picks a DFU package and reads its bytes. A seam (spec 8.6) so tests never
+/// touch the file system or open a dialog.
 abstract interface class FirmwarePackageSource {
+  /// The path the user chose, or null when they cancelled. A dialog rather
+  /// than a typed path: the macOS sandbox only lets the app read a file the
+  /// user picked.
+  Future<String?> pick();
+
   Future<Uint8List> read(String path);
 }
 
 final class FileFirmwarePackageSource implements FirmwarePackageSource {
   const FileFirmwarePackageSource();
+
+  @override
+  Future<String?> pick() async {
+    // Each platform filters on its own field: extension on Windows and
+    // Linux, MIME type on Android, uniform type identifier on iOS and macOS.
+    final file = await openFile(
+      acceptedTypeGroups: const <XTypeGroup>[
+        XTypeGroup(
+          label: 'ZIP',
+          extensions: <String>['zip'],
+          mimeTypes: <String>['application/zip'],
+          uniformTypeIdentifiers: <String>['public.zip-archive'],
+        ),
+      ],
+    );
+    return file?.path;
+  }
 
   @override
   Future<Uint8List> read(String path) async {

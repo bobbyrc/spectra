@@ -706,12 +706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatePackageSection => 'Firmware package';
 
   @override
-  String get updatePackagePathLabel => 'Package file';
-
-  @override
-  String get updatePackagePathHint => '/path/to/ultra-dfu-app.zip';
-
-  @override
   String get updateLoadPackage => 'Load package';
 
   @override

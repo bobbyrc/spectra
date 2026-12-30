@@ -19,27 +19,14 @@ import '../state/update_steps.dart';
 /// Two entry points: the Tools tab with a device connected, and the connect
 /// screen's "Recover" action, which passes the bootloader's transport id in
 /// [recoverTransportId] (Task 12 wires that half).
-class UpdatePage extends ConsumerStatefulWidget {
+class UpdatePage extends ConsumerWidget {
   const UpdatePage({this.recoverTransportId, super.key});
 
   /// The bootloader a "Recover" action named, from `?recover=`.
   final String? recoverTransportId;
 
   @override
-  ConsumerState<UpdatePage> createState() => _UpdatePageState();
-}
-
-class _UpdatePageState extends ConsumerState<UpdatePage> {
-  final TextEditingController _path = TextEditingController();
-
-  @override
-  void dispose() {
-    _path.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final UpdateState state = ref.watch(updateControllerProvider);
     final UpdateController controller = ref.read(
@@ -53,14 +40,14 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
     // recovery id that is no longer listed is never the connected device
     // either — falling back there would flash a stale `?recover=` link's
     // healthy device instead of failing honestly.
-    final DiscoveredDevice? recover = widget.recoverTransportId == null
+    final DiscoveredDevice? recover = recoverTransportId == null
         ? null
         : recoverTarget(
             ref.watch(discoveryProvider).value?.devices ??
                 const <DiscoveredDevice>[],
-            widget.recoverTransportId,
+            recoverTransportId,
           );
-    final String? targetName = widget.recoverTransportId != null
+    final String? targetName = recoverTransportId != null
         ? recover?.name
         : deviceName;
     final bool busy = state.running || state.loading;
@@ -73,8 +60,7 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
           // Hidden once the run has completed: a finished flash has nothing
           // left to recover, and the instructions (hold button B, the stale
           // transport id) would otherwise linger on a screen that is done.
-          if (widget.recoverTransportId != null &&
-              !state.completed) ...<Widget>[
+          if (recoverTransportId != null && !state.completed) ...<Widget>[
             SpectraCard(
               child: Text(
                 // A `?recover=` link (or a "Recover" tap) whose bootloader
@@ -83,7 +69,7 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
                 // the generic "nothing to update" copy replaces it instead.
                 recover == null
                     ? l10n.updateRecoverTargetMissing
-                    : l10n.updateRecoverTarget(widget.recoverTransportId!),
+                    : l10n.updateRecoverTarget(recoverTransportId!),
               ),
             ),
             const SizedBox(height: SpectraSpacing.md),
@@ -97,20 +83,11 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
               children: <Widget>[
                 Text(l10n.updateReleasesHint(firmwareReleasesUrl)),
                 const SizedBox(height: SpectraSpacing.md),
-                SpectraTextField(
-                  label: l10n.updatePackagePathLabel,
-                  hint: l10n.updatePackagePathHint,
-                  controller: _path,
-                  enabled: !busy,
-                ),
-                const SizedBox(height: SpectraSpacing.md),
                 SpectraButton(
                   label: l10n.updateLoadPackage,
                   variant: SpectraButtonVariant.secondary,
                   busy: state.loading,
-                  onPressed: busy
-                      ? null
-                      : () => controller.loadPackage(_path.text),
+                  onPressed: busy ? null : controller.pickPackage,
                 ),
               ],
             ),

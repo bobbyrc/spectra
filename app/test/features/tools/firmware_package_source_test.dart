@@ -11,6 +11,9 @@ final class _MemorySource implements FirmwarePackageSource {
   final Map<String, Uint8List> files;
 
   @override
+  Future<String?> pick() async => files.keys.firstOrNull;
+
+  @override
   Future<Uint8List> read(String path) async {
     final bytes = files[path.trim()];
     if (bytes == null) throw DfuError('no file at $path');

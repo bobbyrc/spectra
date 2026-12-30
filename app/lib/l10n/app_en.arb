@@ -451,12 +451,8 @@
   "@updateBleNotice": {"description": "Shown while dfuOverBleEnabled is false."},
   "updatePackageSection": "Firmware package",
   "@updatePackageSection": {"description": "Heading of the package-picking section."},
-  "updatePackagePathLabel": "Package file",
-  "@updatePackagePathLabel": {"description": "Label of the field taking a path to a DFU zip."},
-  "updatePackagePathHint": "/path/to/ultra-dfu-app.zip",
-  "@updatePackagePathHint": {"description": "Placeholder in the package path field."},
   "updateLoadPackage": "Load package",
-  "@updateLoadPackage": {"description": "Reads and validates the package at the typed path."},
+  "@updateLoadPackage": {"description": "Opens a file dialog, then reads and validates the chosen package."},
   "updateReleasesHint": "Download a release package from {url}, then load it here.",
   "@updateReleasesHint": {
     "description": "Where release zips come from; v1 has no in-app download.",

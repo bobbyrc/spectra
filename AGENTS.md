@@ -203,10 +203,6 @@ for the user to run. The LICENSE choice and the twelve signing secrets in
 `docs/RELEASING.md` are the user's to make — no agent chooses a license or
 holds a signing credential. Open backlog, not blocking v1:
 
-- Firmware update cannot load a downloaded package on macOS: the screen takes
-  a typed path, and the app sandbox lets the app see a file outside its
-  container but not read it. Needs a native file dialog (`file_selector`) or a
-  file entitlement; both reverse the "No `file_selector`" decision.
 - `DfuOrchestrator._find`'s reboot-wait deadline is wall-clock
   (`DateTime.now()`), not `package:clock`-injected, so it cannot be driven
   by a virtual clock in a test.

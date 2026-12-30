@@ -63,7 +63,7 @@ forbidden import.
 | chameleon | Dart SDK, meta, collection, freezed, archive (zip reading), crypto (DFU init-packet hash) | flutter, any plugin |
 | chameleon_flutter | chameleon, flutter, universal_ble, libserialport_plus, usb_serial | spectra_ui, app |
 | spectra_ui | flutter, material_ui, google_fonts, flutter_animate, flutter_localizations, intl | chameleon, chameleon_flutter |
-| app | all three packages, riverpod, go_router, drift, flutter_localizations, wakelock_plus | nothing further restricted |
+| app | all three packages, riverpod, go_router, drift, flutter_localizations, wakelock_plus, file_selector | nothing further restricted |
 
 Consequences:
 
@@ -369,7 +369,8 @@ Rules:
 ### 5.7 Platform setup owned here
 
 Android USB device filter and Bluetooth permissions; iOS Bluetooth usage
-strings; macOS sandbox entitlements for Bluetooth and serial.
+strings; macOS Bluetooth usage string and sandbox entitlements for Bluetooth,
+serial and reading user-picked files.
 
 ### 5.8 Testing
 
