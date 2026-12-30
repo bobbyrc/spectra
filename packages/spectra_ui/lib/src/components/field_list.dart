@@ -88,10 +88,13 @@ class SpectraFieldList extends StatelessWidget {
         if (line != null)
           Text(
             line,
+            // Alone on its row, the mono line sits on the label's 20 px line
+            // so the two baselines match; under a value it keeps its 18 px.
             style: mono.copyWith(
               color: value == null
                   ? theme.colors.textPrimary
                   : theme.colors.textSecondary,
+              height: value == null ? 20 / 12 : null,
             ),
           ),
       ],

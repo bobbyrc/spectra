@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
+import 'package:spectra/features/cards/ui/saved_card_face.dart';
 import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
@@ -58,7 +59,17 @@ void main() {
     // open it from the library.
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    await tester.tap(find.text('Office badge'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) =>
+            w is SavedCardFace &&
+            w.key != null &&
+            w.card.name == 'Office badge',
+      ),
+    );
+    await pumpFrames(tester);
+    // The wide layout selects the card into its panel; Edit opens it.
+    await tester.tap(find.text('Edit'));
     await pumpFrames(tester);
 
     // Load it into slot 5.

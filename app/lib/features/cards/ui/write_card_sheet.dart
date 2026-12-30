@@ -15,6 +15,7 @@ import '../../../core/routing/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/write_card_controller.dart';
 import '../state/write_target.dart';
+import 'card_text.dart';
 
 /// Spec 7.7 step 5: write [bytes] onto the card in the reader's field.
 ///
@@ -151,10 +152,16 @@ class _WriteCardBodyState extends ConsumerState<_WriteCardBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(l10n.cardsWriteDone(state.written!, state.attempted!)),
+            Text(
+              l10n.cardsWriteDone(state.written!, state.attempted!),
+              style: cardBodyStyle(context),
+            ),
             if (state.isPartial) ...<Widget>[
               const SizedBox(height: SpectraSpacing.sm),
-              Text(l10n.cardsWritePartial),
+              Text(
+                l10n.cardsWritePartial,
+                style: cardBodyStyle(context, secondary: true),
+              ),
             ],
             const SizedBox(height: SpectraSpacing.lg),
             SpectraButton(
@@ -193,15 +200,24 @@ class _WriteCardBodyState extends ConsumerState<_WriteCardBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l10n.cardsWritePrompt(widget.name)),
+          Text(
+            l10n.cardsWritePrompt(widget.name),
+            style: cardBodyStyle(context),
+          ),
           const SizedBox(height: SpectraSpacing.sm),
-          Text(tagTypeLabel(widget.type, l10n)),
+          Text(tagTypeLabel(widget.type, l10n), style: cardBodyStyle(context)),
           const SizedBox(height: SpectraSpacing.md),
-          Text(l10n.cardsWriteNotice),
+          Text(
+            l10n.cardsWriteNotice,
+            style: cardBodyStyle(context, secondary: true),
+          ),
           if (writeMethodFor(widget.type) ==
               CardWriteMethod.em410xT55xx) ...<Widget>[
             const SizedBox(height: SpectraSpacing.md),
-            Text(l10n.cardsWriteT55xxPassword),
+            Text(
+              l10n.cardsWriteT55xxPassword,
+              style: cardBodyStyle(context, secondary: true),
+            ),
           ],
           const SizedBox(height: SpectraSpacing.md),
           // Sector trailers are a MIFARE Classic notion, and `CardWriter`
@@ -247,7 +263,7 @@ class _Finished extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(message),
+          Text(message, style: cardBodyStyle(context)),
           const SizedBox(height: SpectraSpacing.lg),
           SpectraButton(
             label: l10n.commonClose,

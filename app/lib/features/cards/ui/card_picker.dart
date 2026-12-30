@@ -6,7 +6,8 @@ import '../../../core/errors/problem_view.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/saved_cards_provider.dart';
-import 'card_subtitle.dart';
+import 'card_text.dart';
+import 'saved_card_face.dart';
 
 /// **The Cards feature's public API** (spec 8.3). Asks the user which saved
 /// card to use, and resolves to that card — dump bytes and all — or null if
@@ -67,34 +68,40 @@ class CardPicker extends ConsumerWidget {
       );
     }
     final List<SavedCard> cards = library.value ?? const <SavedCard>[];
-    if (cards.isEmpty) return SpectraCard(child: Text(l10n.cardsEmpty));
+    if (cards.isEmpty) {
+      return SpectraCard(
+        child: Text(
+          l10n.cardsEmpty,
+          style: cardBodyStyle(context, secondary: true),
+        ),
+      );
+    }
 
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       ),
-      child: ListView.separated(
+      child: GridView.builder(
         shrinkWrap: true,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: SpectraSpacing.md,
+          crossAxisSpacing: SpectraSpacing.md,
+          childAspectRatio: SpectraCardFace.aspectRatio,
+        ),
         itemCount: cards.length,
-        separatorBuilder: (BuildContext context, int i) =>
-            const SizedBox(height: SpectraSpacing.sm),
         itemBuilder: (BuildContext context, int i) {
           final SavedCard card = cards[i];
+          // Being unselectable is this caller's restriction, not the card's:
+          // the face stays listed, dimmed and inert, so the user can see it
+          // is there and why it is not on offer.
           final bool selectable = isSelectable?.call(card) ?? true;
-          // The tile reports the card as saved; being unselectable is this
-          // caller's restriction, not the card's, so it costs the tile its
-          // tap and nothing else.
-          return SpectraListTile(
-            title: card.name,
-            subtitle: cardSubtitle(card, l10n),
-            leading: Icon(
-              Icons.circle,
-              color: card.color == null
-                  ? SpectraTheme.of(context).colors.border
-                  : Color(card.color!),
-            ),
+          final Widget face = SavedCardFace(
+            key: Key('pickCard-${card.id}'),
+            card: card,
             onTap: selectable ? () => Navigator.of(context).pop(card) : null,
           );
+          return selectable ? face : Opacity(opacity: 0.4, child: face);
         },
       ),
     );

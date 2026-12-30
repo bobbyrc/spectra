@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra/data/data.dart';
 import 'package:spectra/features/cards/cards.dart';
+import 'package:spectra/features/cards/ui/saved_card_face.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../support/app_harness.dart';
@@ -33,7 +34,8 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Scan high frequency'));
     await pumpFrames(tester, count: 40);
-    expect(find.text('DEADBEEF'), findsOneWidget);
+    // The face and the UID row both show it.
+    expect(find.text('DE AD BE EF'), findsNWidgets(2));
 
     // 2. Save.
     await tester.tap(find.text('Save to library'));
@@ -66,7 +68,15 @@ void main() {
     // 3. Edit: back to the library, open the saved card, change block 1.
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);
-    await tester.tap(find.text('Gate card'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget w) =>
+            w is SavedCardFace && w.key != null && w.card.name == 'Gate card',
+      ),
+    );
+    await pumpFrames(tester);
+    // The wide layout selects the card into its panel; Edit opens it.
+    await tester.tap(find.text('Edit'));
     await pumpFrames(tester);
     await tester.enterText(find.byKey(const Key('cardEditIndex')), '1');
     await tester.enterText(

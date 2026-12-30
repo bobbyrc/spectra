@@ -8,19 +8,20 @@ import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../../core/errors/problem_view.dart';
+import '../../../core/errors/warning_callout.dart';
 import '../../../core/format/tag_labels.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/routing/sub_page_scaffold.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../slots/slots.dart' show showSlotPicker;
 import '../state/card_codec.dart';
 import '../state/card_editor_controller.dart';
 import '../state/card_import.dart';
+import 'card_actions.dart';
 import 'card_hex_editor.dart';
-import 'load_to_slot_sheet.dart';
+import 'card_text.dart';
 import 'save_card_sheet.dart';
-import 'write_card_sheet.dart';
+import 'saved_card_face.dart';
 
 /// The sector trailers of a MIFARE Classic, so the keys and access bits are
 /// visible at a glance in the hex viewer. Empty for every other family:
@@ -31,7 +32,11 @@ import 'write_card_sheet.dart';
 /// cohesive concern — the detail screen and the highlight it draws over its
 /// own hex viewer — and splitting them would add a file without adding
 /// clarity.
-List<SpectraHexHighlight> trailerHighlights(TagType type, Color color) {
+List<SpectraHexHighlight> trailerHighlights(
+  TagType type,
+  Color color, {
+  String? label,
+}) {
   if (type.family != TagFamily.mifareClassic) {
     return const <SpectraHexHighlight>[];
   }
@@ -42,6 +47,7 @@ List<SpectraHexHighlight> trailerHighlights(TagType type, Color color) {
         start: MifareGeometry.trailerOf(sector) * blockSize,
         length: blockSize,
         color: color,
+        label: label,
       ),
   ];
 }
@@ -84,8 +90,19 @@ class CardDetailPage extends ConsumerWidget {
         loading: value.busy,
         onDelete: () => _confirmDelete(context, editor),
         onEditDetails: () => _editDetails(context, ref, editor),
-        onLoadToSlot: () => _loadToSlot(context, value),
-        onWriteToCard: () => _writeToCard(context, value),
+        onLoadToSlot: () => loadCardToSlot(
+          context,
+          type: value.tagType,
+          bytes: value.bytes,
+          name: value.card.name,
+          color: value.card.color,
+        ),
+        onWriteToCard: () => writeCard(
+          context,
+          type: value.tagType,
+          bytes: value.bytes,
+          name: value.card.name,
+        ),
         // The retry runs the operation that failed, not always `save`
         // (R-2): retrying a failed discard by saving would write the very
         // bytes the user was throwing away.
@@ -102,7 +119,10 @@ class CardDetailPage extends ConsumerWidget {
         onAction: () => unawaited(editor.discard()),
       ),
       _ when async.hasValue => SpectraCard(
-        child: Text(l10n.cardsDetailNotFound),
+        child: Text(
+          l10n.cardsDetailNotFound,
+          style: cardBodyStyle(context, secondary: true),
+        ),
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };
@@ -115,7 +135,10 @@ class CardDetailPage extends ConsumerWidget {
         final bool? leave = await SpectraDialog.show<bool>(
           context: context,
           title: l10n.cardsEditUnsavedTitle,
-          content: Text(l10n.cardsEditUnsavedBody),
+          content: Text(
+            l10n.cardsEditUnsavedBody,
+            style: cardBodyStyle(context),
+          ),
           actions: (BuildContext context) => <Widget>[
             SpectraButton(
               label: l10n.commonCancel,
@@ -135,6 +158,7 @@ class CardDetailPage extends ConsumerWidget {
       },
       child: SubPageScaffold(
         title: async.value?.card.name ?? l10n.cardsTitle,
+        maxContentWidth: double.infinity,
         children: <Widget>[body],
       ),
     );
@@ -168,50 +192,13 @@ class CardDetailPage extends ConsumerWidget {
     await editor.refreshDetails();
   }
 
-  /// Spec 7.7 step 5: which slot, then load it.
-  ///
-  /// `showSlotPicker` is the Slots feature's published API
-  /// (`features/slots/slots.dart`); it resolves to a **wire index** 0..7, or
-  /// null when the sheet was dismissed, and it changes nothing on the device
-  /// — choosing a slot is a choice, the write is this screen's. No
-  /// `isSelectable` filter is passed: the load resets the slot to the card's
-  /// own type first, so every slot is a legal target.
-  Future<void> _loadToSlot(BuildContext context, CardEditState state) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final int? slotIndex = await showSlotPicker(context);
-    if (slotIndex == null || !context.mounted) return;
-    final bool? loaded = await showLoadToSlotSheet(
-      context,
-      slotIndex: slotIndex,
-      type: state.tagType,
-      bytes: state.bytes,
-      name: state.card.name,
-      color: state.card.color,
-    );
-    if (loaded != true || !context.mounted) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.cardsLoadedToSlot(slotIndex + 1))),
-    );
-  }
-
-  /// Spec 7.7 step 5: put this card back onto a physical blank. The sheet
-  /// owns every outcome, so nothing is reported here beyond it.
-  Future<void> _writeToCard(BuildContext context, CardEditState state) =>
-      showWriteToCardSheet(
-        context,
-        type: state.tagType,
-        bytes: state.bytes,
-        name: state.card.name,
-      );
-
   Future<void> _confirmDelete(BuildContext context, CardEditor editor) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final GoRouter router = GoRouter.of(context);
     final bool? confirmed = await SpectraDialog.show<bool>(
       context: context,
       title: l10n.cardsDetailDeleteTitle,
-      content: Text(l10n.cardsDetailDeleteBody),
+      content: Text(l10n.cardsDetailDeleteBody, style: cardBodyStyle(context)),
       actions: (BuildContext context) => <Widget>[
         SpectraButton(
           label: l10n.commonCancel,
@@ -234,6 +221,9 @@ class CardDetailPage extends ConsumerWidget {
   }
 }
 
+/// The detail body. Wide, the card, its fields and actions sit in a 304 px
+/// column and the dump with its editor fills the rest; narrow, everything
+/// stacks in one column.
 class _Detail extends StatelessWidget {
   const _Detail({
     required this.id,
@@ -269,6 +259,12 @@ class _Detail extends StatelessWidget {
   /// are still on screen and "Try again" means try *that* operation again.
   final VoidCallback onRetry;
 
+  /// The wide layout starts here, measured on the body.
+  static const double _wideBreakpoint = 760;
+
+  /// Width of the left column in the wide layout.
+  static const double _summaryWidth = 304;
+
   /// Copies what is on screen — the working copy, unsaved edits included —
   /// not the stored row. The alternative (export the row, and disable the
   /// button while dirty) makes the user save before they can copy; this way
@@ -280,78 +276,80 @@ class _Detail extends StatelessWidget {
     final String text = exportCardsJson(<SavedCard>[card]);
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(l10n.cardsExported)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cardsExported, style: cardBodyStyle(context)),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
     // Ruling 29 item 2: the working copy, not the stored row — an edit that
     // has not been saved yet must show its own problems, not the last
     // saved dump's.
     final List<String> problems = validateSavedCard(state.workingCard);
     final String? folder = state.card.folder;
-    final int? colorValue = state.card.color;
-    return Column(
+
+    final Widget summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SpectraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SpectraListTile(
-                title: state.card.name,
-                subtitle: tagTypeLabel(state.tagType, l10n),
-                leading: Icon(
-                  Icons.circle,
-                  color: colorValue == null
-                      ? SpectraTheme.of(context).colors.border
-                      : Color(colorValue),
-                ),
-              ),
-              if (folder != null) SpectraListTile(title: folder),
-              // The working copy, like the problems banner above: an
-              // unsaved edit to block 0 changes the UID this describes,
-              // and showing the stored row's UID next to the edited hex
-              // would be two different cards on one screen.
-              for (final DumpField field in describeSavedCard(
-                state.workingCard,
-              ))
-                SpectraListTile(title: field.label, subtitle: field.value),
-              SpectraListTile(title: l10n.cardsDetailBytes(state.bytes.length)),
-              if (problems.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpectraSpacing.md,
-                  ),
-                  child: Text(l10n.cardsDetailProblems(problems.join(', '))),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: SpectraSpacing.lg),
-        // The read-only view of the whole dump; CardHexEditor below edits
-        // it one chunk at a time and writes back through CardEditor.
-        SpectraCard(
-          child: SpectraHexViewer(
-            bytes: state.bytes,
-            highlights: trailerHighlights(
-              state.tagType,
-              SpectraTheme.of(context).colors.warning,
+        SavedCardFace(card: state.card, size: SpectraCardSize.large),
+        const SizedBox(height: 20),
+        SpectraFieldList(
+          labelWidth: 88,
+          fields: <SpectraField>[
+            SpectraField(
+              l10n.cardsFieldType,
+              tagTypeLabel(state.tagType, l10n),
             ),
-          ),
+            // The working copy, like the problems below: an unsaved edit to
+            // block 0 changes the UID this describes.
+            for (final DumpField field in describeSavedCard(state.workingCard))
+              SpectraField(
+                field.label,
+                null,
+                mono: field.value.isEmpty
+                    ? null
+                    : (field.label == 'UID' || field.label == 'ID')
+                    ? spaceHex(field.value)
+                    : field.value,
+              ),
+            SpectraField(l10n.cardsFieldFolder, folder ?? l10n.cardsNoFolder),
+            SpectraField(
+              l10n.cardsFieldSaved,
+              l10n.cardsSavedOn(state.card.updatedAt.toLocal()),
+            ),
+            SpectraField(
+              l10n.cardsFieldData,
+              l10n.cardsDetailBytes(state.bytes.length),
+            ),
+          ],
         ),
-        const SizedBox(height: SpectraSpacing.lg),
-        if (state.error != null) ...<Widget>[
-          ProblemView(
-            error: state.error!,
-            variant: SpectraButtonVariant.secondary,
-            onAction: onRetry,
-          ),
-          const SizedBox(height: SpectraSpacing.lg),
+        if (problems.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 20),
+          WarningCallout(title: l10n.cardsDetailProblems(problems.join(', '))),
         ],
-        CardHexEditor(id: id, state: state),
-        const SizedBox(height: SpectraSpacing.lg),
+        const SizedBox(height: 20),
+        SpectraButton(
+          label: l10n.cardsLoadToSlot,
+          onPressed: loading ? null : onLoadToSlot,
+        ),
+        const SizedBox(height: 8),
+        SpectraButton(
+          label: l10n.cardsWriteToCard,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: loading ? null : onWriteToCard,
+        ),
+        const SizedBox(height: 8),
+        SpectraButton(
+          label: l10n.cardsDetailEdit,
+          variant: SpectraButtonVariant.secondary,
+          onPressed: loading ? null : onEditDetails,
+        ),
+        const SizedBox(height: 8),
         // Spec 7.3's export: the clipboard, not a file dialog — see
         // `card_import_sheet.dart`'s doc comment for why a native save
         // dialog is a deliberate v1 gap that Phase 9 revisits.
@@ -360,31 +358,57 @@ class _Detail extends StatelessWidget {
           variant: SpectraButtonVariant.secondary,
           onPressed: loading ? null : () => _export(context, state.workingCard),
         ),
-        const SizedBox(height: SpectraSpacing.md),
-        SpectraButton(
-          label: l10n.cardsDetailEdit,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: loading ? null : onEditDetails,
-        ),
-        const SizedBox(height: SpectraSpacing.md),
-        SpectraButton(
-          label: l10n.cardsLoadToSlot,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: loading ? null : onLoadToSlot,
-        ),
-        const SizedBox(height: SpectraSpacing.md),
-        SpectraButton(
-          label: l10n.cardsWriteToCard,
-          variant: SpectraButtonVariant.secondary,
-          onPressed: loading ? null : onWriteToCard,
-        ),
-        const SizedBox(height: SpectraSpacing.md),
+        const SizedBox(height: 8),
         SpectraButton(
           label: l10n.cardsDetailDelete,
           variant: SpectraButtonVariant.danger,
           onPressed: loading ? null : onDelete,
         ),
       ],
+    );
+
+    final Widget block = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (state.error != null) ...<Widget>[
+          ProblemView(
+            error: state.error!,
+            variant: SpectraButtonVariant.secondary,
+            onAction: onRetry,
+          ),
+          const SizedBox(height: 20),
+        ],
+        // The dump view and the editor below it. Edits go through
+        // CardEditor, one chunk at a time.
+        CardHexEditor(
+          id: id,
+          state: state,
+          highlights: trailerHighlights(
+            state.tagType,
+            colors.warning,
+            label: l10n.cardsTrailerLabel,
+          ),
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth < _wideBreakpoint) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[summary, const SizedBox(height: 20), block],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(width: _summaryWidth, child: summary),
+            const SizedBox(width: 28),
+            Expanded(child: block),
+          ],
+        );
+      },
     );
   }
 }

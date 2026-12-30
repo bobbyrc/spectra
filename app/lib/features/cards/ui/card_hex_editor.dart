@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
@@ -8,6 +10,7 @@ import 'package:spectra_ui/spectra_ui.dart';
 import '../../../core/format/hex.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/card_editor_controller.dart';
+import 'card_text.dart';
 
 /// The message for a chunk that cannot be applied, or null when [text] is a
 /// valid hex run of exactly [chunkSize] bytes. Pure, so the rule is one
@@ -38,17 +41,33 @@ String chunkUnit(TagFamily family, AppLocalizations l10n) => switch (family) {
   _ => l10n.cardsEditChunkUnitBlock,
 };
 
-/// Edits one block, page or id at a time (spec 7.7 step 4).
+/// Below this group width the hex view drops its ASCII column.
+const double _asciiMinWidth = 620;
+
+/// Below this width the index and value fields stack instead of sitting side
+/// by side.
+const double _fieldsSideBySideWidth = 420;
+
+/// The card's dump, one block (or page, or id) per row, and the editor for
+/// it (spec 7.7 step 4). Tapping a row fills the editor with that row.
 ///
 /// Edits land in [CardEditor]'s working copy, not the database: "Apply"
 /// changes the dump on screen, "Save changes" writes it. That split is what
 /// makes an unsaved-changes guard meaningful, and it means a mistyped block
 /// costs a Discard rather than a corrupted row.
 class CardHexEditor extends ConsumerStatefulWidget {
-  const CardHexEditor({required this.id, required this.state, super.key});
+  const CardHexEditor({
+    required this.id,
+    required this.state,
+    this.highlights = const <SpectraHexHighlight>[],
+    super.key,
+  });
 
   final String id;
   final CardEditState state;
+
+  /// Ranges the hex view tints, such as the MIFARE sector trailers.
+  final List<SpectraHexHighlight> highlights;
 
   @override
   ConsumerState<CardHexEditor> createState() => _CardHexEditorState();
@@ -59,6 +78,8 @@ class _CardHexEditorState extends ConsumerState<CardHexEditor> {
   final TextEditingController _value = TextEditingController();
   String? _indexError;
   String? _valueError;
+  int? _selectedRow;
+  final GlobalKey _editorKey = GlobalKey();
 
   @override
   void dispose() {
@@ -73,6 +94,40 @@ class _CardHexEditorState extends ConsumerState<CardHexEditor> {
         TagFamily.lf => l10n.cardsEditChunkLabelId,
         _ => l10n.cardsEditChunkLabelBlock,
       };
+
+  /// Fills the index and value fields from [row] and selects it. Clears the
+  /// field errors, since the new values are the row's own. A short last row
+  /// (a dump that is not a whole number of chunks) ends at the dump's end.
+  void _selectRow(int row) {
+    final CardEditState state = widget.state;
+    final int size = state.chunkSize;
+    final int start = row * size;
+    final int end = math.min(start + size, state.bytes.length);
+    setState(() {
+      _selectedRow = row;
+      _index.text = '$row';
+      _value.text = toHex(state.bytes.sublist(start, end));
+      _indexError = null;
+      _valueError = null;
+    });
+    _bringEditorIntoView();
+  }
+
+  /// The editor sits above the dump, so a row tapped far down a long dump
+  /// leaves it off the top of the page. Scroll it back in, and only then.
+  void _bringEditorIntoView() {
+    final BuildContext? editor = _editorKey.currentContext;
+    if (editor == null || !editor.mounted) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        editor,
+        duration: MediaQuery.disableAnimationsOf(editor)
+            ? Duration.zero
+            : SpectraMotion.fast,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ),
+    );
+  }
 
   void _apply(AppLocalizations l10n) {
     final int last = widget.state.chunkCount - 1;
@@ -104,55 +159,152 @@ class _CardHexEditorState extends ConsumerState<CardHexEditor> {
       cardEditorProvider(widget.id)
           .select((AsyncValue<CardEditState?> v) => v.value?.busy ?? false),
     );
-    if (state.chunkSize == 0) {
-      return SpectraCard(child: Text(l10n.cardsEditNotEditable));
-    }
-    return SpectraCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SpectraSectionHeader(title: l10n.cardsEditTitle),
-          SpectraTextField(
-            key: const Key('cardEditIndex'),
-            label: _chunkLabel(l10n),
-            controller: _index,
-            errorText: _indexError,
-            enabled: !loading,
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: SpectraSpacing.md),
-          SpectraTextField(
-            key: const Key('cardEditValue'),
-            label: l10n.cardsEditValue,
-            controller: _value,
-            errorText: _valueError,
-            enabled: !loading,
-          ),
-          const SizedBox(height: SpectraSpacing.md),
-          SpectraButton(
-            label: l10n.cardsEditApply,
-            variant: SpectraButtonVariant.secondary,
-            onPressed: loading ? null : () => _apply(l10n),
-          ),
-          if (state.dirty) ...<Widget>[
-            const SizedBox(height: SpectraSpacing.lg),
-            SpectraButton(
-              label: l10n.cardsEditSave,
-              onPressed: loading
-                  ? null
-                  : ref.read(cardEditorProvider(widget.id).notifier).save,
+    final bool editable = state.chunkSize > 0;
+    // A row is one chunk; an unknown format still needs a width to draw with.
+    final int rowSize = editable ? state.chunkSize : 16;
+    final int rows = (state.bytes.length + rowSize - 1) ~/ rowSize;
+    final int labelWidth = math.max(2, '${rows - 1}'.length);
+
+    final Widget editor = !editable
+        ? SpectraGroup(
+            title: l10n.cardsEditTitle,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.cardsEditNotEditable,
+                  style: cardBodyStyle(context, secondary: true),
+                ),
+              ),
+            ],
+          )
+        : KeyedSubtree(
+            key: _editorKey,
+            child: SpectraGroup(
+              title: l10n.cardsEditTitle,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final SpectraTextField index = SpectraTextField(
+                            key: const Key('cardEditIndex'),
+                            label: _chunkLabel(l10n),
+                            controller: _index,
+                            errorText: _indexError,
+                            enabled: !loading,
+                            keyboardType: TextInputType.number,
+                          );
+                          final SpectraTextField value = SpectraTextField(
+                            key: const Key('cardEditValue'),
+                            label: l10n.cardsEditValue,
+                            controller: _value,
+                            errorText: _valueError,
+                            enabled: !loading,
+                          );
+                          final CardEditor notifier = ref.read(
+                            cardEditorProvider(widget.id).notifier,
+                          );
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              if (constraints.maxWidth >=
+                                  _fieldsSideBySideWidth)
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    SizedBox(width: 96, child: index),
+                                    const SizedBox(width: 12),
+                                    Expanded(child: value),
+                                  ],
+                                )
+                              else ...<Widget>[
+                                index,
+                                const SizedBox(height: 12),
+                                value,
+                              ],
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: <Widget>[
+                                  SpectraButton(
+                                    label: l10n.cardsEditApply,
+                                    variant: SpectraButtonVariant.secondary,
+                                    onPressed: loading
+                                        ? null
+                                        : () => _apply(l10n),
+                                  ),
+                                ],
+                              ),
+                              if (state.dirty) ...<Widget>[
+                                const SizedBox(height: 16),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: <Widget>[
+                                    SpectraButton(
+                                      label: l10n.cardsEditSave,
+                                      onPressed: loading ? null : notifier.save,
+                                    ),
+                                    SpectraButton(
+                                      label: l10n.cardsEditDiscard,
+                                      variant: SpectraButtonVariant.danger,
+                                      onPressed: loading
+                                          ? null
+                                          : notifier.discard,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: SpectraSpacing.md),
-            SpectraButton(
-              label: l10n.cardsEditDiscard,
-              variant: SpectraButtonVariant.danger,
-              onPressed: loading
-                  ? null
-                  : ref.read(cardEditorProvider(widget.id).notifier).discard,
-            ),
-          ],
-        ],
-      ),
+          );
+    // The editor comes first, so a long dump does not push it out of reach.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        editor,
+        _dataGroup(l10n, state, rowSize, labelWidth, rows),
+      ],
+    );
+  }
+
+  /// The dump's rows under a "Data" group. Tapping a row fills the editor
+  /// above; a single-row dump (an EM410x id) has nothing to pick.
+  Widget _dataGroup(
+    AppLocalizations l10n,
+    CardEditState state,
+    int rowSize,
+    int labelWidth,
+    int rows,
+  ) {
+    return SpectraGroup(
+      title: l10n.cardsFieldData,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SpectraHexViewer(
+                bytes: state.bytes,
+                bytesPerRow: rowSize,
+                showAscii: constraints.maxWidth >= _asciiMinWidth,
+                highlights: widget.highlights,
+                rowLabel: (int row) => '$row'.padLeft(labelWidth, '0'),
+                selectedRow: _selectedRow,
+                onRowTap: state.chunkSize > 0 && rows > 1 ? _selectRow : null,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

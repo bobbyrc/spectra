@@ -10,6 +10,7 @@ import '../../../core/errors/warning_callout.dart';
 import '../../../data/data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/saved_cards_provider.dart';
+import 'card_text.dart';
 
 /// Collects the three things spec 7.3 stores beside the dump — name, folder,
 /// colour — and writes the card. Resolves to true when a card was saved and
@@ -195,35 +196,25 @@ class _CardDetailsFormState extends ConsumerState<_CardDetailsForm> {
           hint: l10n.cardsSaveFolderHint,
         ),
         const SizedBox(height: SpectraSpacing.md),
-        Text(l10n.cardsSaveColour),
+        Text(
+          l10n.cardsSaveColour,
+          style: cardBodyStyle(context, secondary: true),
+        ),
         const SizedBox(height: SpectraSpacing.sm),
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
           children: <Widget>[
             for (final (int i, int value) in cardColors.indexed)
-              Padding(
-                padding: const EdgeInsets.only(right: SpectraSpacing.sm),
-                child: SpectraTappable(
-                  onTap: () => setState(() => _color = value),
-                  // One label per swatch, and the chosen one says so:
-                  // seven controls all announcing "Colour" told a screen
-                  // reader user nothing about which is which, or which is
-                  // on.
-                  semanticsLabel: _color == value
-                      ? l10n.cardsSaveColourSwatchSelected(i + 1)
-                      : l10n.cardsSaveColourSwatch(i + 1),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Color(value),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: SpectraTheme.of(context).colors.borderStrong,
-                        width: _color == value ? 3 : 1,
-                      ),
-                    ),
-                  ),
-                ),
+              SpectraTappable(
+                onTap: () => setState(() => _color = value),
+                // One label per swatch, and the chosen one says so:
+                // seven controls all announcing "Colour" told a screen
+                // reader user nothing about which is which, or which is on.
+                semanticsLabel: _color == value
+                    ? l10n.cardsSaveColourSwatchSelected(i + 1)
+                    : l10n.cardsSaveColourSwatch(i + 1),
+                child: _Swatch(colour: value, selected: _color == value),
               ),
           ],
         ),
@@ -242,6 +233,50 @@ class _CardDetailsFormState extends ConsumerState<_CardDetailsForm> {
           onPressed: busy ? null : _submit,
         ),
       ],
+    );
+  }
+}
+
+/// A 32 px colour dot. The ring for the chosen colour is drawn outside the
+/// dot, so it takes no layout space and the row stays 32 px per swatch.
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.colour, required this.selected});
+
+  final int colour;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final SpectraColorScheme colors = SpectraTheme.of(context).colors;
+    return SizedBox.square(
+      dimension: 32,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(colour),
+              shape: BoxShape.circle,
+            ),
+            child: const SizedBox.expand(),
+          ),
+          if (selected)
+            Positioned(
+              left: -5,
+              top: -5,
+              right: -5,
+              bottom: -5,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.textPrimary, width: 2),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../../core/errors/problem_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/card_import.dart';
 import '../state/saved_cards_provider.dart';
+import 'card_text.dart';
 
 /// The words for an import failure that [parseCardsJson] itself raised.
 /// Spec 9 keeps errors typed to the UI, so this switches on the problem
@@ -112,7 +113,10 @@ class _ImportFormState extends ConsumerState<_ImportForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.cardsImportHint),
+        Text(
+          l10n.cardsImportHint,
+          style: cardBodyStyle(context, secondary: true),
+        ),
         const SizedBox(height: SpectraSpacing.md),
         SpectraTextField(
           label: l10n.cardsImportLabel,
@@ -123,7 +127,11 @@ class _ImportFormState extends ConsumerState<_ImportForm> {
         ),
         if (failure != null && typedFailure == null) ...<Widget>[
           const SizedBox(height: SpectraSpacing.md),
-          if (failure.written > 0) Text(l10n.cardsImported(failure.written)),
+          if (failure.written > 0)
+            Text(
+              l10n.cardsImported(failure.written),
+              style: cardBodyStyle(context),
+            ),
           const SizedBox(height: SpectraSpacing.md),
           ProblemView(
             error: error!,

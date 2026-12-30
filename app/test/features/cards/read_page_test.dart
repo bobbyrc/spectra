@@ -61,8 +61,10 @@ void main() {
     await tester.tap(find.text('Scan high frequency'));
     await pumpFrames(tester, count: 40);
 
-    expect(find.text('MIFARE Classic 1K'), findsOneWidget);
-    expect(find.text('DEADBEEF'), findsOneWidget);
+    // The face and the Type row both name the product, and the UID is spaced.
+    expect(find.text('MIFARE Classic 1K'), findsNWidgets(2));
+    expect(find.text('DE AD BE EF'), findsNWidgets(2));
+    expect(find.textContaining('mifare1k'), findsNothing);
     expect(find.text('Save to library'), findsOneWidget);
     expect(find.text('Read again'), findsOneWidget);
     expect(

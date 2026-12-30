@@ -10,6 +10,7 @@ import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/features/cards/cards.dart';
 import 'package:spectra/features/cards/state/saved_cards_provider.dart';
+import 'package:spectra/features/cards/ui/saved_card_face.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
@@ -169,20 +170,18 @@ void main() {
     );
     await pumpFrames(tester);
 
-    final Iterable<SpectraListTile> tiles = tester.widgetList<SpectraListTile>(
-      find.descendant(
-        of: find.byType(SpectraBottomSheet),
-        matching: find.byType(SpectraListTile),
-      ),
-    );
-    expect(
-      tiles.firstWhere((SpectraListTile t) => t.title == 'Office badge').onTap,
-      isNotNull,
-    );
-    expect(
-      tiles.firstWhere((SpectraListTile t) => t.title == 'Gate fob').onTap,
-      isNull,
-    );
+    final List<SavedCardFace> faces = tester
+        .widgetList<SavedCardFace>(
+          find.descendant(
+            of: find.byType(SpectraBottomSheet),
+            matching: find.byType(SavedCardFace),
+          ),
+        )
+        .toList();
+    SavedCardFace face(String name) =>
+        faces.firstWhere((SavedCardFace f) => f.card.name == name);
+    expect(face('Office badge').onTap, isNotNull);
+    expect(face('Gate fob').onTap, isNull);
 
     await tester.tap(
       find.byWidgetPredicate(

@@ -1327,6 +1327,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsSortHint => 'Change the order';
 
   @override
+  String get cardsTrailerLabel => 'Sector trailer';
+
+  @override
   String get cardsFieldType => 'Type';
 
   @override

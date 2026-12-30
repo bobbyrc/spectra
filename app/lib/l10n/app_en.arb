@@ -842,6 +842,8 @@
   "@cardsCountName": {"description": "Caption under the card library when sorted by name; the count of cards.", "placeholders": {"count": {"type": "int"}}},
   "cardsSortHint": "Change the order",
   "@cardsSortHint": {"description": "Semantics hint on the library caption that switches the sort order."},
+  "cardsTrailerLabel": "Sector trailer",
+  "@cardsTrailerLabel": {"description": "Screen reader label for a MIFARE Classic sector trailer row in the card hex view."},
   "cardsFieldType": "Type",
   "@cardsFieldType": {"description": "Label of the card's tag type field."},
   "cardsFieldId": "ID",
