@@ -36,6 +36,7 @@ Future<bool?> showLoadToSlotSheet(
   required TagType type,
   required Uint8List bytes,
   required String name,
+  int? color,
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   return SpectraBottomSheet.show<bool>(
@@ -46,6 +47,7 @@ Future<bool?> showLoadToSlotSheet(
       type: type,
       bytes: bytes,
       name: name,
+      color: color,
     ),
   );
 }
@@ -56,12 +58,14 @@ class _LoadToSlotBody extends ConsumerStatefulWidget {
     required this.type,
     required this.bytes,
     required this.name,
+    this.color,
   });
 
   final int slotIndex;
   final TagType type;
   final Uint8List bytes;
   final String name;
+  final int? color;
 
   @override
   ConsumerState<_LoadToSlotBody> createState() => _LoadToSlotBodyState();
@@ -98,6 +102,7 @@ class _LoadToSlotBodyState extends ConsumerState<_LoadToSlotBody> {
             // controller stays pure state with no `AppLocalizations`.
             fallbackLabel: tagTypeLabel(widget.type, l10n),
             confirmUnread: confirmUnread,
+            color: widget.color,
           ),
     );
   }

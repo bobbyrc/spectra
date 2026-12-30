@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/errors/app_failures.dart';
 import '../../../core/session/active_device.dart';
 import '../../../core/session/active_session.dart';
+import '../../slots/slots.dart';
 import 'write_target.dart';
 
 part 'load_to_slot_controller.g.dart';
@@ -118,6 +119,7 @@ class SlotLoader extends _$SlotLoader {
     required String name,
     required String fallbackLabel,
     bool confirmUnread = false,
+    int? color,
   }) async {
     if (_inFlight) return;
 
@@ -161,6 +163,9 @@ class SlotLoader extends _$SlotLoader {
     try {
       final String nick = slotNicknameFor(name, fallbackLabel: fallbackLabel);
       await _load(active.session, slotIndex, type, bytes, nick, method);
+      await ref
+          .read(slotCardsProvider.notifier)
+          .record(slotIndex, type: type, nick: nick, color: color);
       if (ref.mounted) {
         state = const SlotLoadState(done: true, progress: 1);
       }

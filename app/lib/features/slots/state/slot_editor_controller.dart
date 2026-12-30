@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/session/active_device.dart';
 import '../../../core/session/active_session.dart';
+import 'slot_cards_provider.dart';
 
 part 'slot_editor_controller.g.dart';
 
@@ -42,7 +43,10 @@ class SlotEditor extends _$SlotEditor {
   /// `ChameleonException` and would reach the catalog as "something
   /// unexpected went wrong".
   Future<void> rename(Sense sense, String nick) =>
-      _run((SlotsFacade slots) => slots.rename(index, sense, nick));
+      _run((SlotsFacade slots) async {
+        await slots.rename(index, sense, nick);
+        await ref.read(slotCardsProvider.notifier).renamed(index, sense, nick);
+      });
 
   /// [type] carries its own sense, so this changes exactly one side.
   Future<void> setTagType(TagType type) =>

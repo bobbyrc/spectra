@@ -15,6 +15,10 @@ part of 'slot_views_provider.dart';
 /// `.value` (never `valueOrNull`, which riverpod 3 does not have) because a
 /// stream provider's first frame is `AsyncLoading` and an empty grid is the
 /// right thing to show for that one frame.
+///
+/// The colour records are read the same way, but while they are reloading
+/// (after a device switch) they are ignored: the value still in the provider
+/// belongs to the previous device, and must not colour this one's slots.
 
 @ProviderFor(slotViews)
 final slotViewsProvider = SlotViewsProvider._();
@@ -26,6 +30,10 @@ final slotViewsProvider = SlotViewsProvider._();
 /// `.value` (never `valueOrNull`, which riverpod 3 does not have) because a
 /// stream provider's first frame is `AsyncLoading` and an empty grid is the
 /// right thing to show for that one frame.
+///
+/// The colour records are read the same way, but while they are reloading
+/// (after a device switch) they are ignored: the value still in the provider
+/// belongs to the previous device, and must not colour this one's slots.
 
 final class SlotViewsProvider
     extends $FunctionalProvider<List<SlotView>, List<SlotView>, List<SlotView>>
@@ -37,6 +45,10 @@ final class SlotViewsProvider
   /// `.value` (never `valueOrNull`, which riverpod 3 does not have) because a
   /// stream provider's first frame is `AsyncLoading` and an empty grid is the
   /// right thing to show for that one frame.
+  ///
+  /// The colour records are read the same way, but while they are reloading
+  /// (after a device switch) they are ignored: the value still in the provider
+  /// belongs to the previous device, and must not colour this one's slots.
   SlotViewsProvider._()
     : super(
         from: null,
@@ -70,4 +82,4 @@ final class SlotViewsProvider
   }
 }
 
-String _$slotViewsHash() => r'6ad22fed0de9a8dba71fc305651d593455098b92';
+String _$slotViewsHash() => r'9817ae10b7a284a5d2cde0a64e01413bd5fa60e5';

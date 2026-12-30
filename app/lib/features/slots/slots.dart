@@ -13,6 +13,9 @@
 /// same 32-byte rule the slot editor applies (Phase 7).
 library;
 
+export 'state/live_slot_ids_provider.dart' show liveSlotIdsProvider;
+export 'state/slot_cards_provider.dart'
+    show SlotCardRecord, SlotCards, SlotSide, slotCardsProvider;
 export 'state/slot_nickname.dart' show slotNicknameMaxBytes;
 export 'state/slot_view.dart' show SlotView;
 export 'state/slot_views_provider.dart' show slotViewsProvider;
