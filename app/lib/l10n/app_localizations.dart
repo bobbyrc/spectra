@@ -2176,6 +2176,12 @@ abstract class AppLocalizations {
   /// **'Slot {number}, {name}, {state}'**
   String slotCardSemantics(int number, String name, String state);
 
+  /// Semantics label for an empty slot's card, which is a load target and not an editor: one-based slot number.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {number}, empty'**
+  String slotEmptySemantics(int number);
+
   /// Status line: how the device is connected and its battery percentage.
   ///
   /// In en, this message translates to:

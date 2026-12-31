@@ -75,18 +75,26 @@ class SlotCards extends _$SlotCards {
   }
 
   /// Keeps a record in step with a rename made in Spectra. Without it the
-  /// record's nickname stops matching and the slot goes grey.
-  Future<void> renamed(int slot, Sense sense, String nick) =>
-      _update((Map<SlotSide, SlotCardRecord> map) {
-        final SlotSide side = (slot: slot, sense: sense);
-        final SlotCardRecord? record = map[side];
-        if (record == null) return;
-        map[side] = SlotCardRecord(
-          type: record.type,
-          nick: nick,
-          color: record.color,
-        );
-      });
+  /// record's nickname stops matching and the slot goes grey. [type] and
+  /// [from] are what the device reported before the rename: a record that
+  /// does not describe that is left alone, or a later match would revive a
+  /// colour for a different card.
+  Future<void> renamed(
+    int slot,
+    Sense sense, {
+    required TagType type,
+    required String from,
+    required String to,
+  }) => _update((Map<SlotSide, SlotCardRecord> map) {
+    final SlotSide side = (slot: slot, sense: sense);
+    final SlotCardRecord? record = map[side];
+    if (record == null || !recordMatches(record, type, from)) return;
+    map[side] = SlotCardRecord(
+      type: record.type,
+      nick: to,
+      color: record.color,
+    );
+  });
 
   Future<void> _update(void Function(Map<SlotSide, SlotCardRecord>) change) {
     final DeviceIdentity? identity = ref.read(activeDeviceProvider);
@@ -115,6 +123,11 @@ class SlotCards extends _$SlotCards {
     return run;
   }
 }
+
+/// Whether [record] still describes a side the device reports as [type] and
+/// [nick]. The one rule both the colour and a rename's update go by.
+bool recordMatches(SlotCardRecord record, TagType type, String nick) =>
+    record.type == type && record.nick == nick;
 
 String _keyFor(DeviceIdentity identity) => 'slotCards:${identity.chipId}';
 

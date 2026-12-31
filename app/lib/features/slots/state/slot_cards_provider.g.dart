@@ -66,7 +66,7 @@ final class SlotCardsProvider
   SlotCards create() => SlotCards();
 }
 
-String _$slotCardsHash() => r'6eea5771187e04772ee29599087252221bb1ada3';
+String _$slotCardsHash() => r'e6be46096dcf184a6f9fd3fc1491ef4196823b87';
 
 /// The colour records for the active device, held in the preferences table
 /// under one key per device (`slotCards:<chip id>`).

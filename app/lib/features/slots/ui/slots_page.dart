@@ -106,7 +106,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
     final SlotView? live = views.where((SlotView v) => v.isActive).firstOrNull;
     final ({String? hf, String? lf})? ids = live == null
         ? null
-        : ref.watch(liveSlotIdsProvider).value;
+        : liveSlotIdsFor(ref.watch(liveSlotIdsProvider));
     final double heroWidth = constraints.maxWidth < _heroNarrowBreakpoint
         ? _narrowHeroWidth
         : _wideHeroWidth;
@@ -316,7 +316,7 @@ class _SlotsPageState extends ConsumerState<SlotsPage> {
     final SlotView? live = views.where((SlotView v) => v.isActive).firstOrNull;
     final ({String? hf, String? lf})? ids = live == null
         ? null
-        : ref.watch(liveSlotIdsProvider).value;
+        : liveSlotIdsFor(ref.watch(liveSlotIdsProvider));
     final List<SlotView> others = <SlotView>[
       for (final SlotView v in views)
         if (!v.isActive && !v.isEmpty) v,

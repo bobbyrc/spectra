@@ -175,7 +175,12 @@ class SlotLoader extends _$SlotLoader {
         state = const SlotLoadState(done: true, progress: 1);
       }
     } on Object catch (error) {
-      if (ref.mounted) state = SlotLoadState(error: error);
+      // A failed load can still have set the new ID (the refusal may come
+      // after it), so the hero's ID is re-read here too.
+      if (ref.mounted) {
+        ref.invalidate(liveSlotIdsProvider);
+        state = SlotLoadState(error: error);
+      }
     } finally {
       link.close();
       _inFlight = false;

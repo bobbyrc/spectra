@@ -47,6 +47,13 @@ Future<({String? hf, String? lf})> liveSlotIds(Ref ref) async {
   return (hf: hf, lf: lf);
 }
 
+/// The IDs a screen may show for the live slot: null while the read is
+/// still running. `.value` keeps the previous slot's IDs through a reload, so
+/// reading it straight would show them beside the new slot's name.
+({String? hf, String? lf})? liveSlotIdsFor(
+  AsyncValue<({String? hf, String? lf})> ids,
+) => ids.isLoading ? null : ids.value;
+
 Future<String?> _guarded(Future<String> Function() read) async {
   try {
     return await read();

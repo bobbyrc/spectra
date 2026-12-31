@@ -1,16 +1,19 @@
 import 'dart:io';
 
 import 'package:chameleon/chameleon.dart';
-import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' hide ConnectionState;
 import 'package:spectra/app.dart';
 import 'package:spectra/core/errors/problem_view.dart';
 import 'package:spectra/data/data.dart';
 import 'package:spectra/data/memory/in_memory_repositories.dart';
 import 'package:spectra/features/cards/state/saved_cards_provider.dart';
+import 'package:spectra/features/cards/ui/cards_page.dart';
 import 'package:spectra/features/cards/ui/saved_card_face.dart';
+import 'package:spectra/l10n/app_localizations.dart';
 import 'package:spectra_ui/spectra_ui.dart';
 
 import '../../support/app_harness.dart';
@@ -43,6 +46,31 @@ final class _FailsOnSecondSaveRepository implements SavedCardsRepository {
   Future<void> save(SavedCard card) async {
     _saves++;
     if (_saves == 2) throw const SessionNotReady('boom');
+    return _delegate.save(card);
+  }
+
+  @override
+  Future<void> delete(String id) => _delegate.delete(id);
+
+  @override
+  Stream<List<SavedCard>> watchAll() => _delegate.watchAll();
+}
+
+/// Delegates everything, but each `save` takes a while, so an import is still
+/// running when the test moves the page underneath it.
+final class _SlowSaveRepository implements SavedCardsRepository {
+  _SlowSaveRepository(this._delegate);
+  final SavedCardsRepository _delegate;
+
+  @override
+  Future<List<SavedCard>> all() => _delegate.all();
+
+  @override
+  Future<SavedCard?> byId(String id) => _delegate.byId(id);
+
+  @override
+  Future<void> save(SavedCard card) async {
+    await Future<void>.delayed(const Duration(seconds: 2));
     return _delegate.save(card);
   }
 
@@ -263,6 +291,73 @@ void main() {
           readProvider(tester, savedCardsProvider).value ?? const <SavedCard>[];
       expect(cards, hasLength(1));
       expect(cards.single.name, 'A');
+    },
+  );
+
+  testWidgetsApp(
+    'an import that ends after the cards page is gone still reports',
+    (tester) async {
+      useDesktopSurface(tester);
+      final SavedCardsRepository slow = _SlowSaveRepository(
+        InMemorySavedCardsRepository(),
+      );
+      final ValueNotifier<bool> showPage = ValueNotifier<bool>(true);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ...appOverrides(transport: (_) => FakeDevice()),
+            savedCardsRepositoryProvider.overrideWithValue(slow),
+          ],
+          child: SpectraApp(
+            routerConfig: GoRouter(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => Scaffold(
+                    body: ValueListenableBuilder<bool>(
+                      valueListenable: showPage,
+                      builder: (_, bool show, _) =>
+                          show ? const CardsPage() : const SizedBox(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            extraDelegates: const <LocalizationsDelegate<Object?>>[
+              AppLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.text('Import'));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(SpectraBottomSheet),
+          matching: find.byType(SpectraTextField),
+        ),
+        '{"cards":[{"name":"A","tag":"mifare1k","data":["00"]}]}',
+      );
+      await pumpFrames(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SpectraBottomSheet),
+          matching: find.widgetWithText(SpectraButton, 'Import cards'),
+        ),
+      );
+      await pumpFrames(tester, count: 1);
+
+      // The import is still saving (its save takes two seconds). The page underneath
+      // is unmounted, and the import sheet stays open above it.
+      expect(find.byType(SpectraBottomSheet), findsOneWidget);
+      showPage.value = false;
+      await pumpFrames(tester, count: 1);
+      await pumpFrames(tester, count: 30);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Imported 1 card.'), findsOneWidget);
     },
   );
 }

@@ -164,7 +164,7 @@ final class SlotLoaderProvider
   }
 }
 
-String _$slotLoaderHash() => r'e698945c2723ce6c56929dd8838d558699e5b8e4';
+String _$slotLoaderHash() => r'6c5a8ee6a21a0047a75774000d5fddb4792d2510';
 
 /// Spec 7.7 step 5: load a dump into one of the eight slots.
 ///

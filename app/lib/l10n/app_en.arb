@@ -804,6 +804,8 @@
   "@slotsLights": {"description": "Semantics label for the slot lights row; the one-based slot number that is live.", "placeholders": {"number": {"type": "int"}}},
   "slotCardSemantics": "Slot {number}, {name}, {state}",
   "@slotCardSemantics": {"description": "Semantics label for one slot card: one-based number, its name and its state word.", "placeholders": {"number": {"type": "int"}, "name": {"type": "String"}, "state": {"type": "String"}}},
+  "slotEmptySemantics": "Slot {number}, empty",
+  "@slotEmptySemantics": {"description": "Semantics label for an empty slot's card, which is a load target and not an editor: one-based slot number.", "placeholders": {"number": {"type": "int"}}},
   "deviceStatusBattery": "{connection}, {percent}% battery",
   "@deviceStatusBattery": {"description": "Status line: how the device is connected and its battery percentage.", "placeholders": {"connection": {"type": "String"}, "percent": {"type": "int"}}},
   "cardsCountRecent": "{count, plural, one {{count} card, most recent first} other {{count} cards, most recent first}}",

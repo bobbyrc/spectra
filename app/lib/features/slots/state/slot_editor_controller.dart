@@ -43,11 +43,34 @@ class SlotEditor extends _$SlotEditor {
   /// length check throws an `ArgumentError`, which is not a
   /// `ChameleonException` and would reach the catalog as "something
   /// unexpected went wrong".
-  Future<void> rename(Sense sense, String nick) =>
-      _run((SlotsFacade slots) async {
-        await slots.rename(index, sense, nick);
-        await ref.read(slotCardsProvider.notifier).renamed(index, sense, nick);
-      });
+  Future<void> rename(Sense sense, String nick) {
+    // Read before the device changes the nickname: the colour record is
+    // matched against what the slot was, not what it is about to be.
+    final Slot? before = _slotNow();
+    return _run((SlotsFacade slots) async {
+      await slots.rename(index, sense, nick);
+      if (before == null) return;
+      await ref
+          .read(slotCardsProvider.notifier)
+          .renamed(
+            index,
+            sense,
+            type: sense == Sense.lf ? before.lfType : before.hfType,
+            from: sense == Sense.lf ? before.lfNick : before.hfNick,
+            to: nick,
+          );
+    });
+  }
+
+  /// This slot as the session last reported it, or null when there is no
+  /// session or the list has not arrived.
+  Slot? _slotNow() => ref
+      .read(activeSessionProvider)
+      ?.session
+      .slotsState
+      .value
+      .where((Slot s) => s.index == index)
+      .firstOrNull;
 
   /// [type] carries its own sense, so this changes exactly one side.
   Future<void> setTagType(TagType type) =>

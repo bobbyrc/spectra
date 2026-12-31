@@ -22,6 +22,9 @@ SlotCards _cards(WidgetTester tester) {
   return readProvider(tester, slotCardsProvider.notifier);
 }
 
+Map<SlotSide, SlotCardRecord> _records(WidgetTester tester) =>
+    readProvider(tester, slotCardsProvider).requireValue;
+
 /// Starts [pending], pumps the fake's replies through, then awaits it. See
 /// `slot_editor_controller_test.dart`'s `_pump` for why a bare await hangs.
 Future<void> _settle(WidgetTester tester, Future<void> pending) async {
@@ -81,6 +84,57 @@ void main() {
 
     expect(_view(tester, 0).slot.hfNick, 'Office');
     expect(_view(tester, 0).color, _red);
+  });
+
+  testWidgetsApp('a rename leaves a record for another nickname grey', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
+    await connectToEmulator(tester);
+    keepAlive(tester, slotViewsProvider);
+    // The record says 'Old', but the device has 'Fake 1K' on this slot.
+    await _settle(
+      tester,
+      _cards(tester)
+          .record(0, type: TagType.mifare1k, nick: 'Old', color: _red),
+    );
+
+    keepAlive(tester, slotEditorProvider(0));
+    final SlotEditor editor = readProvider(
+      tester,
+      slotEditorProvider(0).notifier,
+    );
+    await _settle(tester, editor.rename(Sense.hf, 'Office'));
+
+    expect(_view(tester, 0).slot.hfNick, 'Office');
+    expect(_view(tester, 0).color, isNull);
+    // The stored record itself is untouched, so it cannot match later.
+    expect(_records(tester)[(slot: 0, sense: Sense.hf)]?.nick, 'Old');
+  });
+
+  testWidgetsApp('a rename leaves a record for another tag type grey', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(transport: (_) => FakeDevice()));
+    await connectToEmulator(tester);
+    keepAlive(tester, slotViewsProvider);
+    // The device's slot 0 is a MIFARE Classic 1K; the record is a 4K.
+    await _settle(
+      tester,
+      _cards(tester)
+          .record(0, type: TagType.mifare4k, nick: 'Fake 1K', color: _red),
+    );
+
+    keepAlive(tester, slotEditorProvider(0));
+    final SlotEditor editor = readProvider(
+      tester,
+      slotEditorProvider(0).notifier,
+    );
+    await _settle(tester, editor.rename(Sense.hf, 'Office'));
+
+    expect(_view(tester, 0).slot.hfNick, 'Office');
+    expect(_view(tester, 0).color, isNull);
+    expect(_records(tester)[(slot: 0, sense: Sense.hf)]?.nick, 'Fake 1K');
   });
 
   testWidgetsApp('recording with no colour removes the record', (tester) async {

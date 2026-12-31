@@ -153,12 +153,12 @@ class _CardsPageState extends ConsumerState<CardsPage> {
   Future<void> _import(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    // Read before the await: the page may be gone when the import ends.
+    final TextStyle style = cardBodyStyle(context);
     final int? count = await showCardImportSheet(context);
     if (count == null) return;
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.cardsImported(count), style: cardBodyStyle(context)),
-      ),
+      SnackBar(content: Text(l10n.cardsImported(count), style: style)),
     );
   }
 }

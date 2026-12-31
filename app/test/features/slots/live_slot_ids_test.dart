@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:chameleon/chameleon.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/session/active_device.dart';
 import 'package:spectra/features/cards/state/load_to_slot_controller.dart';
 import 'package:spectra/features/slots/slots.dart';
+import 'package:spectra/features/slots/ui/slot_card.dart';
 
 import '../../support/app_harness.dart';
 import '../cards/card_fixtures.dart';
@@ -101,5 +103,65 @@ void main() {
       readProvider(tester, liveSlotIdsProvider),
       isA<AsyncData<dynamic>>(),
     );
+  });
+
+  testWidgetsApp('a newly live slot never shows the previous slot ID', (
+    tester,
+  ) async {
+    // Reads are slow once the loads are done, so the new live slot's ID read
+    // is still in flight for several frames after the tap.
+    final FakeDevice device = FakeDevice();
+    useDesktopSurface(tester);
+    await pumpTestApp(tester, transport: (_) => device);
+    await connectToEmulator(tester);
+    keepAlive(tester, slotLoaderProvider);
+    keepAlive(tester, liveSlotIdsProvider);
+    await pumpFrames(tester);
+    final SlotLoader loader = readProvider(tester, slotLoaderProvider.notifier);
+
+    // The fake answers on real timers, so each load is pumped, then awaited.
+    Future<void> load(int slotIndex, Uint8List uid, String name) async {
+      final Future<void> pending = loader.load(
+        slotIndex: slotIndex,
+        type: TagType.mifare1k,
+        bytes: classic1kFilled(uid: uid),
+        name: name,
+        fallbackLabel: 'MIFARE Classic 1K',
+      );
+      await pumpFrames(tester, count: 30);
+      await pending;
+    }
+
+    await load(1, Uint8List.fromList(<int>[1, 2, 3, 4]), 'Office badge');
+    await load(2, Uint8List.fromList(<int>[9, 8, 7, 6]), 'Gym card');
+
+    await openSlots(tester);
+    await tester.tap(find.byKey(const Key('slotCard-2')));
+    await pumpFrames(tester, count: 30);
+    expect(_ids(tester)?.hf, '01 02 03 04');
+    device.latency = const Duration(milliseconds: 100);
+
+    await tester.tap(find.byKey(const Key('slotCard-3')));
+    // Frame by frame: the first frame the device reports slot 3 as live is
+    // the one that could show slot 2's ID beside slot 3's name.
+    final List<String> seen = <String>[];
+    for (int i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      if (readProvider(
+        tester,
+        slotViewsProvider,
+      ).any((SlotView v) => v.isActive && v.index == 2)) {
+        // The outgoing hero (slot 2, still fading) legitimately keeps its own
+        // ID, so only a face for slot 3 carrying slot 2's ID counts.
+        final bool stale = tester
+            .widgetList<SlotCardFace>(find.byType(SlotCardFace))
+            .any(
+              (SlotCardFace f) => f.view.index == 2 && f.id == '01 02 03 04',
+            );
+        seen.add(stale ? 'stale' : 'clear');
+      }
+    }
+    expect(seen, isNotEmpty, reason: 'slot 3 never became live');
+    expect(seen, everyElement('clear'));
   });
 }
