@@ -60,10 +60,10 @@ forbidden import.
 
 | Package | May depend on | Must not depend on |
 |---|---|---|
-| chameleon | Dart SDK, meta, collection, freezed, archive (zip reading) | flutter, any plugin |
+| chameleon | Dart SDK, meta, collection, freezed, archive (zip reading), crypto (DFU init-packet hash) | flutter, any plugin |
 | chameleon_flutter | chameleon, flutter, universal_ble, libserialport_plus, usb_serial | spectra_ui, app |
-| spectra_ui | flutter, material_ui, google_fonts, flutter_animate, flutter_localizations | chameleon, chameleon_flutter |
-| app | all three packages, riverpod, go_router, drift, flutter_localizations, wakelock_plus | nothing further restricted |
+| spectra_ui | flutter, material_ui, google_fonts, flutter_animate, flutter_localizations, intl | chameleon, chameleon_flutter |
+| app | all three packages, riverpod, go_router, drift, flutter_localizations, wakelock_plus, file_selector | nothing further restricted |
 
 Consequences:
 
@@ -164,13 +164,21 @@ abstract class Transport {
   Future<void> close();
   Stream<Uint8List> get incoming;
   Future<void> write(Uint8List bytes);
-  Stream<TransportState> get state; // opening, open, closed(cause), pairingRequired
+  int get maxWriteLength;
+  // opening, open, closed(cause), pairingRequired, permissionDenied, adapterOff
+  Stream<TransportState> get state;
 }
 ```
 
 Transports move bytes only and know nothing about frames. `closed(cause)`
 carries whether the close was requested, expected (bootloader reboot) or
-unexpected (cable pulled, link lost).
+unexpected (cable pulled, link lost). `permissionDenied` and `adapterOff`
+join `pairingRequired` as states that are not closes but still mean the link
+will carry nothing, so the app can show the permission or "turn Bluetooth on"
+step (spec 5.1) rather than a connection error; the session maps all three to
+`SessionDisconnected(unexpected)` carrying the matching typed error.
+`maxWriteLength` is informational — the dispatcher never chunks, because
+every request fits in one frame.
 
 ### 4.2 Discovery and identity
 
@@ -361,7 +369,8 @@ Rules:
 ### 5.7 Platform setup owned here
 
 Android USB device filter and Bluetooth permissions; iOS Bluetooth usage
-strings; macOS sandbox entitlements for Bluetooth and serial.
+strings; macOS Bluetooth usage string and sandbox entitlements for Bluetooth,
+serial and reading user-picked files.
 
 ### 5.8 Testing
 
@@ -377,19 +386,28 @@ behavior. Those are covered by a hardware checklist that is a release gate
 Built on the `material_ui` 1.0 package. The in-SDK Material library is slated
 for deprecation, so starting on it would mean a migration within the year.
 `spectra_ui` wraps `material_ui` components and exposes its own `SpectraTheme`
-inherited widget. Any dependency that needs an in-SDK `ThemeData` (go_router
-page transitions, alchemist) gets it from one bridge file that derives it from
-the tokens. The enforced rule is a lint against `package:flutter/material.dart`
-imports under `app/lib/features`. An early spike confirms material_ui
-coexists with go_router and alchemist before the kit is built out.
+inherited widget. No bridge to an in-SDK `ThemeData` is written: Spike B
+(`docs/research/spikes.md`) found go_router already depends on `material_ui`
+and alchemist needs no `ThemeData` from us, and `material_ui` ships
+`MaterialUiCompatibilityBridge` should some later dependency need one. The
+enforced rule is a lint against `package:flutter/material.dart` imports under
+`app/lib/features`. Spike B confirmed material_ui 1.1.1 coexists with go_router
+and alchemist before the kit is built out.
+
+The look is the "wallet" design of 2026-12-30:
+`docs/superpowers/specs/2026-12-30-wallet-redesign-design.md` holds every value,
+and it wins over this section where they differ.
 
 ### 6.1 Tokens
 
 Four const token groups:
 
-- Color: one brand accent, neutral scales, semantic roles (success, warning,
-  danger, connected). Light and dark schemes derive from the same tokens.
-- Type: one variable sans via google_fonts, six-step scale.
+- Color: neutral scales with a near-white (dark) or near-black (light) accent,
+  and semantic roles (success, warning, danger, connected). All other colour
+  comes from the user's own cards. Light and dark share the same roles.
+- Type: Geist and Geist Mono, bundled through google_fonts. Each bundled weight
+  is its own family, so a style picks its weight; `copyWith(fontWeight:)` does
+  nothing.
 - Spacing: 4 point scale.
 - Motion: three durations, two curves, applied through flutter_animate.
 
@@ -397,11 +415,14 @@ Four const token groups:
 
 Each has light and dark goldens.
 
-- App shell with adaptive navigation: bottom bar under 600 logical pixels,
-  navigation rail above. Native window chrome on desktop.
-- Cards, list tiles, section headers, status chip (connection, battery).
-- Hex viewer: monospaced, byte grouping, highlight ranges.
-- Slot tile: number, nickname, tag types, enabled state.
+- App shell with adaptive navigation: tab bar under 760 logical pixels, a
+  216 px sidebar above. Native window chrome on desktop.
+- Page (title, actions, content) and group (titled rows on one surface), list
+  tiles, field lists, status chip (connection, battery).
+- Card face: name, colour, frequency coil, type and ID, in four sizes, with
+  off and empty states. Slot lights: the eight slots as one row.
+- Hex viewer: monospaced, byte grouping, highlight ranges, selectable rows.
+- One icon set (`SpectraIcon`), segmented control, search field.
 - Progress and step indicators for long operations.
 - Disclosure: summary row that expands to expert detail.
 - Buttons, inputs, dialogs, sheets.
@@ -431,8 +452,8 @@ emulator mode and tests.
 go_router with the adaptive shell. Top-level destinations: Device, Slots,
 Cards, Tools (firmware update, dictionaries, frame log), Settings. Routing
 is driven by `connectionState`: no session or `disconnected` shows the
-full-screen connect route; `limited` shows a reduced dashboard whose only
-action is update; `updating` locks navigation on the update screen. Deep
+full-screen connect route; a ready session leaves it for Slots; `limited`
+shows a reduced dashboard whose only action is update; `updating` locks navigation on the update screen. Deep
 routes (slot editor, dump editor) push on top of their tab.
 
 ### 7.3 Storage
