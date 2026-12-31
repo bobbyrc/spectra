@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:chameleon/chameleon.dart';
-import 'package:flutter/widgets.dart' show LocalizationsDelegate, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

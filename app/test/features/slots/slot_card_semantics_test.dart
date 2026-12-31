@@ -1,10 +1,8 @@
 import 'package:chameleon/chameleon.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide ConnectionState;
-import 'package:spectra/app.dart';
 import 'package:spectra/features/slots/slots.dart';
 import 'package:spectra/features/slots/ui/slot_card.dart';
 import 'package:spectra/l10n/app_localizations.dart';
