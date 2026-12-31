@@ -28,5 +28,5 @@ clones under `/tmp/spectra-w`; the controller merges and verifies.
 - [x] Task 5: slots screens
 - [x] Task 6: cards screens
 - [x] Task 7: tools, settings, dictionaries
-- [ ] Task 8: window size, gallery, clean-up, docs
+- [x] Task 8: window size, gallery, clean-up, docs
 - [ ] Task 9: verification
