@@ -29,4 +29,20 @@ clones under `/tmp/spectra-w`; the controller merges and verifies.
 - [x] Task 6: cards screens
 - [x] Task 7: tools, settings, dictionaries
 - [x] Task 8: window size, gallery, clean-up, docs
-- [ ] Task 9: verification
+- [x] Task 9: verification
+
+## Review (wallet redesign)
+
+- Every screen follows the approved mockup, in both themes. Checked with
+  screenshots at four window sizes, and at text scale 2 and 3.
+- Green at `36e6240`: 620 app tests, 342 SDK, 278 transport, 131 tooling, the
+  six macOS integration flows, a release build that launches, and CI on all
+  five platforms (run 52867369736).
+- Two separate defect reviews found 16 issues; ten are fixed. Left alone:
+  button text cut-off in a row (no screen reaches it), right-to-left layout
+  (English only), spinners under Reduce Motion, muted text on raised surfaces,
+  and two contrast trade-offs that are part of the approved mockup: faint
+  control outlines, and small type on the red, violet and blue cards.
+- Not tested on a real Chameleon: see `docs/hardware-checklist.md`.
+- Test lesson: Drift stores whole seconds, so rows saved together tie on
+  recency. Read the order from the screen instead of assuming it.
